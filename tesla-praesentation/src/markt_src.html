@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tesla · Markt 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*BASE_CSS*/
+.note{display:inline-flex;align-items:center;gap:7px;font-size:.72rem;font-weight:600;color:var(--ec);background:var(--ec-bg);border:1px dashed #e79aa6;padding:4px 10px;border-radius:999px;margin-bottom:14px}
+.hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;position:relative}
+@media (max-width:860px){.hub{grid-template-columns:1fr}}
+.core{grid-column:1/-1;justify-self:center;display:flex;align-items:center;gap:12px;padding:12px 22px;border-radius:999px;background:var(--ec);color:#fff;font-weight:700;margin-bottom:6px}
+.core small{font-weight:500;opacity:.8}
+.task{border:1px solid var(--line);border-top:3px solid var(--ec);border-radius:12px;padding:16px;background:var(--panel)}
+.task .n{font-family:"JetBrains Mono",monospace;font-size:.72rem;color:var(--ec);font-weight:700}
+.task b{display:block;font-size:1rem;margin:4px 0 8px}
+.task ul{margin:0;padding-left:17px;font-size:.84rem;color:var(--quiet)}
+.task li{margin-bottom:3px}
+.flowm{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:10px 0;align-items:center}
+@media (max-width:860px){.flowm{grid-template-columns:1fr}.flowm .ar{display:none}}
+.flowm .h{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--quiet);padding-bottom:2px}
+.flowm .a,.flowm .b{border-radius:12px;padding:12px 14px;font-size:.88rem}
+.flowm .a{background:var(--gate-bg)}
+.flowm .a small,.flowm .b small{display:block;font-size:.72rem;color:var(--quiet);font-weight:600}
+.flowm .b{background:var(--ec-bg)}
+.flowm .ar{text-align:center;color:var(--dim);font-size:1.1rem}
+.principle{margin:0 0 18px;padding:12px 16px;border-left:3px solid var(--ec);background:var(--ec-bg);border-radius:0 12px 12px 0;font-size:.92rem}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:10px 0 24px}
+@media (max-width:860px){.pillars{grid-template-columns:1fr}}
+.pil{border-radius:14px;padding:22px 18px;text-align:center;background:var(--soft);position:relative}
+.pil svg{width:40px;height:40px;margin:0 auto 10px;display:block}
+.pil b{display:block;font-size:1.08rem}
+.pil span{font-size:.8rem;color:var(--quiet)}
+.plus{display:flex;justify-content:center;margin:-8px 0 16px}
+.closing{text-align:center;max-width:62ch;margin:0 auto;font-size:1.05rem}
+.closing b{color:var(--ec)}
+.thanks{text-align:center;margin-top:22px;font-size:1.25rem;font-weight:700;letter-spacing:-.01em}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 18px}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{border:1px solid var(--line);border-top:3px solid var(--ec);border-radius:12px;padding:14px 16px;background:var(--panel)}
+.kpi b{display:block;font-family:"JetBrains Mono",monospace;font-size:1.7rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.kpi span{display:block;font-size:.8rem;color:var(--quiet);margin-top:2px}
+.kpi i{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:700;color:var(--flow)}
+.kpi.ink{border-top-color:var(--ink)}
+.src{font-size:.72rem;color:var(--quiet);margin-top:10px}
+.cols2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.cols2{grid-template-columns:1fr}}
+.wave{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px;align-items:end;height:300px;border-bottom:1.5px solid var(--ink);padding-top:26px}
+.wave .c{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.wave .v{font-family:"JetBrains Mono",monospace;font-size:.72rem;font-weight:700;margin-bottom:4px;white-space:nowrap}
+.wave .bar{width:100%;max-width:54px;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--ec) 45%,var(--panel));transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.7,.2,1) both}
+.wave .c.q .bar{background:var(--ec)}
+.wave .c.d .bar{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ec) 35%,var(--panel)) 0 5px,var(--panel) 5px 9px);border:1px dashed color-mix(in srgb,var(--ec) 60%,var(--panel))}
+.wave .c.q .v{color:var(--ec)}
+.mlab{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px;text-align:center;font-size:.74rem;color:var(--quiet);padding-top:6px}
+.mlab .q{color:var(--ink);font-weight:700}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hb{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5em;gap:9px 12px;align-items:center;font-size:.86rem}
+.hb .tr{height:16px;background:var(--soft);border-radius:4px;overflow:hidden}
+.hb .f{height:100%;background:var(--dim);border-radius:4px;transform-origin:left;animation:growx .7s cubic-bezier(.2,.7,.2,1) both}
+.hb .f.t{background:var(--ec)}.hb .f.b{background:var(--gate)}
+.hb .val{font-family:"JetBrains Mono",monospace;font-size:.78rem;text-align:right}
+.hb .me{font-weight:700}
+.hb .sep{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:6px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--quiet)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.split .s{border-radius:12px;padding:14px 16px;background:var(--soft)}
+.split .s b{display:block;font-family:"JetBrains Mono",monospace;font-size:1.45rem;letter-spacing:-.02em}
+.split .s span{font-size:.8rem;color:var(--quiet)}
+.split .s.hl{background:var(--ec-bg)}.split .s.hl b{color:var(--ec)}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:6px}
+@media (max-width:860px){.phases{grid-template-columns:1fr}}
+.phase{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.phase .ph-h{padding:10px 14px;background:var(--soft);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--quiet);display:flex;justify-content:space-between}
+.phase ol{list-style:none;margin:0;padding:6px 0}
+.phase li{display:grid;grid-template-columns:30px 1fr;gap:8px;padding:9px 14px;align-items:start}
+.phase li+li{border-top:1px solid var(--line)}
+.phase li .no{font-family:"JetBrains Mono",monospace;font-size:.72rem;font-weight:700;color:var(--ec);padding-top:2px}
+.phase li b{display:block;font-size:.9rem}
+.phase li span{display:block;font-size:.78rem;color:var(--quiet);font-style:italic}
+.motto{margin:0 0 14px;padding:12px 16px;border-left:3px solid var(--ec);background:var(--ec-bg);border-radius:0 12px 12px 0;font-size:.95rem;font-weight:600}
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:860px){.types{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ty{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);position:relative}
+.ty .l{font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:700;color:var(--quiet)}
+.ty b{display:block;font-size:.92rem;margin:2px 0 4px}
+.ty p{margin:0;font-size:.78rem;color:var(--quiet)}
+.ty .t{position:absolute;top:10px;right:12px;font-family:"JetBrains Mono",monospace;font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--soft)}
+.ty.hot{border-color:var(--ec)}.ty.hot .t{background:var(--ec);color:#fff}
+.ty.warm .t{background:var(--ec-bg);color:var(--ec)}
+.rule{margin-top:14px;font-size:.86rem;text-align:center;color:var(--quiet)}.rule b{color:var(--ink)}
+.fun{display:flex;flex-direction:column;align-items:center;gap:5px}
+.fun .st{height:38px;border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#fff;font-size:.82rem;font-weight:600;background:var(--ink);transform-origin:center;animation:growx .6s cubic-bezier(.2,.7,.2,1) both}
+.fun .st small{font-weight:500;opacity:.75;font-size:.7rem}
+.lead2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lead2 .cell b.h{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.lead2 ul{margin:0;padding-left:16px;font-size:.84rem}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 6px}
+@media (max-width:860px){.pipe{grid-template-columns:1fr}}
+.pipe .stg{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);font-size:.82rem}
+.pipe .stg b{display:block;font-size:.86rem;margin-bottom:6px}
+.dots{display:flex;flex-wrap:wrap;gap:4px}
+.dots i{width:12px;height:12px;border-radius:3px;background:color-mix(in srgb,var(--flow) 70%,var(--panel))}
+.dots i.x{background:var(--ec);box-shadow:0 0 0 3px var(--ec-bg)}
+.legend{display:flex;gap:16px;font-size:.74rem;color:var(--quiet);margin:4px 0 14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:860px){.days{grid-template-columns:1fr}}
+.day{border-radius:12px;padding:12px 14px;background:var(--soft)}
+.day b{display:block;font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--ec);margin-bottom:2px}
+.day strong{display:block;font-size:.9rem;margin-bottom:4px}
+.day p{margin:0;font-size:.8rem;color:var(--quiet)}
+.hub5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media (max-width:980px){.hub5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.qs{margin:0;padding-left:18px}.qs li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="bar" id="bar"></div>
+<div id="stage">
+  <div class="caption">
+    <div><div class="ct" id="capT"></div><div class="ch" id="capH"></div></div>
+    <div class="nav"><button id="prev" aria-label="Zurück">&larr;</button><span id="capN"></span><button id="next" aria-label="Weiter">&rarr;</button><i class="sep" aria-hidden="true"></i><button id="fsb" aria-label="Vollbild"></button></div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="drawer" id="drawer">
+    <button class="dh" id="dh" aria-expanded="false" aria-controls="detail"><span class="dt" id="dTag">Details</span><span class="dn" id="dName"></span><span class="dhint" id="dHint">Details einblenden</span><span class="dchev"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l4-4 4 4"/></svg></span></button>
+    <div id="detail" aria-live="polite"></div>
+  </div>
+</div>
+</div>
+<script>
+var NOTE='<div class="note"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.2"/><path d="M8 7v4M8 5h0"/></svg>Mein Verständnis aus der Stellenausschreibung – keine Kenntnis interner Tesla-Prozesse</div>';
+window.VIEW={steps:[
+ {t:'Comeback in Zahlen',h:'Tesla hat seine Neuzulassungen in Deutschland 2026 verdreifacht.',
+  render:function(el){
+   var K=[['47.742','Tesla-Neuzulassungen Jan–Okt 2026','+206,1 %',''],['698.230','E-Autos (BEV) gesamt Jan–Okt','+60,7 %','ink'],['37 %','E-Auto-Anteil an allen Pkw im Oktober','94.086 BEV','ink'],['Platz 5','bei den E-Auto-Marken','hinter VW, Skoda, BMW, Mercedes','ink']];
+   el.innerHTML='<div class="kick">Deutschland · Januar bis Oktober 2026</div><p class="lead">Der Markt für reine E-Autos wächst stark. Tesla wächst noch schneller, ist aber nicht Marktführer.</p>'+
+   '<div class="kpis">'+K.map(function(k,i){return'<div class="kpi pop '+k[3]+'" style="animation-delay:'+(i*.12)+'s"><b>'+k[0]+'</b><span>'+k[1]+'</span><i>'+k[2]+'</i></div>'}).join('')+'</div>'+
+   '<div class="split fade" style="animation-delay:.6s"><div class="s hl"><b>8.038</b><span>Model Y im September: meistzugelassenes Auto Deutschlands, vor dem VW Golf</span></div><div class="s"><b>Ø 6,8 %</b><span>Tesla-Anteil am E-Auto-Markt Jan–Okt (47.742 von 698.230)</span></div></div>'+
+   '<div class="src">Quelle: Kraftfahrt-Bundesamt, Neuzulassungen, nach Berichten von mobiflip, notebookcheck, electrive und AUTO BILD. Stand 24.11.2026.</div>'},
+  detail:{tag:'Markt',name:'Comeback in Zahlen',
+   html:'<div style="max-width:85ch"><p style="margin:0 0 8px">Tesla kommt von Januar bis Oktober auf 47.742 Neuzulassungen in Deutschland, ein Plus von 206,1 Prozent.</p><p style="margin:0 0 8px">Der gesamte Markt für reine E-Autos wächst um 60,7 Prozent; im Oktober war mehr als jedes dritte neue Auto elektrisch.</p><p style="margin:0">Wichtig für die Einordnung: Bei den E-Auto-Marken liegt Tesla auf Platz fünf. Beim Einzelmodell war das Model Y im September die Nummer eins aller Pkw.</p></div>'}},
+ {t:'Quartalswellen',h:'Das Volumen kommt am Quartalsende.',
+  render:function(el){
+   var M=[['Jan',1301,''],['Feb',2276,'d'],['Mär',9252,'q'],['Apr',3149,''],['Mai',5111,''],['Jun',7768,'q'],['Jul',367,''],['Aug',3034,''],['Sep',12552,'q'],['Okt',2932,'']],mx=12552,f=function(n){return n.toLocaleString('de-DE')};
+   el.innerHTML='<div class="kick">Tesla-Neuzulassungen in Deutschland 2026 · pro Monat</div><p class="lead">März, Juni und September sind ein Vielfaches der übrigen Monate. Genau dann ist der Store am stärksten gefordert.</p>'+
+   '<div class="wave">'+M.map(function(m,i){return'<div class="c '+m[2]+'"><span class="v">'+f(m[1])+'</span><div class="bar" style="height:'+Math.max(1.5,m[1]/mx*100).toFixed(1)+'%;animation-delay:'+(i*.06)+'s"></div></div>'}).join('')+'</div>'+
+   '<div class="mlab">'+M.map(function(m){return'<span class="'+(m[2]==='q'?'q':'')+'">'+m[0]+'</span>'}).join('')+'</div>'+
+   '<div class="split fade" style="margin-top:16px;animation-delay:.7s"><div class="s hl"><b>× 4–21</b><span>Quartalsende gegenüber Folgemonat: Juni/Juli ≈ 21×, September/Oktober ≈ 4×</span></div><div class="s"><b>47.742</b><span>Summe der zehn Monate = Jahreswert. Februar abgeleitet aus Q1 (12.829).</span></div></div>'+
+   '<div class="src">Quelle: KBA-Monatswerte nach Berichten von notebookcheck, t3n, MarketScreener, electrive, heidelberg24, ElektroQuatsch, AUTO BILD. Neuzulassungen sind nicht gleich Verkäufe.</div>'},
+  detail:{tag:'Markt',name:'Quartalswellen',
+   html:'<div style="max-width:85ch"><p style="margin:0 0 8px">Die Zahlen zeigen ein klares Muster: Spitzen im letzten Monat jedes Quartals, danach ein deutlicher Rückgang. Im Juli waren es nur 367 Neuzulassungen, im September 12.552.</p><p style="margin:0 0 8px">Für den Store heißt das: In diesen Wochen kommen viele Übergaben zusammen. Vorbereitung entscheidet, ob Auslieferungen pünktlich laufen.</p><p style="margin:0">Vorsicht bei der Deutung: Nationale Zulassungsspitzen sagen nichts darüber, wann der Store die meisten Besucher hat. Das würde ich im Gespräch lernen wollen.</p></div>'}},
+ {t:'Wettbewerb',h:'Platz 5 bei den E-Marken, aber klar vor BYD bei reinen E-Autos.',
+  render:function(el){
+   var B=[['VW',87907,''],['Skoda',63760,''],['BMW',56717,''],['Mercedes',53099,''],['Tesla',47742,'t'],['Seat',33695,''],null,['BYD',18716,'b']],f=function(n){return n.toLocaleString('de-DE')};
+   el.innerHTML='<div class="cols2"><div><div class="kick">Neuzulassungen reiner E-Autos · Jan–Okt 2026</div><div class="hb" style="margin-top:12px">'+
+   B.map(function(b,i){if(!b)return'<div class="sep">Zum Vergleich</div>';return'<span class="'+(b[2]?'me':'')+'">'+b[0]+'</span><div class="tr"><div class="f '+b[2]+'" style="width:'+(b[1]/87907*100).toFixed(1)+'%;animation-delay:'+(i*.07)+'s"></div></div><span class="val '+(b[2]?'me':'')+'">'+f(b[1])+'</span>'}).join('')+
+   '</div></div><div><div class="kick">BYD: gleichauf nur mit Hybriden</div><div class="split" style="grid-template-columns:1fr;margin-top:12px"><div class="s"><b>47.961</b><span>BYD gesamt Jan–Okt (+216,1 %) · Tesla: 47.742</span></div><div class="s hl"><b>18.716</b><span>davon reine E-Autos. Tesla verkauft rund 2,5-mal so viele BEV.</span></div><div class="s"><b>200+ → 350</b><span>BYD-Händlerstandorte Ende Mai, Ziel bis Jahresende</span></div></div></div></div>'+
+   '<div class="src">Quellen: KBA nach mobiflip und heidelberg24; Händlernetz nach elektronik-zeit und ElektroQuatsch.</div>'},
+  detail:{tag:'Markt',name:'Wettbewerb',
+   html:'<div style="max-width:85ch"><p style="margin:0 0 8px">Bei den E-Auto-Marken liegen VW, Skoda, BMW und Mercedes vor Tesla. BYD liegt in der Gesamtzahl gleichauf, aber über 60 Prozent davon sind überwiegend Plug-in-Hybride.</p><p style="margin:0 0 8px">Der eigentliche Hebel von BYD ist die Nähe: ein schnell wachsendes Händlernetz, Ziel 15 bis 20 Minuten zum nächsten Partner.</p><p style="margin:0"><b>Meine Folgerung:</b> Tesla hat weniger Standorte. Also muss jeder Store mehr aus jeder Probefahrt und jedem Kontakt machen. Genau da sehe ich die Supervisor-Rolle.</p></div>'}},
+ {t:'Berlin & Prämie',h:'Berlin kauft überdurchschnittlich elektrisch; die Prämie bringt preissensible Privatkunden.',
+  render:function(el){
+   el.innerHTML='<div class="cols2"><div><div class="kick">Berlin · 1. Halbjahr 2026</div><div class="hb" style="margin-top:12px">'+
+   [['Spitze',27,'~ 27 %',''],['Berlin',25.9,'25,9 %','t'],['Deutschland',24.8,'24,8 %','']].map(function(r,i){return'<span class="'+(r[3]?'me':'')+'">'+r[0]+'</span><div class="tr"><div class="f '+r[3]+'" style="width:'+(r[1]/30*100)+'%;animation-delay:'+(i*.1)+'s"></div></div><span class="val '+(r[3]?'me':'')+'">'+r[2]+'</span>'}).join('')+
+   '<div class="sep">Bestand Berlin, Ende Q1</div><span>E-Autos</span><div class="tr"><div class="f" style="width:14%"></div></div><span class="val">gut 4 %</span></div>'+
+   '<p class="src">Anteil an Neuzulassungen und Anteil am Bestand sind zwei verschiedene Größen.</p></div>'+
+   '<div><div class="kick">Preis & E-Auto-Prämie 2026</div><div class="split" style="grid-template-columns:1fr 1fr;margin-top:12px"><div class="s hl"><b>40.970 €</b><span>Model Y Standard, aktueller Preis</span></div><div class="s"><b>1.500–6.000 €</b><span>Prämie je nach Einkommen, Kindern, Antrieb</span></div><div class="s"><b>≤ 80.000 €</b><span>zu versteuerndes Haushaltseinkommen (bis 90.000 € mit 2+ Kindern)</span></div><div class="s"><b>nach Zulassung</b><span>Antrag, rückwirkend ab 01.01.2026; nur Privatpersonen</span></div></div></div></div>'+
+   '<div class="src">Quellen: Berliner Zeitung, dpa, notebookcheck; Bundesregierung, BMU, Verbraucherzentrale NRW.</div>'},
+  detail:{tag:'Markt',name:'Berlin & Prämie',
+   html:'<div style="max-width:85ch"><p style="margin:0 0 8px">In Berlin war im ersten Halbjahr mehr als jeder vierte Neuwagen elektrisch, mehr als im Bundesdurchschnitt. Im gesamten Bestand sind es erst gut vier Prozent.</p><p style="margin:0">Die neue Prämie ist einkommensabhängig und wird erst nach der Zulassung beantragt. Wer das im Store sicher erklärt, nimmt Unsicherheit aus dem Kauf. Plug-in-Hybride werden ebenfalls gefördert, was BYD nützt.</p></div>'}}
+
+]};
+</script>
+<script>/*ENGINE_JS*/</script>
+</body>
+</html>

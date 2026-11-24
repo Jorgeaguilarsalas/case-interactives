@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mein Beitrag bei Tesla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*BASE_CSS*/
+.note{display:inline-flex;align-items:center;gap:7px;font-size:.72rem;font-weight:600;color:var(--ec);background:var(--ec-bg);border:1px dashed #e79aa6;padding:4px 10px;border-radius:999px;margin-bottom:14px}
+.hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;position:relative}
+@media (max-width:860px){.hub{grid-template-columns:1fr}}
+.core{grid-column:1/-1;justify-self:center;display:flex;align-items:center;gap:12px;padding:12px 22px;border-radius:999px;background:var(--ec);color:#fff;font-weight:700;margin-bottom:6px}
+.core small{font-weight:500;opacity:.8}
+.task{border:1px solid var(--line);border-top:3px solid var(--ec);border-radius:12px;padding:16px;background:var(--panel)}
+.task .n{font-family:"JetBrains Mono",monospace;font-size:.72rem;color:var(--ec);font-weight:700}
+.task b{display:block;font-size:1rem;margin:4px 0 8px}
+.task ul{margin:0;padding-left:17px;font-size:.84rem;color:var(--quiet)}
+.task li{margin-bottom:3px}
+.flowm{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:10px 0;align-items:center}
+@media (max-width:860px){.flowm{grid-template-columns:1fr}.flowm .ar{display:none}}
+.flowm .h{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--quiet);padding-bottom:2px}
+.flowm .a,.flowm .b{border-radius:12px;padding:12px 14px;font-size:.88rem}
+.flowm .a{background:var(--gate-bg)}
+.flowm .a small,.flowm .b small{display:block;font-size:.72rem;color:var(--quiet);font-weight:600}
+.flowm .b{background:var(--ec-bg)}
+.flowm .ar{text-align:center;color:var(--dim);font-size:1.1rem}
+.principle{margin:0 0 18px;padding:12px 16px;border-left:3px solid var(--ec);background:var(--ec-bg);border-radius:0 12px 12px 0;font-size:.92rem}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:10px 0 24px}
+@media (max-width:860px){.pillars{grid-template-columns:1fr}}
+.pil{border-radius:14px;padding:22px 18px;text-align:center;background:var(--soft);position:relative}
+.pil svg{width:40px;height:40px;margin:0 auto 10px;display:block}
+.pil b{display:block;font-size:1.08rem}
+.pil span{font-size:.8rem;color:var(--quiet)}
+.plus{display:flex;justify-content:center;margin:-8px 0 16px}
+.closing{text-align:center;max-width:62ch;margin:0 auto;font-size:1.05rem}
+.closing b{color:var(--ec)}
+.thanks{text-align:center;margin-top:22px;font-size:1.25rem;font-weight:700;letter-spacing:-.01em}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 18px}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{border:1px solid var(--line);border-top:3px solid var(--ec);border-radius:12px;padding:14px 16px;background:var(--panel)}
+.kpi b{display:block;font-family:"JetBrains Mono",monospace;font-size:1.7rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.kpi span{display:block;font-size:.8rem;color:var(--quiet);margin-top:2px}
+.kpi i{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:700;color:var(--flow)}
+.kpi.ink{border-top-color:var(--ink)}
+.src{font-size:.72rem;color:var(--quiet);margin-top:10px}
+.cols2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.cols2{grid-template-columns:1fr}}
+.wave{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px;align-items:end;height:300px;border-bottom:1.5px solid var(--ink);padding-top:26px}
+.wave .c{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.wave .v{font-family:"JetBrains Mono",monospace;font-size:.72rem;font-weight:700;margin-bottom:4px;white-space:nowrap}
+.wave .bar{width:100%;max-width:54px;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--ec) 45%,var(--panel));transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.7,.2,1) both}
+.wave .c.q .bar{background:var(--ec)}
+.wave .c.d .bar{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ec) 35%,var(--panel)) 0 5px,var(--panel) 5px 9px);border:1px dashed color-mix(in srgb,var(--ec) 60%,var(--panel))}
+.wave .c.q .v{color:var(--ec)}
+.mlab{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px;text-align:center;font-size:.74rem;color:var(--quiet);padding-top:6px}
+.mlab .q{color:var(--ink);font-weight:700}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hb{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5em;gap:9px 12px;align-items:center;font-size:.86rem}
+.hb .tr{height:16px;background:var(--soft);border-radius:4px;overflow:hidden}
+.hb .f{height:100%;background:var(--dim);border-radius:4px;transform-origin:left;animation:growx .7s cubic-bezier(.2,.7,.2,1) both}
+.hb .f.t{background:var(--ec)}.hb .f.b{background:var(--gate)}
+.hb .val{font-family:"JetBrains Mono",monospace;font-size:.78rem;text-align:right}
+.hb .me{font-weight:700}
+.hb .sep{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:6px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--quiet)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.split .s{border-radius:12px;padding:14px 16px;background:var(--soft)}
+.split .s b{display:block;font-family:"JetBrains Mono",monospace;font-size:1.45rem;letter-spacing:-.02em}
+.split .s span{font-size:.8rem;color:var(--quiet)}
+.split .s.hl{background:var(--ec-bg)}.split .s.hl b{color:var(--ec)}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:6px}
+@media (max-width:860px){.phases{grid-template-columns:1fr}}
+.phase{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.phase .ph-h{padding:10px 14px;background:var(--soft);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--quiet);display:flex;justify-content:space-between}
+.phase ol{list-style:none;margin:0;padding:6px 0}
+.phase li{display:grid;grid-template-columns:30px 1fr;gap:8px;padding:9px 14px;align-items:start}
+.phase li+li{border-top:1px solid var(--line)}
+.phase li .no{font-family:"JetBrains Mono",monospace;font-size:.72rem;font-weight:700;color:var(--ec);padding-top:2px}
+.phase li b{display:block;font-size:.9rem}
+.phase li span{display:block;font-size:.78rem;color:var(--quiet);font-style:italic}
+.motto{margin:0 0 14px;padding:12px 16px;border-left:3px solid var(--ec);background:var(--ec-bg);border-radius:0 12px 12px 0;font-size:.95rem;font-weight:600}
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:860px){.types{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ty{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);position:relative}
+.ty .l{font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:700;color:var(--quiet)}
+.ty b{display:block;font-size:.92rem;margin:2px 0 4px}
+.ty p{margin:0;font-size:.78rem;color:var(--quiet)}
+.ty .t{position:absolute;top:10px;right:12px;font-family:"JetBrains Mono",monospace;font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--soft)}
+.ty.hot{border-color:var(--ec)}.ty.hot .t{background:var(--ec);color:#fff}
+.ty.warm .t{background:var(--ec-bg);color:var(--ec)}
+.rule{margin-top:14px;font-size:.86rem;text-align:center;color:var(--quiet)}.rule b{color:var(--ink)}
+.fun{display:flex;flex-direction:column;align-items:center;gap:5px}
+.fun .st{height:38px;border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#fff;font-size:.82rem;font-weight:600;background:var(--ink);transform-origin:center;animation:growx .6s cubic-bezier(.2,.7,.2,1) both}
+.fun .st small{font-weight:500;opacity:.75;font-size:.7rem}
+.lead2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lead2 .cell b.h{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.lead2 ul{margin:0;padding-left:16px;font-size:.84rem}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 6px}
+@media (max-width:860px){.pipe{grid-template-columns:1fr}}
+.pipe .stg{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);font-size:.82rem}
+.pipe .stg b{display:block;font-size:.86rem;margin-bottom:6px}
+.dots{display:flex;flex-wrap:wrap;gap:4px}
+.dots i{width:12px;height:12px;border-radius:3px;background:color-mix(in srgb,var(--flow) 70%,var(--panel))}
+.dots i.x{background:var(--ec);box-shadow:0 0 0 3px var(--ec-bg)}
+.legend{display:flex;gap:16px;font-size:.74rem;color:var(--quiet);margin:4px 0 14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:860px){.days{grid-template-columns:1fr}}
+.day{border-radius:12px;padding:12px 14px;background:var(--soft)}
+.day b{display:block;font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--ec);margin-bottom:2px}
+.day strong{display:block;font-size:.9rem;margin-bottom:4px}
+.day p{margin:0;font-size:.8rem;color:var(--quiet)}
+.hub5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media (max-width:980px){.hub5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.qs{margin:0;padding-left:18px}.qs li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="bar" id="bar"></div>
+<div id="stage">
+  <div class="caption">
+    <div><div class="ct" id="capT"></div><div class="ch" id="capH"></div></div>
+    <div class="nav"><button id="prev" aria-label="Zurück">&larr;</button><span id="capN"></span><button id="next" aria-label="Weiter">&rarr;</button><i class="sep" aria-hidden="true"></i><button id="fsb" aria-label="Vollbild"></button></div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="drawer" id="drawer">
+    <button class="dh" id="dh" aria-expanded="false" aria-controls="detail"><span class="dt" id="dTag">Details</span><span class="dn" id="dName"></span><span class="dhint" id="dHint">Details einblenden</span><span class="dchev"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l4-4 4 4"/></svg></span></button>
+    <div id="detail" aria-live="polite"></div>
+  </div>
+</div>
+</div>
+<script>
+var NOTE='<div class="note"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.2"/><path d="M8 7v4M8 5h0"/></svg>Mein Verständnis aus der Stellenausschreibung – keine Kenntnis interner Tesla-Prozesse</div>';
+window.VIEW={steps:[
+ {t:'Mein Verständnis der Rolle',h:'Der Store Supervisor übersetzt Ziele in den Alltag auf der Fläche.',
+  render:function(el){
+   var T=[['Ziele umsetzen',['Vision und Strategie der Geschäftsleitung im Store umsetzen','Prioritäten klar machen']],['Operative Exzellenz',['Überblick über das Tagesgeschäft','Basics zuverlässig, kontinuierlich verbessern']],['Team entwickeln',['Coachen, schulen, entwickeln','Praktischer Ansatz auf der Fläche']],['Eskalationen lösen',['Schnell und im Interesse des Kunden','Team bei schwierigen Fällen stützen']],['Tagesgeschäft',['Chancen, Probefahrten, Pipeline, Nachfassen','Bestellungen bis zur Auslieferung, hohe CSAT']]];
+   el.innerHTML=NOTE+'<div class="hub"><div class="core pop"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.7"><circle cx="10" cy="10" r="3"/><circle cx="10" cy="10" r="8"/></svg>Store Supervisor <small>· Mall of Berlin · berichtet an Store/Area Manager</small></div></div>'+
+   '<div class="hub5">'+T.map(function(t,i){return'<div class="task fade" style="animation-delay:'+(.2+i*.12)+'s"><span class="n">0'+(i+1)+'</span><b>'+t[0]+'</b><ul>'+t[1].map(function(x){return'<li>'+x+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>'},
+  detail:{tag:'Grundlage',name:'Stellenausschreibung · Verkaufsleiter / Store Supervisor (m/w/d)',
+   html:'<div style="max-width:85ch"><p style="margin:0 0 8px">Nach meinem Verständnis ist der Store Supervisor Teil des Führungsteams und verantwortet, dass der Standort läuft und seine Ziele erreicht.</p><p style="margin:0 0 8px">Ich sehe fünf Aufgaben: Ziele der Geschäftsleitung umsetzen, operative Exzellenz sichern, das Team praktisch entwickeln, Eskalationen schnell lösen und das Tagesgeschäft von der Verkaufschance bis zur Auslieferung steuern.</p><p style="margin:0">Das ist mein Verständnis aus der Ausschreibung, nicht aus internen Abläufen. Deshalb würde ich zuerst zuhören und mitarbeiten.</p></div>'}},
+ {t:'Wie ich vorgehe',h:'Erst verstehen und mitarbeiten, dann gemeinsam verbessern.',
+  render:function(el){
+   var M=[['Frontline & Spitzen','Wolt · vom Kurier ins HQ','Kundenerlebnis und Quartalsspitzen'],['Funnel messen','Bolt · Aktivierung 25 → 58 %','Von der Probefahrt zur Bestellung'],['Team & Partner','Bliq · vier direkte Reports','Store-Team coachen und entwickeln'],['Steuerung über Ausnahmen','Nexio Fleet · fünfstufige Pipeline','Auslieferungsvorbereitung']];
+   el.innerHTML='<div class="principle fade">Ich würde nicht einfach Modelle aus anderen Firmen übertragen. Zuerst möchte ich verstehen, wie der Store heute arbeitet, gemeinsam mit dem Store Manager und dem Team.</div>'+
+   '<div class="flowm"><div class="h">Meine Erfahrung</div><div></div><div class="h">Aufgabe bei Tesla</div>'+
+   M.map(function(m,i){var d='style="animation-delay:'+(.2+i*.12)+'s"';return'<div class="a fade" '+d+'><b>'+m[0]+'</b><small>'+m[1]+'</small></div><div class="ar fade" '+d+'>→</div><div class="b fade" '+d+'><b>'+m[2]+'</b></div>'}).join('')+'</div>'+
+   '<div class="days" style="margin-top:16px">'+[['Tag 1–30','Verstehen','Team, Abläufe und Kennzahlen kennenlernen, mit dem Store Manager Erwartungen abstimmen.'],['Tag 31–60','Stärken','Basics festigen, gezielt coachen, Nachfassen der Pipeline verbessern.'],['Tag 61–90','Verankern','Was funktioniert, standardisieren und dem Team mehr Eigenverantwortung geben.']].map(function(d,i){return'<div class="day fade" style="animation-delay:'+(.7+i*.12)+'s"><b>'+d[0]+'</b><strong>'+d[1]+'</strong><p>'+d[2]+'</p></div>'}).join('')+'</div>'},
+  detail:{tag:'Vorgehen',name:'Erste 90 Tage',
+   html:'<div style="max-width:85ch"><p style="margin:0 0 8px">„In den ersten dreißig Tagen würde ich vor allem zuhören und beobachten: das Team, die Abläufe, die Kennzahlen. Danach würde ich mit dem Store Manager zwei, drei Hebel priorisieren und gezielt angehen.“</p><p style="margin:0">Keine Zahlenversprechen ohne Kenntnis des Stores. Frage zurück: <b>„Woran würden Sie in den ersten drei Monaten erkennen, dass ich als Store Supervisor gute Arbeit mache?“</b></p></div>'}},
+ {t:'Zusammengefasst',h:'Frontline, Funnel und Teamführung.',
+  render:function(el){
+   var I={car:'<svg viewBox="0 0 40 40" fill="none" stroke="#c8102e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 25v-5l4-7h18l4 7v5z"/><circle cx="13" cy="27" r="3" fill="#fff"/><circle cx="27" cy="27" r="3" fill="#fff"/></svg>',
+     fun:'<svg viewBox="0 0 40 40" fill="none" stroke="#c8102e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h28l-10 12v9l-8 3V21z"/></svg>',
+     team:'<svg viewBox="0 0 40 40" fill="none" stroke="#c8102e" stroke-width="2" stroke-linecap="round"><circle cx="20" cy="13" r="5"/><circle cx="9" cy="17" r="3.5"/><circle cx="31" cy="17" r="3.5"/><path d="M11 33c0-5 4-9 9-9s9 4 9 9M3 31c0-3.5 2.5-6 6-6M37 31c0-3.5-2.5-6-6-6"/></svg>'};
+   var P=[['car','Frontline & Kunden','Wolt · Bolt · Bliq · Nexio'],['fun','Funnel & Daten','Von der Probefahrt zur Bestellung'],['team','Teamführung','Klare Ziele · Coaching · Feedback']];
+   el.innerHTML='<div class="kick" style="text-align:center;margin-top:6px">Meine Kombination</div><div class="pillars">'+P.map(function(p,i){return'<div class="pil pop" style="animation-delay:'+(i*.15)+'s">'+I[p[0]]+'<b>'+p[1]+'</b><span>'+p[2]+'</span></div>'}).join('')+'</div>'+
+   '<div class="thanks fade" style="animation-delay:1s">Vielen Dank. Ich freue mich auf eure Fragen.</div>'},
+  detail:{tag:'Fragen',name:'Meine Fragen an das Team',
+   html:'<ol class="qs" style="max-width:85ch"><li>Welche KPIs schaut ihr euch wöchentlich für einen Supervisor an, und wie sieht ein guter Monat aus?</li><li>Welche Entscheidungen kann der Store Supervisor eigenständig treffen?</li><li>Wie erlebt ihr das Quartalsende, wenn viele Auslieferungen zusammenkommen?</li><li>Wo verliert ihr die meisten Interessenten?</li><li>Gibt es Supervisor, die inzwischen einen eigenen Store führen? Was hat den Unterschied gemacht?</li><li>Wie geht es nach heute weiter, und bis wann entscheidet ihr?</li></ol>'}}
+
+]};
+</script>
+<script>/*ENGINE_JS*/</script>
+</body>
+</html>

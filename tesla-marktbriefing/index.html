@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesla Marktbriefing Berlin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
+<style>
+/* VOICE work: market briefing for a hiring conversation, financial-desk sober
+   IDEA a printed analyst one-pager in the style of the Europcar deck: warm paper, Inter, mono figures, numbered source notes
+   PICTURE monthly Tesla registrations 2026 as columns showing the quarter-end waves
+   COLOUR warm paper #fbfaf8, ink, Tesla red for Tesla marks, BYD blue for BYD, green for growth
+   TYPE Inter 800 titles + Inter text, JetBrains Mono for figures
+   LAYOUT finding + key takeaways + KPI row, wave chart full width, two-column sections; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#161614);--panel:light-dark(#ffffff,#1f1f1d);--ink:light-dark(#1a1a1a,#f0eee9);--dim:light-dark(#4a4a45,#b9b5ad);--quiet:light-dark(#6b6b6b,#a5a39d);--line:light-dark(#e3e0da,#33332f);--t:light-dark(#c8102e,#ff5a6e);--b:light-dark(#1d4e89,#7eb0e8);--g:light-dark(#13804f,#46b884);--bar:light-dark(#cfcac1,#55524c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(16px,4vw)}
+.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+sup{font-size:11px;line-height:0;margin-left:1px}
+sup a{color:var(--b);text-decoration:none;font-weight:600}
+sup a:hover,sup a:focus-visible{text-decoration:underline}
+header{border-bottom:1px solid var(--line);padding:28px 0 22px}
+.meta{font-size:13px;color:var(--quiet);margin:0 0 14px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:22ch}
+.lead{font-size:17px;color:var(--dim);max-width:70ch;margin:0}
+.take{margin:18px 0 0;padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--ink)}
+.take h2{font-size:15px;margin:0 0 6px;letter-spacing:0}
+.take ol{margin:0;padding-left:1.25em}
+.take li{margin:0 0 4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));border:1px solid var(--line);background:var(--panel);margin:18px 0 0}
+.kpi{padding:14px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.kpi b{display:block;font-family:"JetBrains Mono",monospace;font-size:clamp(24px,3vw,30px);font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--dim);display:block}
+.kpi i{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:600}
+.up{color:var(--g)}.t{color:var(--t)}.bl{color:var(--b)}
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.15;letter-spacing:-.015em;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px;line-height:1.3}
+.sub{color:var(--dim);margin:0 0 16px;max-width:72ch}
+.how{font-size:14px;color:var(--dim);margin:12px 0 0;padding:8px 12px;border:1px dashed var(--line)}
+.how b{color:var(--ink)}
+.panel{background:var(--panel);border:1px solid var(--line);padding:18px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.wave{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(4px,1vw,12px);align-items:end;height:260px;border-bottom:1px solid var(--ink);padding-top:30px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.col .v{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;margin-bottom:4px;white-space:nowrap}
+.col .bar{width:100%;max-width:56px;background:var(--t);border-radius:2px 2px 0 0}
+.col.qe .bar{background:var(--t)}
+.col.n .bar{background:color-mix(in srgb,var(--t) 55%,var(--bg))}
+.col.q .bar{background:color-mix(in srgb,var(--t) 30%,var(--bg))}
+.col.na .bar{background:repeating-linear-gradient(135deg,var(--bar) 0 4px,transparent 4px 8px);border:1px dashed var(--bar);height:18px}
+.col.na .v{color:var(--quiet)}
+.months{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(4px,1vw,12px);font-size:12px;color:var(--quiet);text-align:center;padding-top:6px}
+.months .qe{color:var(--ink);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--dim);margin-top:14px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+@media(max-width:520px){.col .v{font-size:10px;writing-mode:vertical-rl;transform:rotate(180deg);margin-bottom:6px}.wave{height:230px}}
+.hb{display:grid;grid-template-columns:7em minmax(0,1fr) 5.5em;gap:8px 10px;align-items:center;font-size:14px}
+.hb .n{white-space:nowrap}
+.hb .tr{height:18px;background:var(--line);border-radius:2px;overflow:hidden}
+.hb .f{height:100%;background:var(--bar)}
+.hb .f.tes{background:var(--t)}.hb .f.byd{background:var(--b)}
+.hb .val{font-family:"JetBrains Mono",monospace;font-size:13px;text-align:right;white-space:nowrap}
+.hb .me{font-weight:700}
+.hb .sep{grid-column:1/-1;border-top:1px dashed var(--line);margin:4px 0 0;padding-top:6px;font-size:12px;color:var(--quiet)}
+.note{font-size:13px;color:var(--quiet);margin:12px 0 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--panel);border:1px solid var(--line)}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;font-weight:600;color:var(--dim);background:color-mix(in srgb,var(--line) 35%,var(--panel))}
+th.tc{color:var(--t)}th.bc{color:var(--b)}
+td:first-child{font-weight:600;white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;white-space:normal}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--quiet);font-weight:500}.stack td:first-child::before{display:none}.stack td:first-child{font-size:15px;padding-bottom:4px}}
+.rows{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.rows div{padding:9px 0;border-bottom:1px solid var(--line)}
+.rows div:nth-child(even){text-align:right;font-family:"JetBrains Mono",monospace;font-weight:600;white-space:nowrap;padding-left:12px}
+.foerd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:4px}
+.foerd div{border:1px solid var(--line);padding:10px 12px;background:var(--panel)}
+.foerd b{display:block;font-family:"JetBrains Mono",monospace;font-size:20px}
+.foerd span{font-size:13px;color:var(--dim)}
+.imp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:700px){.imp{grid-template-columns:minmax(0,1fr)}}
+.imp article{background:var(--panel);border:1px solid var(--line);padding:16px 18px}
+.imp p{margin:0;color:var(--dim);font-size:15px}
+.imp .d{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--t);font-weight:600;display:block;margin-bottom:6px}
+ol.q{margin:0;padding-left:1.3em;max-width:72ch}
+ol.q li{margin:0 0 10px}
+dl.gl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;margin:0;font-size:15px}
+dl.gl dt{font-weight:700}
+dl.gl dd{margin:0;color:var(--dim)}
+@media(max-width:520px){dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dd{margin-bottom:8px}}
+.src{font-size:13px;color:var(--dim);columns:2 320px;column-gap:28px;padding-left:1.6em;margin:0}
+.src li{margin:0 0 6px;break-inside:avoid}
+.src li:target{background:color-mix(in srgb,var(--b) 15%,transparent)}
+.src a{color:var(--b);overflow-wrap:anywhere}
+footer{padding:22px 0 40px;font-size:13px;color:var(--quiet)}
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px 18px;overflow-x:auto;padding-block:10px;font-size:14px;white-space:nowrap}
+.nav a{color:var(--dim);text-decoration:none;flex:none;padding:6px 0}
+.nav a:hover,.nav a:focus-visible{color:var(--ink);text-decoration:underline}
+@media(max-width:899px){.nav{position:static}}
+@media(prefers-reduced-motion:no-preference){.col .bar{animation:grow .7s ease-out both}.hb .f{animation:growx .7s ease-out both}@keyframes grow{from{transform:scaleY(0);transform-origin:bottom}}@keyframes growx{from{transform:scaleX(0);transform-origin:left}}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<p class="meta">Marktbriefing · Store Supervisor, Tesla Mall of Berlin · Jorge Aguilar · Datenstand 24.11.2026</p>
+<h1>Tesla 2026: Comeback im Volumen, Druck durch Nähe und Preis</h1>
+<p class="lead">Tesla hat seine Neuzulassungen in Deutschland bis Oktober verdreifacht. Das Volumen kommt aber in Quartalswellen, BYD liegt in der Gesamtzahl gleichauf, und die neue E-Auto-Prämie bringt preissensible Privatkunden in die Stores.</p>
+<div class="take">
+<h2>Kernaussagen in 30 Sekunden</h2>
+<ol>
+<li><b>Comeback, aber nicht Marktführer:</b> Tesla +206,1 % auf 47.742 Neuzulassungen, bei den E-Auto-Marken jedoch auf Platz 5.<sup><a href="#q1">1</a></sup></li>
+<li><b>Wellen statt gleichmäßiger Absatz:</b> Spitzen in März, Juni und September, danach Einbrüche bis unter 400 Fahrzeuge.<sup><a href="#q9">9</a>,<a href="#q6">6</a>,<a href="#q11">11</a>,<a href="#q8">8</a></sup></li>
+<li><b>BYD nur dank Hybriden gleichauf:</b> Bei reinen E-Autos verkauft Tesla rund 2,5-mal so viel wie BYD.<sup><a href="#q1">1</a></sup></li>
+<li><b>Berlin ist E-affin, aber am Anfang:</b> 25,9 % der Neuwagen sind elektrisch, im Bestand erst gut 4 %.<sup><a href="#q26">26</a></sup></li>
+</ol>
+</div>
+<div class="kpis">
+<div class="kpi"><b class="t">47.742</b><span>Tesla-Neuzulassungen Jan–Okt 2026<sup><a href="#q1">1</a>,<a href="#q2">2</a></sup></span><i class="up">+206,1 % ggü. Vorjahr</i></div>
+<div class="kpi"><b>698.230</b><span>E-Autos (BEV) gesamt Jan–Okt<sup><a href="#q1">1</a></sup></span><i class="up">+60,7 %</i></div>
+<div class="kpi"><b>37 %</b><span>E-Auto-Anteil an allen Pkw im Oktober<sup><a href="#q3">3</a></sup></span><i class="num" style="color:var(--dim)">94.086 BEV</i></div>
+<div class="kpi"><b class="bl">18.716</b><span>BYD reine E-Autos Jan–Okt, von 47.961 insgesamt<sup><a href="#q1">1</a>,<a href="#q5">5</a></sup></span><i class="up">gesamt +216,1 %</i></div>
+</div>
+</div>
+</header>
+
+<nav class="nav" aria-label="Abschnitte"><div class="wrap">
+<a href="#wellen">Quartalswellen</a><a href="#ranking">E-Auto-Ranking</a><a href="#byd">Tesla vs. BYD</a><a href="#berlin">Berlin</a><a href="#preis">Preis &amp; Prämie</a><a href="#store">Folgen für den Store</a><a href="#fragen">Offene Fragen</a><a href="#glossar">Glossar</a><a href="#quellen">Quellen</a>
+</div></nav>
+
+<main class="wrap">
+<section id="wellen">
+<h2>Das Volumen kommt am Quartalsende: März, Juni und September sind die Spitzen</h2>
+<p class="sub">Tesla-Neuzulassungen in Deutschland 2026 nach Monat. Im jeweils letzten Monat eines Quartals steigen die Zahlen stark, im Folgemonat fallen sie ein. März ist rund 7-mal so hoch wie Januar, Juni rund 21-mal so hoch wie Juli, September rund 4-mal so hoch wie Oktober.</p>
+<div class="panel">
+<div class="wave" id="wave" role="img" aria-label="Tesla Neuzulassungen 2026 pro Monat: Januar 1.301, Februar 2.276 (abgeleitet), März 9.252, April 3.149, Mai 5.111, Juni 7.768, Juli 367, August 3.034, September 12.552, Oktober 2.932"></div>
+<div class="months" id="months"></div>
+<div class="legend">
+<span><i class="sw" style="background:var(--t)"></i>Quartalsende (fett beschriftet)</span>
+<span><i class="sw" style="background:color-mix(in srgb,var(--t) 55%,var(--bg))"></i>übrige Monate</span>
+<span><i class="sw" style="background:color-mix(in srgb,var(--t) 30%,var(--bg))"></i>Februar abgeleitet: Q1 12.829 − Jan 1.301 − März 9.252</span>
+</div>
+</div>
+<p class="how"><b>So lesen:</b> Jede Säule ist ein Monat, Quartalsenden kräftig rot. Monatswerte aus den Quellen<sup><a href="#q10">10</a>,<a href="#q9">9</a>,<a href="#q32">32</a>,<a href="#q33">33</a>,<a href="#q6">6</a>,<a href="#q11">11</a>,<a href="#q34">34</a>,<a href="#q8">8</a>,<a href="#q3">3</a></sup>; nur Februar ist abgeleitet. Gegenprobe: die zehn Monate ergeben zusammen 47.742, genau die Jahressumme.</p>
+<p class="note">Die KBA-Statistik zählt Neuzulassungen, nicht Verkäufe; bei stark schwankenden Auslieferungen können beide deutlich abweichen.<sup><a href="#q8">8</a></sup> Nationale Zulassungsspitzen sagen nichts darüber aus, wann der Store die meisten Besucher hat.</p>
+</section>
+
+<section id="ranking">
+<div class="cols">
+<div>
+<h2>Bei den E-Auto-Marken ist Tesla Fünfter</h2>
+<p class="sub">Neuzulassungen reiner E-Autos (BEV) Jan–Okt 2026. Tesla hält rund 6,8 % des E-Auto-Markts (47.742 von 698.230).<sup><a href="#q1">1</a></sup></p>
+<div class="panel"><div class="hb" id="hb"></div></div>
+<p class="how"><b>So lesen:</b> Balkenlänge = Anzahl reiner E-Autos. BYD steht unter der Linie nur zum Vergleich; sein genauer Rangplatz ist in den Quellen nicht angegeben.</p>
+</div>
+<div>
+<h2>Im September war das Model Y das meistzugelassene Auto Deutschlands</h2>
+<p class="sub">Tesla verkauft in Deutschland im Wesentlichen zwei Modelle; das Volumen verteilt sich auf wenige Varianten.<sup><a href="#q13">13</a></sup></p>
+<div class="panel">
+<div class="rows">
+<div>September 2026: Model Y vor dem VW Golf, Platz 1 aller Pkw<sup><a href="#q35">35</a></sup></div><div>8.038 Model Y</div>
+<div>Dazu Model 3 im September (Tesla gesamt: 12.552)<sup><a href="#q35">35</a>,<a href="#q8">8</a></sup></div><div>4.512 Model 3</div>
+<div>Model Y Jan–Sep: Platz 2 der E-Autos hinter dem Skoda Elroq<sup><a href="#q35">35</a></sup></div><div>29.464</div>
+<div>Q1 2026: meistzugelassenes Modell bei Privatkunden<sup><a href="#q12">12</a></sup></div><div>&gt; 7.400</div>
+<div>Tesla-Anteil am gesamten Pkw-Markt im Oktober<sup><a href="#q4">4</a></sup></div><div>1,2 %</div>
+<div>E-Auto-Anteil an allen Pkw im September<sup><a href="#q8">8</a></sup></div><div>34,5 %</div>
+</div>
+<p class="note">Der Golf ist überwiegend ein Verbrenner. Der Vergleich beschreibt den Gesamtmarkt, nicht den direkten Wettbewerb.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="byd">
+<h2>BYD liegt nur dank Plug-in-Hybriden gleichauf; sein Hebel ist das Händlernetz</h2>
+<p class="sub">In der Gesamtzahl trennen beide Marken bis Oktober nur 219 Fahrzeuge, im Oktober lag BYD vorn.<sup><a href="#q4">4</a></sup> Bei reinen E-Autos verkauft Tesla rund 2,5-mal so viel (47.742 zu 18.716).<sup><a href="#q1">1</a></sup></p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Kennzahl</th><th class="tc">Tesla</th><th class="bc">BYD</th></tr></thead>
+<tbody>
+<tr><td>Jan–Okt 2026, alle Antriebe</td><td data-l="Tesla"><span class="num">47.742</span> · +206,1 %<sup><a href="#q1">1</a></sup></td><td data-l="BYD"><span class="num">47.961</span> · +216,1 %<sup><a href="#q5">5</a></sup></td></tr>
+<tr><td>Jan–Okt 2026, nur reine E-Autos</td><td data-l="Tesla"><span class="num">47.742</span> (100 % BEV)</td><td data-l="BYD"><span class="num">18.716</span>; die übrigen <span class="num">29.245</span> (61 %) überwiegend Plug-in-Hybride<sup><a href="#q1">1</a>,<a href="#q14">14</a></sup></td></tr>
+<tr><td>Juni 2026</td><td data-l="Tesla"><span class="num">7.768</span> · +318 %<sup><a href="#q6">6</a></sup></td><td data-l="BYD"><span class="num">6.259</span> · +274 %<sup><a href="#q6">6</a></sup></td></tr>
+<tr><td>Oktober 2026</td><td data-l="Tesla"><span class="num">2.932</span> · +290,9 %<sup><a href="#q4">4</a></sup></td><td data-l="BYD"><span class="num">5.173</span> · +54,3 %<sup><a href="#q4">4</a></sup></td></tr>
+<tr><td>Bestseller</td><td data-l="Tesla">Model Y<sup><a href="#q8">8</a></sup></td><td data-l="BYD">Seal U DM-i, meistverkaufter Plug-in-Hybrid Deutschlands (Jan–Sep)<sup><a href="#q17">17</a></sup></td></tr>
+<tr><td>Vertrieb</td><td data-l="Tesla">Direktvertrieb über eigene Stores (allgemeiner Kenntnisstand, im Gespräch prüfen)</td><td data-l="BYD">Händlernetz: über 200 Standorte Ende Mai, Ziel 300–350 bis Jahresende; nächster Partner in 15–20 Minuten erreichbar<sup><a href="#q15">15</a>,<a href="#q16">16</a></sup></td></tr>
+<tr><td>Produktion</td><td data-l="Tesla">Model Y aus Grünheide (Brandenburg)<sup><a href="#q31">31</a></sup></td><td data-l="BYD">Import aus China mit 17 % EU-Ausgleichszoll plus 10 % Drittlandzoll; Werk Szeged (Ungarn) im Hochlauf, Zeitplan laut Presse verzögert<sup><a href="#q15">15</a>,<a href="#q16">16</a></sup></td></tr>
+<tr><td>Kundenstruktur</td><td data-l="Tesla">Model Y rund 80 % Privatkunden<sup><a href="#q12">12</a></sup>; Tesla im August 13,9 % gewerblich<sup><a href="#q34">34</a></sup></td><td data-l="BYD">65 % Privatkunden im September (Herstellerangabe)<sup><a href="#q17">17</a></sup></td></tr>
+<tr><td>EU Jan–Aug 2026 (ACEA)</td><td data-l="Tesla"><span class="num">142.165</span><sup><a href="#q14">14</a></sup></td><td data-l="BYD"><span class="num">177.752</span><sup><a href="#q14">14</a></sup></td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Alle Zeilen außer der letzten beziehen sich auf Deutschland. Chinesische Marken zusammen kamen im Oktober auf 17.079 Neuzulassungen (+98,8 %).<sup><a href="#q7">7</a></sup></p>
+</section>
+
+<section id="berlin">
+<h2>Berlin kauft überdurchschnittlich elektrisch, im Bestand sind es erst gut 4 %</h2>
+<p class="sub">Erstes Halbjahr 2026: Berlin liegt beim E-Auto-Anteil der Neuzulassungen über dem Bundesschnitt. Im Fahrzeugbestand sind erst gut 4 % der Autos elektrisch.</p>
+<div class="cols">
+<div class="panel">
+<h3>E-Auto-Anteil an den Neuzulassungen, 1. Halbjahr 2026</h3>
+<div class="hb" id="hbBer"></div>
+<p class="note">Spitzenreiter: Bremen, Niedersachsen und Nordrhein-Westfalen mit rund 27 %. In weiten Teilen Ostdeutschlands und in Hamburg liegt der Anteil deutlich darunter.<sup><a href="#q25">25</a></sup></p>
+</div>
+<div class="panel">
+<h3>Neuwagen vs. Bestand in Berlin</h3>
+<div class="hb" id="hbBest"></div>
+<p class="note">Bestand Ende Q1 2026: rund 51.500 E-Autos von 1,22 Mio. Pkw, gut 4 %.<sup><a href="#q26">26</a></sup> Markenwerte für Berlin 2026 wurden in öffentlichen Quellen nicht gefunden.</p>
+</div>
+</div>
+<p class="how"><b>So lesen:</b> Links der Vergleich der Regionen bei den Neuwagen, rechts zwei verschiedene Messgrößen für Berlin: Anteil an den Neuzulassungen (25,9 %) und Anteil am gesamten Bestand (gut 4 %). Daraus lässt sich nicht ableiten, wie viele Store-Besucher ihr erstes E-Auto kaufen.</p>
+</section>
+
+<section id="preis">
+<div class="cols">
+<div>
+<h2>Der Einstieg liegt bei rund 41.000 Euro</h2>
+<p class="sub">Aktuell: Model Y Standard 40.970 € in Deutschland.<sup><a href="#q36">36</a></sup> Die Liste zeigt die Preise bei Einführung (Oktober 2025)<sup><a href="#q18">18</a></sup>; vor jeder Preisaussage Version und Konditionen im Konfigurator prüfen.</p>
+<div class="panel"><div class="rows">
+<div>Model Y Standard (Hinterradantrieb), aktuell</div><div>40.970 €</div>
+<div>Model Y Standard, bei Einführung</div><div>39.990 €</div>
+<div>Model Y Premium, Hinterradantrieb, bei Einführung</div><div>49.990 €</div>
+<div>Model Y Premium, Allradantrieb, bei Einführung</div><div>52.990 €</div>
+<div>Model Y Performance, bei Einführung</div><div>61.990 €</div>
+</div></div>
+</div>
+<div>
+<h2>Die Prämie macht die Beratung anspruchsvoller</h2>
+<p class="sub">Bundesförderung für Privatpersonen, rückwirkend für Erstzulassungen ab 1. Januar 2026, Anträge seit 19. Mai 2026, auch für Leasing.<sup><a href="#q19">19</a>,<a href="#q22">22</a>,<a href="#q30">30</a></sup></p>
+<div class="foerd">
+<div><b>1.500–6.000 €</b><span>je nach Einkommen, Kinderzahl und Antrieb<sup><a href="#q30">30</a></sup></span></div>
+<div><b>80.000 €</b><span>Grenze zu versteuerndes Haushaltseinkommen; bis 90.000 € mit zwei oder mehr Kindern<sup><a href="#q20">20</a>,<a href="#q21">21</a></sup></span></div>
+<div><b>3 Mrd. €</b><span>für rund 800.000 Fahrzeuge bis 2029<sup><a href="#q20">20</a>,<a href="#q19">19</a></sup></span></div>
+<div><b>~ 50 %</b><span>der Haushalte, die privat einen Neuwagen kaufen, sind förderfähig<sup><a href="#q21">21</a></sup></span></div>
+</div>
+<p class="note">Antrag erst nach der Zulassung; maßgeblich ist das zu versteuernde Haushaltseinkommen der letzten zwei Steuerjahre; Unternehmen sind ausgeschlossen.<sup><a href="#q24">24</a>,<a href="#q23">23</a></sup> Plug-in-Hybride werden ebenfalls gefördert, was BYD nützt.<sup><a href="#q29">29</a></sup></p>
+</div>
+</div>
+</section>
+
+<section id="store">
+<h2>Was das für den Store Mall of Berlin heißt</h2>
+<p class="sub">Vier operative Folgen aus den Zahlen, als Arbeitshypothesen für das Gespräch.</p>
+<div class="imp">
+<article><span class="d">Quartalswellen</span><h3>Auslieferungsspitzen planbar machen</h3><p>Wenn der letzte Quartalsmonat ein Vielfaches der übrigen bringt, entscheidet die Vorbereitung davor: Finanzierung, Unterlagen und Termine früh prüfen, damit Übergaben nicht am Tag selbst scheitern und die Kundenzufriedenheit (CSAT) stabil bleibt.</p></article>
+<article><span class="d">Vergleichskunden</span><h3>Gespräche gegen BYD und VW führen</h3><p>Viele Interessenten kommen mit einem Vergleichsangebot. Das Team braucht belegbare Argumente jenseits des Preises: über 200 Supercharger-Standorte mit mehr als 3.600 Ladepunkten in Deutschland<sup><a href="#q27">27</a></sup>, Euro NCAP „Best in Class“ 2025 bei kleinen SUVs<sup><a href="#q28">28</a></sup>, Produktion in Grünheide.</p></article>
+<article><span class="d">Prämie</span><h3>Preissensible Privatkunden sicher beraten</h3><p>Die Förderung ist einkommensabhängig und wird erst nach der Zulassung beantragt. Ob die Besucher im Store mehrheitlich Erstkäufer sind, ist im Gespräch zu klären; der niedrige Berliner Bestand (gut 4 %) ist nur ein Hinweis. Wer Laden, Reichweite und Prämie sicher erklärt, nimmt Unsicherheit aus dem Kauf.</p></article>
+<article><span class="d">Nähe</span><h3>Mehr aus jeder Probefahrt machen</h3><p>BYD gewinnt über ein dichtes Händlernetz. Mit wenigen Stores muss Tesla stärker über Konversion und konsequentes Follow-up der Pipeline punkten.</p></article>
+</div>
+</section>
+
+<section id="fragen">
+<h2>Offene Fragen für das Gespräch</h2>
+<ol class="q">
+<li>Wie erlebt der Store die Wochen zum Quartalsende, wenn viele Auslieferungen zusammenkommen, und wer übernimmt die Übergaben?</li>
+<li>Wie oft kommen Kunden mit einem Vergleichsangebot von BYD oder VW, und wie wird das Team darauf vorbereitet?</li>
+<li>Hat die E-Auto-Prämie die Kundenstruktur im Store verändert?</li>
+<li>Welche KPIs schaut sich der Store Manager wöchentlich für einen Supervisor an?</li>
+<li>Was hat bei Supervisorn, die heute einen eigenen Store führen, den Unterschied gemacht?</li>
+</ol>
+</section>
+
+<section id="glossar">
+<h2>Glossar</h2>
+<dl class="gl">
+<dt>BEV</dt><dd>Battery Electric Vehicle: reines E-Auto, nur mit Batterie. Alle Teslas sind BEV.</dd>
+<dt>PHEV</dt><dd>Plug-in-Hybrid: Verbrenner plus aufladbare Batterie. Ein großer Teil der BYD-Zulassungen.</dd>
+<dt>Neuzulassung</dt><dd>Erstmalige Anmeldung eines Fahrzeugs. Nicht gleich Verkauf: gezählt wird die Zulassung, nicht der Kaufvertrag.</dd>
+<dt>KBA</dt><dd>Kraftfahrt-Bundesamt: veröffentlicht die amtlichen Zulassungszahlen für Deutschland, monatlich.</dd>
+<dt>ACEA</dt><dd>Europäischer Herstellerverband: Zulassungszahlen für die EU.</dd>
+<dt>Quartalsende</dt><dd>März, Juni, September, Dezember. 2026 lagen die Tesla-Spitzen bisher im März, Juni und September; Daten bis Oktober.</dd>
+<dt>CSAT</dt><dd>Customer Satisfaction: Kundenzufriedenheit, meist per Befragung nach der Übergabe.</dd>
+<dt>Supercharger</dt><dd>Teslas Schnellladenetz; fast alle Standorte in Deutschland sind auch für andere Marken geöffnet.<sup><a href="#q27">27</a></sup></dd>
+<dt>E-Auto-Prämie</dt><dd>Neue Bundesförderung 2026 für Privatpersonen, einkommensabhängig, 1.500–6.000 €.</dd>
+</dl>
+</section>
+
+<section id="quellen" style="border-bottom:0">
+<h2>Quellen</h2>
+<p class="sub">Die hochgestellten Nummern im Text verweisen auf diese Liste. KBA-Zahlen nach Berichterstattung der genannten Medien; abgerufen am 24.11.2026.</p>
+<ol class="src">
+<li id="q1"><a href="https://www.mobiflip.de/?p=495347">mobiflip: BEV Jan–Okt 2026, Marken-Ranking, BYD 18.716 BEV</a></li>
+<li id="q2"><a href="https://www.notebookcheck.com/KBA-Zahlen-Tesla-BYD-und-Mercedes-legen-bei-E-Auto-Zulassungen-kraeftig-zu-VW-kaum.1451275.0.html">notebookcheck: Tesla +206,1 % Jan–Okt</a></li>
+<li id="q3"><a href="https://www.electrive.net/2026/11/04/elektroautos-nun-schon-bei-37-prozent-marktanteil/">electrive: Oktober 2026, 37 % BEV-Anteil, Tesla 2.932</a></li>
+<li id="q4"><a href="https://www.elektroquatsch.de/artikel/tesla-zulassungen-deutschland-oktober-2026-byd">ElektroQuatsch: Tesla vs. BYD Oktober, Marktanteil 1,2 %</a></li>
+<li id="q5"><a href="https://www.heidelberg24.de/verbraucher/kba-zahlen-autos-haengen-verbrenner-im-oktober-ab-zr-94587059.html">heidelberg24: BYD 47.961 Jan–Okt, +216,1 %</a></li>
+<li id="q6"><a href="https://www.heidelberg24.de/politik-und-wirtschaft/fast-jedes-dritte-neue-auto-ist-elektrisch-der-verbrenner-verliert-deutschland-zr-94384736.html">heidelberg24 (nach Heise): Juni 2026, Tesla 7.768, BYD 6.259</a></li>
+<li id="q7"><a href="https://www.elektroquatsch.de/artikel/china-autos-verdoppeln-absatz-deutschland">ElektroQuatsch: chinesische Marken Oktober</a></li>
+<li id="q8"><a href="https://www.autobild.de/artikel/neuzulassungen-golf-entthront-tesla-sorgt-fuer-ueberraschung-5d805de-28853693.html">AUTO BILD: September 2026, Model Y vor Golf</a></li>
+<li id="q9"><a href="https://t3n.de/news/?p=1737502">t3n: März und Q1 2026</a></li>
+<li id="q10"><a href="https://www.notebookcheck.com/KBA-Neuzulassungen-Januar-2026-VW-dominiert-Elektro-Markt-trotz-BEV-Minus-BYD-mit-Rekord-Zuwachs-quo-vadis-Nio.1227548.0.html">notebookcheck: Januar 2026</a></li>
+<li id="q11"><a href="https://t3n.de/news/tesla-367-neuzulassungen-1756924/">t3n: Juli 2026, 367 Tesla</a></li>
+<li id="q12"><a href="https://web.de/magazine/auto/fuehrt-privat-zulassungen-deutschland-tesla-model-y-erfolgreich-42379288">web.de: Model Y bei Privatkunden Q1</a></li>
+<li id="q13"><a href="https://www.berliner-zeitung.de/article/10033110">Berliner Zeitung: zwei Modelle mit Volumen</a></li>
+<li id="q14"><a href="https://web.de/magazine/auto/eu-neuzulassungen-china-marke-byd-ueberholt-tesla-europa-42797686">web.de: ACEA EU Jan–Aug 2026</a></li>
+<li id="q15"><a href="https://elektronik-zeit.de/byd-e-autos-2026/byd-in-deutschland/">elektronik-zeit: BYD Händlernetz, Zölle, Szeged</a></li>
+<li id="q16"><a href="https://www.elektroquatsch.de/artikel/byd-haendlernetz-deutschland-ausbau-350-standorte-flash-charging">ElektroQuatsch: BYD 350 Standorte, 15–20 Minuten, Werk verzögert</a></li>
+<li id="q17"><a href="https://www.byd.com/de/presse/september-marktrueckblick-2026">BYD Presse: September 2026, 65 % Privatkunden, Seal U DM-i</a></li>
+<li id="q18"><a href="https://www.mobiflip.de/tesla-model-y-standard-startet-ab-39-990-euro-in-deutschland/">mobiflip: Model Y Preise</a></li>
+<li id="q19"><a href="https://www.bundesregierung.de/breg-de/bundesregierung/bundeskanzleramt/e-auto-kauffoerderung-2403088">Bundesregierung: E-Auto-Förderung</a></li>
+<li id="q20"><a href="https://www.verbraucherzentrale.nrw/wissen/energie/emobilitaet/eautopraemie-2026-so-sichern-sie-sich-bis-zu-6000-euro-116489">Verbraucherzentrale NRW: Prämie 2026</a></li>
+<li id="q21"><a href="https://www.bundesumweltministerium.de/fileadmin/Daten_BMU/Download_PDF/Verkehr/faq_e-autofoerderung_bf.pdf">BMU: FAQ E-Auto-Förderung</a></li>
+<li id="q22"><a href="https://www.test.de/E-Auto-Foerderung-5777855-0/">Stiftung Warentest: Anträge seit 19. Mai</a></li>
+<li id="q23"><a href="https://web.de/magazine/auto/e-auto-foerderung-gestartet-praemie-beantragen-42292456">web.de: Antragsberechtigung, Einkommen zwei Steuerjahre</a></li>
+<li id="q24"><a href="https://www.meinauto.de/news/elektropraemie">meinauto: Antrag erst nach Zulassung</a></li>
+<li id="q25"><a href="https://www.berliner-zeitung.de/article/e-autos-neuzulassungen-statistik-deutschland-osten-berlin-ranking-vw-tesla-10205050">Berliner Zeitung: E-Anteil nach Bundesländern, H1 2026</a></li>
+<li id="q26"><a href="https://www.volksstimme.de/panorama/mehr-als-jeder-vierte-neuwagen-in-berlin-elektrisch-4286438">Volksstimme (dpa): Berlin 25,9 %, Bestand</a></li>
+<li id="q27"><a href="https://ecomento.de/?p=125448">ecomento: Supercharger in Deutschland</a></li>
+<li id="q28"><a href="https://news.euroncap.com/safercars/tesla-model-y---euro-ncap-2025-results---5-stars/s/f12506af-158b-4631-a546-6ca7685dea9d">Euro NCAP: Model Y 2025, Best in Class Small SUV</a></li>
+<li id="q29"><a href="https://www.enbw.com/blog/fahren/elektroauto-foerderung-das-sind-die-moeglichkeiten">EnBW: Prämie auch für Plug-in-Hybride</a></li>
+<li id="q30"><a href="https://www.mobile.de/magazin/artikel/umweltbonus-elektropraemie-elektroautos-hoehe-voraussetzungen-24320">mobile.de: Förderhöhe, auch Leasing</a></li>
+<li id="q31"><a href="https://www.elektroauto-news.net/news/tesla-model-y-standard-39990-euro-deutschland">elektroauto-news: Model Y Standard, Produktion Grünheide</a></li>
+<li id="q32"><a href="https://de.marketscreener.com/boerse-nachrichten/deutscher-automarkt-waechst-trotz-e-auto-boom-langsamer-ce7f58d3dd80f027">MarketScreener: April 2026, Tesla 3.149</a></li>
+<li id="q33"><a href="https://www.electrive.com/es/2026/07/02/tesla-aumenta-sus-ventas-en-el-segundo-trimestre-de-2026-en-un-25-por-ciento/">electrive: Mai 2026, Tesla 5.111</a></li>
+<li id="q34"><a href="https://www.elektroquatsch.de/zulassungen/hersteller/tesla-1">ElektroQuatsch (KBA-Modellreihen): August 2026, Tesla 3.034, 13,9 % gewerblich</a></li>
+<li id="q35"><a href="https://www.electrive.net/2026/10/07/kba-model-y-platz-1-september-2026/">electrive: September 2026, Model Y 8.038, Model 3 4.512, Jan–Sep 29.464</a></li>
+<li id="q36"><a href="https://www.notebookcheck.net/Tesla-outs-pricier-Model-Y-Standard-LR-trim-with-the-longest-range-on-a-charge.1200491.0.html">notebookcheck: Model Y Standard 40.970 € in Deutschland</a></li>
+</ol>
+</section>
+</main>
+<footer><div class="wrap">Eigene Zusammenstellung aus öffentlichen Quellen; keine internen Tesla-Daten. Februar-Wert abgeleitet; Implikationen sind Arbeitshypothesen.</div></footer>
+
+<script>
+{
+const fmt=n=>n.toLocaleString('de-DE');
+const months=[["Jan",1301,"n"],["Feb",2276,"q"],["Mär",9252,"qe"],["Apr",3149,"n"],["Mai",5111,"n"],["Jun",7768,"qe"],["Jul",367,"n"],["Aug",3034,"n"],["Sep",12552,"qe"],["Okt",2932,"n"]];
+const max=12552;
+document.getElementById('wave').innerHTML=months.map(([m,v,c])=>{
+  const h=v?Math.max(1.5,v/max*100):0;
+  return `<div class="col ${c}"><span class="v">${v?fmt(v):'–'}</span><div class="bar" style="${v?`height:${h.toFixed(1)}%`:''}"></div></div>`;
+}).join('');
+document.getElementById('months').innerHTML=months.map(([m,v,c])=>`<span class="${c==='qe'?'qe':''}">${m}</span>`).join('');
+const bar=(rows,max,unit)=>rows.map(r=>r.sep?`<div class="sep">${r.sep}</div>`:`<span class="n ${r.c?'me':''}">${r.n}</span><div class="tr"><div class="f ${r.c||''}" style="width:${(r.v/max*100).toFixed(1)}%"></div></div><span class="val ${r.c?'me':''}">${r.l||fmt(r.v)+unit}</span>`).join('');
+document.getElementById('hb').innerHTML=bar([{n:"VW",v:87907},{n:"Skoda",v:63760},{n:"BMW",v:56717},{n:"Mercedes",v:53099},{n:"Tesla",v:47742,c:"tes"},{n:"Seat",v:33695},{sep:"Zum Vergleich"},{n:"BYD",v:18716,c:"byd"}],87907,"");
+document.getElementById('hbBer').innerHTML=bar([{n:"Spitze",v:27,l:"~ 27 %"},{n:"Berlin",v:25.9,c:"tes",l:"25,9 %"},{n:"Deutschland",v:24.8,l:"24,8 %"}],30,"");
+document.getElementById('hbBest').innerHTML=bar([{n:"Neuwagen",v:25.9,c:"tes",l:"25,9 %"},{n:"Bestand",v:4.2,l:"gut 4 %"}],30,"");
+}
+</script>
+</body>
+</html>
