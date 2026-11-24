@@ -1,0 +1,29 @@
+<style>
+@media (max-width:640px){
+  canvas{min-width:700px}
+  .swipe{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 0 10px;font-size:.72rem;color:var(--quiet);border-top:1px solid var(--line)}
+  .key{font-size:.72rem}
+}
+@media (min-width:641px){.swipe{display:none}}
+</style>
+<script>
+/* Mobile: the route canvas is wider than the phone; scroll it so the active station is centred. */
+(function(){
+  var sc=document.querySelector('.scroll'),cap=document.getElementById('capN');if(!sc||!cap)return;
+  var hint=document.createElement('div');hint.className='swipe';hint.innerHTML='<span aria-hidden="true">←</span>Wischen für die ganze Route<span aria-hidden="true">→</span>';
+  sc.parentNode.insertBefore(hint,sc.nextSibling);
+  /* same geometry as the canvas: x = 150 + (t - 2020.7) / (2026.98 - 2020.7) * 860, canvas width 1100 */
+  var MID=[2022.08,2023.92,2025.0,2026.18,2026.86];
+  function X(t){return 150+(t-2020.7)/(2026.98-2020.7)*860}
+  function centre(){
+    if(window.innerWidth>640||sc.scrollWidth<=sc.clientWidth)return;
+    var s=parseInt(cap.textContent,10)-1;if(isNaN(s))return;
+    var x=X(MID[Math.max(0,Math.min(MID.length-1,s))])*sc.scrollWidth/1100;
+    var target=Math.max(0,x-sc.clientWidth/2);
+    try{sc.scrollTo({left:target,behavior:'smooth'})}catch(e){sc.scrollLeft=target}
+  }
+  new MutationObserver(function(){setTimeout(centre,40)}).observe(cap,{childList:true,characterData:true,subtree:true});
+  window.addEventListener('resize',centre);
+  setTimeout(centre,300);
+})();
+</script>

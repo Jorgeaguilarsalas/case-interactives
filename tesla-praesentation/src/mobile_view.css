@@ -1,0 +1,49 @@
+/* Mobile layer for all views. Only active below 640px; the desktop layout is untouched. */
+@media (max-width:640px){
+  body{font-size:14.5px}
+  .wrap{padding:10px 10px 18px}
+  /* step tabs: one scrollable row instead of several wrapped rows */
+  .bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .bar::-webkit-scrollbar{display:none}
+  .bar button{flex:none;padding:7px 12px;font-size:.76rem}
+  .bar button.on{padding-top:9px}
+  /* caption: navigation row on top, headline uses full width */
+  .caption{flex-wrap:wrap;gap:8px;padding:10px 12px 10px}
+  .caption>div:first-child{order:2;flex:1 1 100%;min-width:0}
+  .caption .nav{order:1;width:100%;justify-content:space-between}
+  .caption .nav .sep,.caption .nav #fsb{display:none}
+  .caption .nav button{width:42px;height:42px}
+  .caption .ch{font-size:1.04rem;line-height:1.3}
+  .board{padding:16px 12px;min-height:0}
+  .lead{font-size:.9rem;margin-bottom:14px}
+  /* customer types: long German words */
+  .ty{padding:11px 11px}
+  .ty b{font-size:.86rem;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+  .ty .t{position:static;display:inline-block;margin:0 0 4px}
+  /* funnel: keep labels readable on narrow screens */
+  .fun .st{min-width:200px;padding:0 10px;font-size:.78rem;height:36px}
+  /* experience -> task pairs: keep the pairing visible */
+  .flowm{gap:0}
+  .flowm .h{display:none}
+  .flowm .a{margin-top:12px}
+  .flowm .a::before,.flowm .b::before{display:block;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--quiet);margin-bottom:2px}
+  .flowm .a::before{content:"Meine Erfahrung"}
+  .flowm .b::before{content:"Übertragen"}
+  .flowm .ar{display:block!important;text-align:center;line-height:1;padding:3px 0;transform:rotate(90deg)}
+  /* org chart: only the manager keeps its label */
+  .org{height:250px}
+  .org .node:not(:first-of-type) small{display:none}
+  /* detail drawer */
+  .dh{padding:10px 12px}
+  #detail{padding:12px 12px 16px}
+  .key{gap:8px 12px}
+  /* big figures and grids */
+  .kpi{padding:12px 12px}
+  .kpi b{font-size:1.4rem}
+  .split{gap:10px}
+  .split .s{padding:12px 12px}
+  .split .s b{font-size:1.12rem;overflow-wrap:anywhere}
+  .hub5{grid-template-columns:1fr}
+  .core{border-radius:16px;padding:10px 16px;flex-wrap:wrap;justify-self:stretch}
+  .ty .t{margin-left:6px}
+}
