@@ -17,7 +17,8 @@ Interactive study page for Jorge's second interview for **Head of Fleet Planning
 | 0 · Übersicht | The 23 topics of the preparation plan in five blocks (A economics, B decisions, C own experience, D answers and presentation, E logistics), with their status: ✅ seen, 🔄 in progress, ⬜ pending. Topics that have a view link to it. |
 | 1 · Tema 1 · Lebenszyklus | One car, five **involved areas** (not strictly sequential stages), the vocabulary used in the interview deck v1.2 and in the presentation's Europcar mode: Fleet Einkauf → Operations, Instandhaltung, Schadenmanagement → Remarketing. |
 | 2 · Tema 2 · Vertragsarten | Contract simulator: the same car under buyback, at-risk or leasing, two scenarios side by side (see below). |
-| 3 · Glosar | German terms. |
+| 3 · Tema 3 · Kosten je Monat | Monthly cost and cost per rental day (see below). |
+| 4 · Glosar | German terms. |
 
 ### Topic 1 in detail
 
@@ -104,6 +105,15 @@ Sequence on the page: **1 · Entender** (German intro + five prepared comparison
 - "Referencia" groups assumptions, IFRS 16, panel note and further contract conditions.
 - Notes ≥ 14 px, small controls 44 px; sticky result bar also on mobile.
 
+### Topic 3 in detail: cost per month and per rental day (since v8, in audit)
+
+Content follows the chat explanation with external audit 7 (5 Dec 2026) applied.
+- **Sticky result bar:** cost per month, cost per rental day (*Fahrzeugkosten je Vermiettag* = costs ÷ rented days), result over 10 months. Four scenarios with an explanation sentence: base 860 € / 37.72 € / +1,660 €; only more days (258) 33.33 € / +3,010 € (optimistic bound); topic-1 scenario 11,900 € ÷ 258 = 46.12 € / −290 €; 10 planned rental days lost to the workshop 39.45 € / +1,210 €.
+- **Car calendar:** 304 cells (rented / workshop / available but not rented) and a rented-days slider that changes only the denominator.
+- **Monthly bill:** stacked bar with toggle "¿Dónde se contabiliza?" (holding 430 € incl. Einflottung as in Europcar's note 4.2 / operating 370 € / financing 60 €) vs "¿De qué depende?" (time / use / mixed / one-off). Accounting classification ≠ cost behaviour.
+- **One rental day:** cost per day (stacked 18.86 + 16.23 + 2.63 €) vs 45 € revenue; (45 − cost) × days = result.
+- **Interviewtraining** (workshop question, two German phrases) and **Referencia**: public group figures from the Consolidated Financial Statements 2025 notes 4.2/4.3 (verified) with a marker for the 379.8 € KPI ("not reconcilable"), further cost items, assumptions and terms.
+
 ## Rules for content
 
 - **Illustrative figures.** All example numbers are invented to explain the mechanism. They are not Europcar, Nexio Fleet or customer data.
@@ -114,7 +124,7 @@ Sequence on the page: **1 · Entender** (German intro + five prepared comparison
 
 ## Pending
 
-- **Topic 2:** Jorge answers the EV comprehension check; then mark topic 2 as seen.
+- **Topic 3:** external UX/UI and content audit of the page view (v8).
 - Topics 3–23 of the plan.
 
 ## Decisions
