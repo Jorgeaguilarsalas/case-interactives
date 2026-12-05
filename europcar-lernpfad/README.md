@@ -72,20 +72,27 @@ Interactive study page for Jorge's second interview for **Head of Fleet Planning
   - multi-digit step hashes work;
   - arrow keys are ignored while focus is in input elements.
 
-### Topic 2 in detail: contract simulator (since v5, DRAFT, in audit)
+### Topic 2 in detail: contract simulator (since v5; audit 5 applied in v6)
 
 Sequence on the page: **1 · Entender** (German intro + five prepared comparisons) → **2 · Cambiar y comparar** (simulator) → **3 · Explicar** (German interview phrase + comprehension check).
 
 - **Two panels, A and B.** Each chooses a contract (Buyback / At-risk / Leasing) and a few levers:
-  - Buyback: Rückgabeabzüge −800 €, Mehrkilometer −450 € (3,000 km × 0.15 €), verspätete Rückgabe −300 €, and a counterparty stress test (no buyback → market sale at 19,000 € + 400 € remarketing costs).
+  - Buyback: Abzüge vom Rückkaufpreis wegen Rückgabeabweichungen −800 €, Mehrkilometerkosten −450 € (3,000 km × 0.15 €), Gebühr wegen verspäteter Rückgabe −300 €, and a stress scenario "Rückkaufpartner erfüllt die Verpflichtung nicht" (market sale at 19,000 € + 400 € marketing costs; no claim recovery and no delay costs modelled).
   - At-risk: sale price slider 17,000–24,000 € (presets 19,000 / 21,000 / 22,500 € = unfavourable / central / favourable; sensitivity scenarios without probabilities).
-  - Leasing: monthly rate slider 400–560 € (default 480 €), Mehrkilometer −450 €, Minderwert −800 €.
-- **Per panel:** waterfall on a shared scale (area colours from topic 1; common base +6,260 € shown as one line), subtotal "Ergebnis vor separat angesetzten Finanzierungskosten" (with a leasing footnote), separate financing (600 € for buyback/at-risk, 0 € extra for leasing), result, and "Piezas del contrato" (fixed / variable / residual value / data the team monitors).
+  - Leasing: monthly rate slider 400–560 € (default 480 €), Mehrkilometerkosten −450 €, Minderwertausgleich −800 €.
+- **Per panel:** waterfall on a shared scale (area colours from topic 1; common base +6,260 € shown as one line), subtotal "Zwischenergebnis nach Vertragskosten, vor zusätzlich modellierter Finanzierung" (with a leasing footnote), "zusätzlich modellierte Finanzierung" (600 € for buyback/at-risk, 0 € extra for leasing), result, and "Piezas del contrato" (fixed / variable / residual value / data the team monitors).
 - **Delta table A vs B** line by line, with an automatic sentence naming which lines explain the difference (or noting that equal results can hide different risks).
 - **Risk panel "Was ist nicht im Ergebnis enthalten?"**: Kapitalbindung, Flexibilität, Vertragsrisiko, Restwertrisiko, Liquidität for the chosen contracts, German panel note, Fahrzeugwert ≠ Finanzierungsbedarf ≠ Eigenkapitalbindung, and the Management Report 2025 statement that buyback supports seasonal fleet flexibility.
 - **Collapsibles:** simulator assumptions (incl. IFRS 16 note) and "Weitere Vertragsbedingungen" (dimensions, not facts about Europcar contracts).
-- **Challenges:** at-risk break-even vs clean buyback = **21,400 €** (because of the 400 € remarketing costs); leasing break-even rate = **460 €/month**.
-- **Reference results:** buyback +1,660 €; at-risk +2,760 / +1,260 / −740 €; leasing +1,460 €; buyback with deductions (−800, −300) +560 €; counterparty stress test −740 €.
+- **Challenges (active):** "Preparar simulación" sets B to 21,000 € or 480 € and focuses the slider; the learner moves it until B − A = 0 €; answers are collapsed. At-risk break-even vs clean buyback = **21,400 €**; leasing = **460 €/month**; with 800 € buyback deductions the at-risk break-even falls to **20,600 €**. Valid only for these assumptions.
+- **Reference results:** buyback +1,660 €; at-risk +2,760 / +1,260 / −740 €; leasing +1,460 €; buyback with deductions (−800, −300) +560 €; with all three charges +110 €; leasing with both charges +210 €; counterparty stress scenario −740 €.
+- **Audit 5 (5 Dec 2026, simulator) applied in v6:**
+  - Arithmetic validated (11 combinations); no formula changes.
+  - Visible notes: not an IFRS result or liquidity statement; model assumptions, not statements about Europcar Germany contracts, purchase terms or margins; identical 10-month holding period only for comparability; lower at-risk price may also lengthen marketing time (not modelled); IFRS 16 depends on lease term and short-term exemptions; return charges ≠ net damage costs (no double counting).
+  - Delta table lists each return charge separately; "Rückkaufpartner (Hersteller oder Händler)" instead of "manufacturer".
+  - Accessibility: arrow keys change steps only when focus is on the page body or the step navigation; role="status" announces A, B and B − A; challenge buttons move focus to the slider; h3 section headings; scope on table headers; keyboard-focusable scroll regions.
+  - New EV comprehension answer and two German phrases (central idea, counterparty).
+  - Not applied: the audit's average contract durations (10/19/30 months, June 2025) are unverified and not shown as figures.
 - Content follows the chat explanation with external audit 4 (5 Dec 2026) applied: leasing is not "zero capital", at-risk is not "without conditions", leasing residual risk depends on the contract, the 200 € leasing gap is not attributed to lessor margin, Einflottung = entry only and Remarketingkosten = exit only.
 
 ## Rules for content
@@ -98,7 +105,7 @@ Sequence on the page: **1 · Entender** (German intro + five prepared comparison
 
 ## Pending
 
-- **Topic 2:** external audit of the simulator (v5); then mark topic 2 as seen.
+- **Topic 2:** Jorge answers the EV comprehension check; then mark topic 2 as seen.
 - Topics 3–23 of the plan.
 
 ## Decisions
