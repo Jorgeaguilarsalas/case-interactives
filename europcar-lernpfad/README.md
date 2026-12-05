@@ -94,6 +94,10 @@ Interactive study page for Jorge's second interview for **Head of Fleet Planning
   - Illustrative results already discussed: buyback +1,660 €; at-risk +2,760 / +1,260 / −740 € (good, expected or bad market, with −400 € selling costs); leasing +1,460 € (rate 480 € × 10).
 - Topics 3–23 of the plan.
 
+## Decisions
+
+- **Learning progress (5 Dec 2026, Jorge):** no saved progress or stored answers in the page. The status icons in the overview (✅ / 🔄 / ⬜) are updated by hand with each version.
+
 ## Source
 
 Europcar Mobility Group, Management Report for the year ended 31 Dec 2025: https://www.europcar-mobility-group.com/financial/documents/69f37c88e6219712096522.pdf
