@@ -15,7 +15,7 @@ Interactive study page for Jorge's second interview for **Head of Fleet Planning
 | Step | Content |
 |---|---|
 | 0 · Übersicht | The 23 topics of the preparation plan in five blocks (A economics, B decisions, C own experience, D answers and presentation, E logistics), with their status: ✅ seen, 🔄 in progress, ⬜ pending. Topics that have a view link to it. |
-| 1 · Tema 1 · Lebenszyklus | How a car moves through the five **Flottenbereiche**, the vocabulary used in the interview deck v1.2 and in the presentation's Europcar mode: Fleet Einkauf → Operations, Instandhaltung, Schadenmanagement → Remarketing. |
+| 1 · Tema 1 · Lebenszyklus | One car, five **involved areas** (not strictly sequential stages), the vocabulary used in the interview deck v1.2 and in the presentation's Europcar mode: Fleet Einkauf → Operations, Instandhaltung, Schadenmanagement → Remarketing. |
 | 2 · Glosar | German terms. |
 
 ### Topic 1 in detail
@@ -43,10 +43,33 @@ Interactive study page for Jorge's second interview for **Head of Fleet Planning
 | Remarketing | Wertverlust (loss of value) | −4,000 € (25,000 → buyback 21,000) | −5,100 € (4,000 + 800 return-damage deduction + 300 late return) |
 | **Total** | **Deckungsbeitrag je Fahrzeug** (contribution per vehicle) | **+1,660 €** | **−290 €** |
 
+**Waterfall structure (since v4).** The area lines are followed by a subtotal *Fahrzeugergebnis vor Finanzierung* (base +2,260 €, scenario +310 €). Then comes the financing line (−600 €), shown as **Finance / Controlling**, not Fleet Einkauf. The total is called **Vereinfachtes Fahrzeugergebnis (10 Monate)**: because it includes financing, it is not an official Deckungsbeitrag of Europcar.
+
 **Assumptions:**
-- **Financing:** about 3 % a year on about €23,000 average tied-up capital (25,000 at entry, 21,000 at exit) for 10 months ≈ €575, rounded to €600. The rate is assumed; Europcar's actual rate is unknown.
-- **Contract:** buyback, purchase price €25,000, buyback price €21,000 fixed, return in month 10, maximum 30,000 km, damage within the return norm.
-- **Reading of the scenario:** €1,350 more revenue, but €3,300 more costs (operations +200, repairs +200, damage +1,800, return deductions +1,100). The car that looked best in Operations loses money. No single area sees the full result.
+- **Days:** 304 days = 10 months of financially available days; 75 % and 85 % utilisation on that basis.
+- **Revenue and costs:** 45 € per rental day net of VAT; commissions are included in the running operating costs. Insurance is a fleet operating cost; which area administers it depends on the organisation.
+- **Kilometres:** the 30,000 km limit is respected in both cases.
+- **Return deductions:** the 800 € concern items other than the damage already counted in net damage costs (e.g. wear, missing equipment), so nothing is counted twice.
+- **Late return:** 300 € is an isolated contractual charge, with no extra holding days.
+- **Financing:** assumed 3 % a year × about 23,000 € average capital × 10/12 ≈ 575 €, rounded to 600 €. Europcar's actual rate is unknown.
+- **Buyback price:** 21,000 € applies to a return that meets the contract (vertragsgerechte Rückgabe).
+
+**Changes after the external audit of 5 Dec 2026 (v4):**
+- **Topic 1 framing:**
+  - German intro "Ein Fahrzeug – fünf beteiligte Bereiche": not every car passes through every area in the same order.
+  - Instandhaltung and Schadenmanagement are shown as support during use.
+  - Stefan's terms are marked "R1, sinngemäß" (approximate).
+  - The area card says "Categoría de coste" and explains that areas supply data while Controlling decides the cost classification.
+- **Public-figures card:** now headed "Kostenkategorien, nicht Abteilungsgrenzen", with definitions and a source link. It states that Holding Costs is the block and loss of value is one component of it.
+- **Terminology:** Netto-Schadenkosten; laufende Fahrzeugbetriebskosten.
+- **Learning checks:** the assumptions are listed on the page, and a second check question was added: "¿por qué no basta con mirar la utilización?".
+- **Accessibility:**
+  - topic list entries are real buttons;
+  - aria-pressed and aria-current are set;
+  - focus is restored after re-render;
+  - German text is marked lang="de";
+  - multi-digit step hashes work;
+  - arrow keys are ignored while focus is in input elements.
 
 ## Rules for content
 
@@ -57,6 +80,14 @@ Interactive study page for Jorge's second interview for **Head of Fleet Planning
   - "leasing has no surprises".
 
 ## Pending
+
+- **Topic 2: decisions from the audit before building it.**
+  - Homogeneous comparison: same horizon, revenue and operating costs, with the differences made explicit (acquisition or lease rate, financing, exit price, remarketing costs).
+  - The at-risk sale prices are shown explicitly.
+  - The leasing rate is assumed to exclude maintenance and insurance.
+  - The same 300 € Einflottung in all three types is a deliberate assumption.
+  - A panel *Was ist nicht im Ergebnis enthalten?* covers capital, flexibility, contract risk and residual risk.
+  - The goal is to explain risk, not to recommend a contract type.
 
 - **Topic 2 (contract types: buyback, at-risk, leasing):** explained in chat on 5 Dec 2026, not yet in the page.
   - Planned: a selector that switches the same waterfall between the three contract types; for at-risk, also by used-car market.

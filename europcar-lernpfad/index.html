@@ -1,5 +1,4 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Europcar Lernpfad</title>
-<meta http-equiv="content-language" content="de">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,6 +104,20 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 .cmp div{flex:1 1 200px;border-radius:10px;padding:10px 12px;background:var(--soft);font-size:14px}
 .cmp b{font-family:"JetBrains Mono",monospace;font-size:20px;display:block}
 @media(max-width:620px){.wr{grid-template-columns:minmax(0,1fr) 6em}.wr .tr{grid-column:1/-1;grid-row:2}}
+.blk li{padding:2px 0}
+.blk li button,.blk li span.it{display:flex;gap:9px;align-items:baseline;width:100%;text-align:left;font:inherit;font-size:15px;color:inherit;background:none;border:0;padding:3px 0}
+.blk li button{color:var(--gate);font-weight:600;cursor:pointer}
+.blk li button::after{content:"🔗";font-size:12px;margin-left:4px}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--gate);outline-offset:2px}
+.wr.sub{border-top:1px dashed var(--line);padding-top:6px}
+.intro{margin:0 0 12px;font-size:15px}
+.intro p{margin:0 0 6px}
+details.ex{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
+details.ex summary{cursor:pointer;font-weight:600;font-size:14px}
+details.ex ul{margin:8px 0 2px;padding-left:18px;font-size:14px}
+.check details{margin-top:8px}
+.check summary{cursor:pointer;font-weight:600;color:var(--gate)}
+.check p{margin:6px 0 0}
 .gl{width:100%;border-collapse:collapse;font-size:15px}
 .gl th,.gl td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .gl th{font-size:13px;color:var(--quiet);font-weight:600}
@@ -127,7 +140,7 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 {
 const STEPS=[
  {t:'Übersicht',h:'23 temas en cinco bloques: dónde estamos'},
- {t:'Tema 1 · Lebenszyklus',h:'Un coche recorre las cinco áreas de flota'},
+ {t:'Tema 1 · Lebenszyklus',h:'Un coche, cinco áreas implicadas'},
  {t:'Glosar',h:'Las palabras en alemán para el miércoles'}
 ];
 const TOPICS=[
@@ -138,83 +151,98 @@ const TOPICS=[
  ['E · Logística',[['todo','Hoja impresa y portátil'],['todo','Sueldo, inicio, ir y venir desde Berlín'],['todo','Frases a evitar']]]
 ];
 const AREAS={
- ein:{n:'Fleet Einkauf',s:'Contrato y condiciones',st:'Flotteneinkauf',what:'Qué coches, cuántos y con qué contrato: buyback, leasing o riesgo propio. Negocia con el fabricante.',data:'Precio, tipo de contrato, plazo y condiciones de devolución.',block:'Tenencia: fija cuánto valor se puede perder.'},
- ops:{n:'Operations',s:'Estaciones · alquileres',st:'Operations',what:'El coche se alquila en las estaciones; disponibilidad y traslados.',data:'Días alquilados, utilización, ingresos, quién tenía el coche y cuándo.',block:'Ingresos y costes de operación.'},
- ins:{n:'Instandhaltung',s:'Mantenimiento · taller',st:'Repair',what:'Mantenimiento y reparaciones.',data:'Coste de taller y días parados en taller.',block:'Operación: coste y días sin ingresos.'},
- sch:{n:'Schadenmanagement',s:'Daños · recuperación',st:'Recovery',what:'Daños y a quién se cobran: cliente o seguro.',data:'Coste de daños y cuánto se recupera.',block:'Operación: coste neto de daños.'},
- rem:{n:'Remarketing',s:'Devolución · venta',st:'Remarketing',what:'Devolución al fabricante (buyback) o venta (riesgo propio).',data:'Valor residual, precio de venta, tiempo en flota.',block:'Tenencia: aquí se materializa la pérdida de valor.'}
+ ein:{n:'Fleet Einkauf',s:'Contrato y condiciones',st:'Flotteneinkauf',what:'Qué coches, cuántos y con qué contrato (buyback, leasing o riesgo propio). Negocia las condiciones con el fabricante.',data:'Precio, tipo de contrato, plazo y condiciones de devolución.',cat:'Influye en los Fleet Holding Costs (precio, contrato, valor residual) y en la necesidad de financiación. La asignación contable y la financiación las llevan Finance y Controlling.'},
+ ops:{n:'Operations',s:'Estaciones · alquileres',st:'Operations',what:'El coche se alquila en las estaciones: asignación, disponibilidad, traslados.',data:'Días alquilados, utilización, ingresos, quién tenía el coche y cuándo.',cat:'Ingresos y Fleet Operating Costs (p. ej. limpieza, traslados, comisiones). El seguro es un coste operativo de flota, aunque lo administre otra área.'},
+ ins:{n:'Instandhaltung',s:'Mantenimiento · taller',st:'Repair',what:'Mantenimiento y reparaciones durante el uso, cuando el coche lo necesita.',data:'Coste de taller y días en taller sin poder alquilarse.',cat:'Fleet Operating Costs, más días sin ingresos.'},
+ sch:{n:'Schadenmanagement',s:'Daños · recuperación',st:'Recovery',what:'Gestión de daños durante el uso: responsabilidad y a quién se cobran (cliente o seguro).',data:'Coste de daños y cuánto se recupera.',cat:'Fleet Operating Costs: coste neto de daños.'},
+ rem:{n:'Remarketing',s:'Devolución · venta',st:'Remarketing',what:'Salida del coche: devolución al fabricante (buyback) o venta (riesgo propio).',data:'Valor residual, precio de recompra o de venta, tiempo en flota.',cat:'La pérdida de valor se acumula durante toda la tenencia; aquí se materializa al devolver o vender. Forma parte de los Fleet Holding Costs, junto con otros costes de tenencia.'}
 };
 const SCN={loss:['sch','rem'],data:['ops','ins','ein']};
-const WHY={sch:'Pierde: muchos daños.',rem:'Pierde: devolución tarde y con daños.',ops:'Dato: quién tenía el coche → cobrar el daño.',ins:'Dato: coste y días en taller.',ein:'Dato: cuánto cuesta devolver tarde (contrato).'};
-let step=0,sel='ops',scn=false,drop=10;
+const WHY={sch:'Pierde: muchos más daños.',rem:'Pierde: descuentos al devolver y devolución tarde.',ops:'Dato: quién tenía el coche → poder cobrar el daño.',ins:'Dato: coste y días en taller.',ein:'Dato: qué condiciones de devolución fija el contrato.'};
+const AC={ein:'light-dark(#1d4e89,#7aa8e0)',ops:'light-dark(#13804f,#3fbf86)',ins:'light-dark(#6b5fb5,#a99ff0)',sch:'light-dark(#c0392b,#f08070)',rem:'light-dark(#8a6d3b,#d7b67a)',fin:'light-dark(#5b5b5b,#b5b5b5)'};
+const AN={...Object.fromEntries(Object.entries(AREAS).map(([k,v])=>[k,v.n])),fin:'Finance / Controlling'};
+const WF={base:[
+ ['ops','Mieterlöse','228 Miettage × 45 € netto (75 % von 304 verfügbaren Tagen)',10260],
+ ['ops','Laufende Fahrzeugbetriebskosten','Reinigung, Transfers, Provisionen',-1800],
+ ['ops','Versicherung','Fleet Operating Cost; Zuordnung organisationsabhängig',-500],
+ ['ins','Wartung und Reparaturen','',-900],
+ ['sch','Netto-Schadenkosten','Schäden 1.200 € − weiterbelastet 700 €',-500],
+ ['ein','Einflottung','Zulassung, Aufbereitung, Transfer',-300],
+ ['rem','Wertverlust über die Haltedauer','Kauf 25.000 € → Rückkaufpreis 21.000 € (bei vertragsgerechter Rückgabe)',-4000]],
+scn:[
+ ['ops','Mieterlöse','258 Miettage × 45 € netto (85 % von 304 verfügbaren Tagen)',11610],
+ ['ops','Laufende Fahrzeugbetriebskosten','mehr Mieten → mehr Reinigung und Transfers',-2000],
+ ['ops','Versicherung','Fleet Operating Cost; Zuordnung organisationsabhängig',-500],
+ ['ins','Wartung und Reparaturen','mehr Reparaturen',-1100],
+ ['sch','Netto-Schadenkosten','Schäden 3.000 € − weiterbelastet 700 €',-2300],
+ ['ein','Einflottung','Zulassung, Aufbereitung, Transfer',-300],
+ ['rem','Wertverlust und Rückgabekosten','4.000 € + 800 € Rückgabeabzüge (andere Sachverhalte) + 300 € verspätete Rückgabe',-5100]]};
+const FIN=['fin','Finanzierung (vereinfacht)','3 % p. a. × ø 23.000 € × 10/12 ≈ 575 €, gerundet',-600];
+let step=0,sel='ops',scn=false,refocus=null;
 const $=id=>document.getElementById(id);
-function bar(){$('bar').innerHTML=STEPS.map((s,i)=>`<button class="${i===step?'on':''}" data-i="${i}"><span class="no">${i}</span>${s.t}</button>`).join('');$('bar').querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.i))}
-function go(i){step=Math.max(0,Math.min(STEPS.length-1,i));$('capT').textContent='Paso '+step+' · '+STEPS[step].t;$('capH').textContent=STEPS[step].h;$('capN').textContent=step+' / '+(STEPS.length-1);bar();[v0,v1,v3][step]();try{history.replaceState(null,'','#p'+step)}catch(e){}}
+const eur=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toLocaleString('de-DE')+' €';
+function bar(){$('bar').innerHTML=STEPS.map((s,i)=>`<button class="${i===step?'on':''}" data-i="${i}" ${i===step?'aria-current="step"':''}><span class="no">${i}</span>${s.t}</button>`).join('');$('bar').querySelectorAll('button').forEach(b=>b.onclick=()=>{refocus='[data-i="'+b.dataset.i+'"]';go(+b.dataset.i)})}
+function go(i){step=Math.max(0,Math.min(STEPS.length-1,i));$('capT').textContent='Paso '+step+' · '+STEPS[step].t;$('capH').textContent=STEPS[step].h;$('capN').textContent=step+' / '+(STEPS.length-1);bar();[v0,v1,v3][step]();try{history.replaceState(null,'','#p'+step)}catch(e){}
+ if(refocus){const el=document.querySelector(refocus);if(el)el.focus();refocus=null}}
 const ICON={done:'✅',now:'🔄',todo:'⬜'};
-function v0(){const n=TOPICS.flatMap(b=>b[1]);const d=n.filter(x=>x[0]==='done').length;
- $('board').innerHTML=`<p style="margin:0 0 14px"><span class="st done">${d} visto</span> <span class="st now">${n.filter(x=>x[0]==='now').length} en curso</span> <span class="st todo">${n.filter(x=>x[0]==='todo').length} pendientes</span> · Plan: sáb economía del coche · dom demanda y estaciones · lun tu aportación y equipo · mar ensayo.</p>
- <div class="blocks">${TOPICS.map(b=>`<div class="blk"><h3>${b[0]}</h3><ul>${b[1].map(t=>`<li class="${t[2]?'link':''}" ${t[2]?`data-go="${t[2]}"`:''}><span class="ic">${ICON[t[0]]}</span>${t[1]}</li>`).join('')}</ul></div>`).join('')}</div>
- <p class="note">Los temas con enlace ya tienen su vista en esta página. Se añaden pasos a medida que avanzamos.</p>`;
+function v0(){const n=TOPICS.flatMap(b=>b[1]);const c=k=>n.filter(x=>x[0]===k).length;
+ $('board').innerHTML=`<p style="margin:0 0 14px"><span class="st done">${c('done')} visto</span> <span class="st now">${c('now')} en curso</span> <span class="st todo">${c('todo')} pendientes</span> · Plan: sáb economía del coche · dom demanda y estaciones · lun tu aportación y equipo · mar ensayo.</p>
+ <div class="blocks">${TOPICS.map(b=>`<div class="blk"><h3>${b[0]}</h3><ul>${b[1].map(t=>`<li>${t[2]?`<button data-go="${t[2]}"><span class="ic" aria-hidden="true">${ICON[t[0]]}</span>${t[1]}</button>`:`<span class="it"><span class="ic" aria-hidden="true">${ICON[t[0]]}</span>${t[1]}</span>`}</li>`).join('')}</ul></div>`).join('')}</div>
+ <p class="note">El icono de estado indica el aprendizaje (visto, en curso, pendiente); 🔗 indica que el tema ya tiene vista en esta página. El estado se actualiza a mano en cada versión.</p>`;
  $('board').querySelectorAll('[data-go]').forEach(l=>l.onclick=()=>go(+l.dataset.go))}
 function areaBtn(k){const a=AREAS[k];const c=scn?(SCN.loss.includes(k)?'loss':SCN.data.includes(k)?'data':''):'';
- return `<button class="area ${c} ${sel===k?'sel':''}" data-k="${k}"><b>${a.n}</b><small>${a.s}</small>${c?`<span class="tag">${c==='loss'?'pierde dinero':'aporta el dato'}</span>`:''}</button>`}
+ return `<button class="area ${c} ${sel===k?'sel':''}" data-k="${k}" aria-pressed="${sel===k}"><b>${a.n}</b><small>${a.s}</small>${c?`<span class="tag">${c==='loss'?'pierde dinero':'aporta el dato'}</span>`:''}</button>`}
+function row(r,X,a,b){const L=X(Math.min(a,b)),W=Math.max(.6,Math.abs(X(b)-X(a)));
+ return `<div class="wr"><div class="l"><span class="chip" style="background:${AC[r[0]]}">${AN[r[0]]}</span><b lang="de">${r[1]}</b>${r[2]?`<small lang="de">${r[2]}</small>`:''}</div><div class="tr"><span class="zero" style="left:${X(0)}%"></span><i style="left:${L}%;width:${W}%;background:${AC[r[0]]}"></i></div><div class="v" style="color:${AC[r[0]]}">${eur(r[3])}</div></div>`}
+function tot(label,sub,v,X,cls){const L=X(Math.min(0,v)),W=Math.max(.6,Math.abs(X(v)-X(0)));
+ return `<div class="wr ${cls}"><div class="l"><b lang="de">${label}</b><small>${sub}</small></div><div class="tr"><span class="zero" style="left:${X(0)}%"></span><i style="left:${L}%;width:${W}%;background:var(--ink)"></i></div><div class="v">${eur(v)}</div></div>`}
+function wfHTML(){const R=WF[scn?'scn':'base'];let c=0;const pts=[0];R.forEach(r=>{c+=r[3];pts.push(c)});pts.push(c+FIN[3]);const lo=Math.min(0,...pts),hi=Math.max(...pts),X=v=>(v-lo)/(hi-lo)*100;c=0;
+ const rows=R.map(r=>{const a=c;c+=r[3];return row(r,X,a,c)}).join('');const pre=c;const fin=row(FIN,X,pre,pre+FIN[3]);
+ return rows+tot('Fahrzeugergebnis vor Finanzierung','antes de financiación',pre,X,'sub')+fin+tot('Vereinfachtes Fahrzeugergebnis (10 Monate)','resultado simplificado; no es un Deckungsbeitrag oficial de Europcar',pre+FIN[3],X,'tot')}
 function v1(){const a=AREAS[sel];
- $('board').innerHTML=`<div class="ctl"><button id="sc" class="${scn?'on':''}">${scn?'Escenario activo: buena utilización, pero daños y devolución tarde':'Probar escenario: buena utilización, pero daños y devolución tarde'}</button></div>
+ $('board').innerHTML=`<div class="intro"><p lang="de"><b>Ein Fahrzeug – fünf beteiligte Bereiche.</b> Ein Fahrzeug kommt durch Fleet Einkauf in die Flotte und wird durch Operations vermietet. Während der Nutzung unterstützen Instandhaltung und Schadenmanagement bei Wartung, Reparaturen und Schäden. Am Ende wird es zurückgegeben oder über Remarketing verkauft. Nicht jedes Fahrzeug durchläuft jeden Bereich in derselben Reihenfolge.</p></div>
+ <div class="ctl"><button id="sc" class="${scn?'on':''}" aria-pressed="${scn}">${scn?'Escenario activo: más utilización, pero daños y devolución tarde':'Probar escenario: más utilización, pero daños y devolución tarde'}</button></div>
  <div class="car" aria-hidden="true"><i></i></div>
  <div class="route">
   <div class="phase"><p class="pt">1 · Entra</p><div class="areas">${areaBtn('ein')}</div></div>
-  <div class="phase mid"><p class="pt">2 · Trabaja</p><div class="areas">${areaBtn('ops')}${areaBtn('ins')}${areaBtn('sch')}</div></div>
+  <div class="phase mid"><p class="pt">2 · Trabaja: Operations, con taller y daños como apoyo cuando hace falta</p><div class="areas">${areaBtn('ops')}${areaBtn('ins')}${areaBtn('sch')}</div></div>
   <div class="phase"><p class="pt">3 · Sale</p><div class="areas">${areaBtn('rem')}</div></div>
  </div>
- <div class="info">
-  <div class="card"><h4>${a.n} <span class="st todo">Stefan: «${a.st}»</span></h4>
-   <dl class="kv"><dt>Qué pasa</dt><dd>${a.what}</dd><dt>Dato que aporta</dt><dd>${a.data}</dd><dt>Bloque de coste</dt><dd>${a.block}</dd>${scn&&WHY[sel]?`<dt>En el escenario</dt><dd><b>${WHY[sel]}</b></dd>`:''}</dl></div>
-  <div class="card"><h4>Los dos bloques de coste</h4><p class="note" style="margin:0 0 6px">Europcar Mobility Group, grupo, 2025 (Management Report). No son cifras de Alemania.</p>
-   <div class="cost"><div class="crow"><span>Tenencia · Fleet Holding Costs<br><small style="color:var(--quiet)">Fleet Einkauf + Remarketing</small></span><span class="num">1.079 M€</span><div class="b"><i style="width:${1079/1138*100}%;background:var(--ec)"></i></div></div>
-   <div class="crow"><span>Operación · Fleet Operating Costs<br><small style="color:var(--quiet)">Operations, Instandhaltung, Schadenmanagement</small></span><span class="num">1.138 M€</span><div class="b"><i style="width:100%;background:var(--flow)"></i></div></div></div>
-   <p class="note">Tamaño parecido: la pérdida de valor es uno de los dos grandes bloques, no «el mayor».</p></div>
+ <div class="info" aria-live="polite">
+  <div class="card"><h4>${a.n} <span class="st todo">R1, sinngemäß: «${a.st}»</span></h4>
+   <dl class="kv"><dt>Qué pasa</dt><dd>${a.what}</dd><dt>Dato que aporta</dt><dd>${a.data}</dd><dt>Categoría de coste</dt><dd>${a.cat}</dd>${scn&&WHY[sel]?`<dt>En el escenario</dt><dd><b>${WHY[sel]}</b></dd>`:''}</dl>
+   <p class="note">Las áreas aportan los datos; la clasificación de costes la acuerda Controlling. Las equivalencias con los términos de Stefan (Repair, Recovery) son aproximadas.</p></div>
+  <div class="card"><h4 lang="de">Kostenkategorien, nicht Abteilungsgrenzen</h4><p class="note" style="margin:0 0 6px">Europcar Mobility Group, consolidado, FY 2025 (<a href="https://www.europcar-mobility-group.com/financial/documents/69f37c88e6219712096522.pdf">Management Report 2025</a>). Todo el grupo, no Alemania.</p>
+   <div class="cost"><div class="crow"><span lang="de">Fleet Holding Costs<br><small style="color:var(--quiet)">sobre todo depreciación y otros costes de tenencia</small></span><span class="num">1.079 M€</span><div class="b"><i style="width:${1079/1138*100}%;background:var(--ec)"></i></div></div>
+   <div class="crow"><span lang="de">Fleet Operating Costs<br><small style="color:var(--quiet)">costes operativos de flota, seguros, comisiones, franquicias</small></span><span class="num">1.138 M€</span><div class="b"><i style="width:100%;background:var(--flow)"></i></div></div></div>
+   <p class="note">Holding Costs es el bloque; el Wertverlust (o la Abschreibung) es un componente importante, no el bloque entero. La deuda y los intereses financieros no van automáticamente en ninguna de las dos categorías.</p></div>
  </div>
- <div class="card" style="margin-top:14px"><h4>Ejemplo en cifras: la vida de un coche, 10 meses, buyback ${scn?'· <span style="color:var(--leak)">escenario: más utilización, pero daños y devolución tarde</span>':'· caso base'}</h4>
-  <p class="note" style="margin:0 0 6px">Cifras inventadas para entender el flujo, no datos de Europcar. Se cambia con el mismo botón de arriba. Cada área tiene su color; el signo indica si el dinero entra (+) o sale (−).</p>
-  <div class="contract"><span><b>Vertragsart: Buyback</b> (lo decide Fleet Einkauf)</span><span>Kaufpreis 25.000 €</span><span>Rückkaufpreis 21.000 € fest</span><span>Rückgabe im Monat 10</span><span>max. 30.000 km · Schäden innerhalb der Norm</span></div>
-  <div class="legend">${Object.keys(AC).map(k=>`<span class="chip" style="background:${AC[k]}">${AREAS[k].n}</span>`).join('')}</div>
+ <div class="card" style="margin-top:14px"><h4>Ejemplo en cifras: un coche, 10 meses, buyback · ${scn?'<span style="color:var(--leak)">escenario: más utilización, pero daños y devolución tarde</span>':'caso base'}</h4>
+  <p class="note" style="margin:0 0 6px">Cifras inventadas para entender el flujo, no datos de Europcar. Cada área tiene su color y su etiqueta; el signo indica si el dinero entra (+) o sale (−).</p>
+  <div class="contract" lang="de"><span><b>Vertragsart: Buyback</b> (verhandelt von Fleet Einkauf)</span><span>Kaufpreis 25.000 €</span><span>Rückkaufpreis 21.000 € bei vertragsgerechter Rückgabe</span><span>Rückgabe im Monat 10</span><span>max. 30.000 km</span></div>
+  <div class="legend">${Object.keys(AC).map(k=>`<span class="chip" style="background:${AC[k]}">${AN[k]}</span>`).join('')}</div>
   <div class="wf">${wfHTML()}</div>
-  <div class="cmp"><div>Caso base<b style="color:var(--flow)">+1.660 €</b>≈ 166 € por mes</div><div>Más utilización + daños + tarde<b style="color:var(--leak)">−290 €</b>1.350 € más de alquiler, pero 3.300 € más de daños, taller y devolución</div></div>
+  <div class="cmp"><div>Caso base<b style="color:var(--flow)">+1.660 €</b>2.260 € antes de financiación</div><div>Más utilización + daños + tarde<b style="color:var(--leak)">−290 €</b>+1.350 € de alquiler, pero −3.300 € de costes (operación −200, taller −200, daños −1.800, devolución −1.100)</div></div>
+  <details class="ex"><summary>Supuestos del ejemplo</summary><ul>
+   <li>304 días = 10 meses de días financieramente disponibles; 75 % y 85 % de utilización sobre esa base.</li>
+   <li>45 € por día de alquiler, sin IVA; las comisiones están dentro de los costes de operación.</li>
+   <li>El límite de 30.000 km se cumple en los dos casos.</li>
+   <li>Los 800 € de descuentos al devolver se refieren a cosas distintas de los daños ya contados (por ejemplo, desgaste o equipamiento): no hay doble contabilización.</li>
+   <li>Los 300 € por devolución tarde son un cargo aislado del contrato, sin días extra de tenencia.</li>
+   <li>Financiación: 3 % anual supuesto sobre unos 23.000 € de capital medio → 575 €, redondeado a 600 €. El tipo real de Europcar no se conoce.</li>
+   <li>El resultado incluye la financiación, por eso no es un Deckungsbeitrag oficial.</li></ul></details>
  </div>
- <div class="say"><b>Frase para la entrevista (30 s)</b>«Ein Fahrzeug durchläuft alle Flottenbereiche: Fleet Einkauf legt Vertrag und Konditionen fest, im Betrieb entstehen Einnahmen in Operations und Kosten in Instandhaltung und Schadenmanagement, und im Remarketing entscheidet sich der Restwert. Was ein Fahrzeug wirklich gekostet hat, sehen wir erst, wenn wir die Daten aus allen fünf Bereichen über das einzelne Fahrzeug verbinden – genau das ist die Aufgabe des Analytics Hub.»</div>
- <div class="check"><b>Comprobación:</b> buena utilización, pero muchos daños y devolución tarde. ¿Dónde se pierde dinero y de dónde vienen los datos?<br><button id="ans">${scn?'Ocultar respuesta':'Ver respuesta en el gráfico'}</button></div>`;
- $('board').querySelectorAll('.area').forEach(b=>b.onclick=()=>{sel=b.dataset.k;v1()});
- const t=()=>{scn=!scn;if(scn)sel='sch';v1()};$('sc').onclick=t;$('ans').onclick=t}
-const AC={ein:'light-dark(#1d4e89,#7aa8e0)',ops:'light-dark(#13804f,#3fbf86)',ins:'light-dark(#6b5fb5,#a99ff0)',sch:'light-dark(#c0392b,#f08070)',rem:'light-dark(#8a6d3b,#d7b67a)'};
-const WF={base:[
- ['ops','Mieterlöse','228 Miettage × 45 € (Auslastung 75 %)',10260],
- ['ops','Betriebskosten','Reinigung, Transfers, Provisionen',-1800],
- ['ops','Versicherung','',-500],
- ['ins','Wartung und Reparaturen','',-900],
- ['sch','Schäden netto','Schäden 1.200 € − weiterbelastet 700 €',-500],
- ['ein','Einflottung','Zulassung, Aufbereitung, Transfer',-300],
- ['ein','Finanzierung','≈ 3 % p. a. auf ø 23.000 € gebundenes Kapital, 10 Monate',-600],
- ['rem','Wertverlust','Kauf 25.000 € → Rückkauf 21.000 € (vom Buyback-Vertrag festgelegt)',-4000]],
-scn:[
- ['ops','Mieterlöse','258 Miettage × 45 € (Auslastung 85 %)',11610],
- ['ops','Betriebskosten','mehr Mieten → mehr Reinigung und Transfers',-2000],
- ['ops','Versicherung','',-500],
- ['ins','Wartung und Reparaturen','mehr Reparaturen',-1100],
- ['sch','Schäden netto','Schäden 3.000 € − weiterbelastet 700 €',-2300],
- ['ein','Einflottung','Zulassung, Aufbereitung, Transfer',-300],
- ['ein','Finanzierung','≈ 3 % p. a. auf ø 23.000 € gebundenes Kapital, 10 Monate',-600],
- ['rem','Wertverlust','4.000 € + Abzug Rückgabeschäden 800 € + verspätete Rückgabe 300 € (Buyback-Bedingungen)',-5100]]};
-const eur=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toLocaleString('de-DE')+' €';
-function wfHTML(){const R=WF[scn?'scn':'base'];let c=0;const pts=[0];R.forEach(r=>{c+=r[3];pts.push(c)});const lo=Math.min(0,...pts),hi=Math.max(...pts),sp=hi-lo,X=v=>(v-lo)/sp*100;c=0;
- const rows=R.map(r=>{const a=c,b=c+r[3];c=b;const L=X(Math.min(a,b)),W=Math.max(.6,Math.abs(X(b)-X(a)));
-  return `<div class="wr"><div class="l"><span class="chip" style="background:${AC[r[0]]}">${AREAS[r[0]].n}</span><b>${r[1]}</b>${r[2]?`<small>${r[2]}</small>`:''}</div><div class="tr"><span class="zero" style="left:${X(0)}%"></span><i style="left:${L}%;width:${W}%;background:${AC[r[0]]}"></i></div><div class="v" style="color:${AC[r[0]]}">${eur(r[3])}</div></div>`}).join('');
- const L=X(Math.min(0,c)),W=Math.max(.6,Math.abs(X(c)-X(0)));
- return rows+`<div class="wr tot"><div class="l"><b>Deckungsbeitrag je Fahrzeug</b><small>10 meses, antes de gastos generales</small></div><div class="tr"><span class="zero" style="left:${X(0)}%"></span><i style="left:${L}%;width:${W}%;background:var(--ink)"></i></div><div class="v">${eur(c)}</div></div>`}
-function v3(){const G=[['pérdida de valor (económica)','Wertverlust'],['depreciación contable','Abschreibung'],['beneficio/pérdida contable en la venta','Buchgewinn / Buchverlust'],['valor residual','Restwert'],['contrato de recompra','Rückkaufvertrag (Buyback)'],['riesgo propio de valor residual','eigenes Restwertrisiko (at-risk)'],['tiempo en flota','Haltedauer'],['alta / baja en flota','Einflottung / Entflottung'],['utilización','Auslastung'],['margen de contribución','Deckungsbeitrag'],['coste de tenencia / de operación','Fleet Holding Costs / Fleet Operating Costs'],['áreas de flota (presentación)','Fleet Einkauf · Instandhaltung · Schadenmanagement · Remarketing · Operations']];
- $('board').innerHTML=`<div class="scroll"><table class="gl"><thead><tr><th>Español</th><th>Alemán</th></tr></thead><tbody>${G.map(g=>`<tr><td>${g[0]}</td><td><b>${g[1]}</b></td></tr>`).join('')}</tbody></table></div>`}
+ <div class="say"><b>Respuesta para la entrevista (30–60 s)</b><span lang="de">«Ein Fahrzeug wird über Fleet Einkauf beschafft und anschließend durch Operations vermietet. Während der Nutzung entstehen Einnahmen, aber auch Kosten für Wartung, Reparaturen und Schäden. Am Ende wird das Fahrzeug zurückgegeben oder verkauft – dabei spielen der Restwert und die Vertragsbedingungen eine wichtige Rolle. Selbst bei höherer Auslastung kann ein negatives Ergebnis entstehen, wenn Schäden und Rückgabekosten stark steigen. Deshalb müssen wir die Daten aus allen Flottenbereichen zusammen betrachten.»</span></div>
+ <div class="check"><b>Comprobación 1:</b> más utilización, pero muchos daños y devolución tarde. ¿Dónde se pierde dinero y de dónde vienen los datos?<br><button id="ans">${scn?'Quitar el escenario':'Ver la respuesta en el gráfico'}</button>
+  <details><summary>Comprobación 2: ¿por qué no basta con mirar la utilización?</summary><p>Porque más utilización también trae más costes: limpieza, traslados, taller y daños. Además, el contrato puede penalizar la devolución. En el ejemplo, la utilización sube del 75 % al 85 % y aun así el resultado pasa de +1.660 € a −290 €. Por eso, en la conversación sobre «el modelo frente a las estaciones», la utilización es solo una pieza: hace falta el resultado completo por coche.</p></details></div>`;
+ $('board').querySelectorAll('.area').forEach(b=>b.onclick=()=>{sel=b.dataset.k;refocus='.area[data-k="'+sel+'"]';v1();restore()});
+ const t=id=>()=>{scn=!scn;if(scn)sel='sch';refocus='#'+id;v1();restore()};$('sc').onclick=t('sc');$('ans').onclick=t('ans')}
+function restore(){if(refocus){const el=document.querySelector(refocus);if(el)el.focus();refocus=null}}
+function v3(){const G=[['pérdida de valor (económica)','Wertverlust'],['depreciación contable','Abschreibung'],['beneficio/pérdida contable en la venta','Buchgewinn / Buchverlust'],['valor residual','Restwert'],['precio de recompra (buyback)','Rückkaufpreis'],['contrato de recompra','Rückkaufvertrag (Buyback)'],['riesgo propio de valor residual','eigenes Restwertrisiko (at-risk)'],['tiempo en flota','Haltedauer'],['alta / baja en flota','Einflottung / Entflottung'],['ingresos de alquiler','Mieterlöse'],['costes de operación del coche','laufende Fahrzeugbetriebskosten'],['coste neto de daños','Netto-Schadenkosten'],['descuentos por daños al devolver','Rückgabeschäden / Rückgabeabzüge'],['utilización','Auslastung'],['resultado simplificado por coche','vereinfachtes Fahrzeugergebnis'],['margen de contribución (definición contable)','Deckungsbeitrag'],['coste de tenencia / de operación','Fleet Holding Costs / Fleet Operating Costs'],['áreas de flota (presentación)','Fleet Einkauf · Instandhaltung · Schadenmanagement · Remarketing · Operations']];
+ $('board').innerHTML=`<div class="scroll"><table class="gl"><thead><tr><th>Español</th><th>Alemán</th></tr></thead><tbody>${G.map(g=>`<tr><td>${g[0]}</td><td lang="de"><b>${g[1]}</b></td></tr>`).join('')}</tbody></table></div>`}
 $('prev').onclick=()=>go(step-1);$('next').onclick=()=>go(step+1);
-document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(step+1);if(e.key==='ArrowLeft')go(step-1)});
-const m=(location.hash||'').match(/^#p(\d)$/);go(m?+m[1]:0);
+document.addEventListener('keydown',e=>{if(/^(INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(step+1);if(e.key==='ArrowLeft')go(step-1)});
+const m=(location.hash||'').match(/^#p(\d+)$/);go(m?+m[1]:0);
 }
 </script>
 </body></html>
