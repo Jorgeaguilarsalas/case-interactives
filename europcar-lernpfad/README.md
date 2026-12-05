@@ -16,7 +16,8 @@ Interactive study page for Jorge's second interview for **Head of Fleet Planning
 |---|---|
 | 0 · Übersicht | The 23 topics of the preparation plan in five blocks (A economics, B decisions, C own experience, D answers and presentation, E logistics), with their status: ✅ seen, 🔄 in progress, ⬜ pending. Topics that have a view link to it. |
 | 1 · Tema 1 · Lebenszyklus | One car, five **involved areas** (not strictly sequential stages), the vocabulary used in the interview deck v1.2 and in the presentation's Europcar mode: Fleet Einkauf → Operations, Instandhaltung, Schadenmanagement → Remarketing. |
-| 2 · Glosar | German terms. |
+| 2 · Tema 2 · Vertragsarten | Contract simulator: the same car under buyback, at-risk or leasing, two scenarios side by side (see below). |
+| 3 · Glosar | German terms. |
 
 ### Topic 1 in detail
 
@@ -71,6 +72,22 @@ Interactive study page for Jorge's second interview for **Head of Fleet Planning
   - multi-digit step hashes work;
   - arrow keys are ignored while focus is in input elements.
 
+### Topic 2 in detail: contract simulator (since v5, DRAFT, in audit)
+
+Sequence on the page: **1 · Entender** (German intro + five prepared comparisons) → **2 · Cambiar y comparar** (simulator) → **3 · Explicar** (German interview phrase + comprehension check).
+
+- **Two panels, A and B.** Each chooses a contract (Buyback / At-risk / Leasing) and a few levers:
+  - Buyback: Rückgabeabzüge −800 €, Mehrkilometer −450 € (3,000 km × 0.15 €), verspätete Rückgabe −300 €, and a counterparty stress test (no buyback → market sale at 19,000 € + 400 € remarketing costs).
+  - At-risk: sale price slider 17,000–24,000 € (presets 19,000 / 21,000 / 22,500 € = unfavourable / central / favourable; sensitivity scenarios without probabilities).
+  - Leasing: monthly rate slider 400–560 € (default 480 €), Mehrkilometer −450 €, Minderwert −800 €.
+- **Per panel:** waterfall on a shared scale (area colours from topic 1; common base +6,260 € shown as one line), subtotal "Ergebnis vor separat angesetzten Finanzierungskosten" (with a leasing footnote), separate financing (600 € for buyback/at-risk, 0 € extra for leasing), result, and "Piezas del contrato" (fixed / variable / residual value / data the team monitors).
+- **Delta table A vs B** line by line, with an automatic sentence naming which lines explain the difference (or noting that equal results can hide different risks).
+- **Risk panel "Was ist nicht im Ergebnis enthalten?"**: Kapitalbindung, Flexibilität, Vertragsrisiko, Restwertrisiko, Liquidität for the chosen contracts, German panel note, Fahrzeugwert ≠ Finanzierungsbedarf ≠ Eigenkapitalbindung, and the Management Report 2025 statement that buyback supports seasonal fleet flexibility.
+- **Collapsibles:** simulator assumptions (incl. IFRS 16 note) and "Weitere Vertragsbedingungen" (dimensions, not facts about Europcar contracts).
+- **Challenges:** at-risk break-even vs clean buyback = **21,400 €** (because of the 400 € remarketing costs); leasing break-even rate = **460 €/month**.
+- **Reference results:** buyback +1,660 €; at-risk +2,760 / +1,260 / −740 €; leasing +1,460 €; buyback with deductions (−800, −300) +560 €; counterparty stress test −740 €.
+- Content follows the chat explanation with external audit 4 (5 Dec 2026) applied: leasing is not "zero capital", at-risk is not "without conditions", leasing residual risk depends on the contract, the 200 € leasing gap is not attributed to lessor margin, Einflottung = entry only and Remarketingkosten = exit only.
+
 ## Rules for content
 
 - **Illustrative figures.** All example numbers are invented to explain the mechanism. They are not Europcar, Nexio Fleet or customer data.
@@ -81,17 +98,7 @@ Interactive study page for Jorge's second interview for **Head of Fleet Planning
 
 ## Pending
 
-- **Topic 2: decisions from the audit before building it.**
-  - Homogeneous comparison: same horizon, revenue and operating costs, with the differences made explicit (acquisition or lease rate, financing, exit price, remarketing costs).
-  - The at-risk sale prices are shown explicitly.
-  - The leasing rate is assumed to exclude maintenance and insurance.
-  - The same 300 € Einflottung in all three types is a deliberate assumption.
-  - A panel *Was ist nicht im Ergebnis enthalten?* covers capital, flexibility, contract risk and residual risk.
-  - The goal is to explain risk, not to recommend a contract type.
-
-- **Topic 2 (contract types: buyback, at-risk, leasing):** explained in chat on 5 Dec 2026, not yet in the page.
-  - Planned: a selector that switches the same waterfall between the three contract types; for at-risk, also by used-car market.
-  - Illustrative results already discussed: buyback +1,660 €; at-risk +2,760 / +1,260 / −740 € (good, expected or bad market, with −400 € selling costs); leasing +1,460 € (rate 480 € × 10).
+- **Topic 2:** external audit of the simulator (v5); then mark topic 2 as seen.
 - Topics 3–23 of the plan.
 
 ## Decisions
