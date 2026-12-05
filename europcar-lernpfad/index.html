@@ -1,0 +1,220 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Europcar Lernpfad</title>
+<meta http-equiv="content-language" content="de">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work-study: calm, precise, same chrome as Jorge's interview presentation
+   IDEA the presentation's step player: step pills, caption with counter, board, drawer
+   PICTURE per topic one working diagram: the car's route through the five Flottenbereiche; the risk split under a used-car drop
+   COLOUR presentation palette: warm off-white, ink, green (money in), amber (money lost), indigo (data), Europcar blue
+   TYPE Inter + JetBrains Mono for figures
+   LAYOUT bar of steps, caption, board with the diagram first, then detail; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#15161a);--panel:light-dark(#ffffff,#1d1f24);--ink:light-dark(#1a1a1a,#ecebe8);--quiet:light-dark(#62605b,#a9a7a1);--line:light-dark(#e3e0da,#33353b);--soft:light-dark(#f3f1ec,#24262c);--flow:light-dark(#13804f,#3fbf86);--flow-bg:light-dark(#e6f3ec,#173226);--leak:light-dark(#b8650f,#e59a4a);--leak-bg:light-dark(#fbefe2,#3a2a18);--gate:light-dark(#3f46b0,#8f96ee);--gate-bg:light-dark(#eef0fb,#23264a);--ec:light-dark(#1d4e89,#7aa8e0);--ec-bg:light-dark(#e8eff7,#1b2a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1160px;margin:0 auto;padding-block:22px 64px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px}
+.sub{color:var(--quiet);margin:0 0 16px;font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.bar button{padding:8px 13px;font:600 13px Inter,sans-serif;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;cursor:pointer;min-height:38px}
+.bar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar .no{font-family:"JetBrains Mono",monospace;font-size:12px;opacity:.6;margin-right:5px}
+.cap{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;border:1px solid var(--line);border-bottom:none;border-radius:14px 14px 0 0;background:var(--panel);padding:14px 18px 10px}
+.cap .ct{font-size:13px;font-weight:600;color:var(--quiet)}
+.cap .ch{font-size:19px;font-weight:700;margin:2px 0 0;letter-spacing:-.01em}
+.nav{display:flex;gap:6px;align-items:center;flex:none}
+.nav button{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:17px;cursor:pointer}
+.nav button:hover{border-color:var(--ink)}
+.nav span{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--quiet);min-width:40px;text-align:center}
+.board{border:1px solid var(--line);border-radius:0 0 14px 14px;background:var(--panel);padding:20px 22px 24px}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px}
+.st.done{background:var(--flow-bg);color:var(--flow)}.st.now{background:var(--gate-bg);color:var(--gate)}.st.todo{background:var(--soft);color:var(--quiet)}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.blk{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.blk h3{margin:0 0 8px;font-size:16px}
+.blk li{list-style:none;display:flex;gap:9px;align-items:baseline;padding:4px 0;font-size:15px}
+.blk ul{margin:0;padding:0}
+.ic{flex:none;width:20px;text-align:center}
+.blk li.link{cursor:pointer;color:var(--gate);font-weight:600}
+.route{display:grid;grid-template-columns:1fr 2.2fr 1fr;gap:10px;margin:6px 0 14px}
+.phase{border-radius:12px;padding:10px 10px 12px;background:var(--soft)}
+.phase .pt{font-size:13px;font-weight:700;color:var(--quiet);margin:0 0 8px}
+.areas{display:grid;gap:8px}
+.phase.mid .areas{grid-template-columns:repeat(3,minmax(0,1fr))}
+.area{border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:10px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);min-height:74px;transition:border-color .2s,background .2s}
+.area b{display:block;font-size:14.5px;overflow-wrap:anywhere;hyphens:auto}
+.area small{display:block;color:var(--quiet);font-size:13px;line-height:1.3;margin-top:2px}
+.area.sel{border-color:var(--ink)}
+.area.loss{background:var(--leak-bg);border-color:var(--leak)}
+.area.data{background:var(--gate-bg);border-color:var(--gate)}
+.area .tag{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px}
+.area.loss .tag{background:var(--leak);color:var(--panel)}
+.area.data .tag{background:var(--gate);color:var(--panel)}
+.car{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ec),var(--flow));margin:0 0 14px;position:relative}
+.car i{position:absolute;top:-7px;width:20px;height:20px;border-radius:6px;background:var(--ec);left:0;animation:drive 6s ease-in-out infinite}
+@keyframes drive{0%{left:0}45%{left:calc(50% - 10px)}90%,100%{left:calc(100% - 20px)}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.ctl button{font:600 14px Inter,sans-serif;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;min-height:42px}
+.ctl button.on{background:var(--leak);border-color:var(--leak);color:#fff}
+.info{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.card h4{margin:0 0 6px;font-size:16px}
+.card p{margin:0 0 6px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;font-size:15px}
+.kv dt{color:var(--quiet)}.kv dd{margin:0}
+.cost{display:grid;gap:8px;margin-top:4px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:14px}
+.crow .b{grid-column:1/-1;height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.crow .b i{display:block;height:100%;border-radius:6px}
+.num{font-family:"JetBrains Mono",monospace;white-space:nowrap}
+.say{margin-top:14px;border-left:3px solid var(--gate);background:var(--gate-bg);border-radius:0 12px 12px 0;padding:12px 16px}
+.say b{display:block;font-size:13px;color:var(--gate);margin-bottom:4px}
+.check{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:12px 16px}
+.check button{font:600 14px Inter,sans-serif;margin-top:8px;padding:8px 13px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;min-height:40px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ctype{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.ctype h4{margin:0;font-size:17px}
+.ctype .an{color:var(--quiet);font-size:14px;margin:0}
+.who{font-size:14px}
+.meter{height:44px;border-radius:8px;background:var(--soft);position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--leak);transition:width .3s}
+.meter i.range{background:repeating-linear-gradient(135deg,var(--leak) 0 6px,var(--leak-bg) 6px 12px)}
+.meter span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:"JetBrains Mono",monospace;font-weight:700;font-size:14px}
+.watch{font-size:14px;color:var(--quiet);margin:0}
+.slider{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--soft)}
+.slider label{font-weight:600;font-size:15px}
+.slider input{flex:1 1 220px;accent-color:var(--leak);height:32px}
+.slider output{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--leak);min-width:5ch}
+.note{font-size:13px;color:var(--quiet);margin:10px 0 0}
+.wf{display:grid;gap:6px;margin-top:6px}
+.wr{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px}
+.wr .l b{display:block;font-size:14px}.wr .l small{color:var(--quiet);font-size:13px;line-height:1.3;display:block}
+.wr .tr{position:relative;height:22px;background:var(--soft);border-radius:4px}
+.wr .tr i{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.wr .tr .zero{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:var(--ink);opacity:.5}
+.wr .v{text-align:right;font-family:"JetBrains Mono",monospace;font-weight:700;white-space:nowrap}
+.wr.tot{border-top:1.5px solid var(--ink);padding-top:8px;margin-top:2px}
+.chip{display:inline-block;font-size:12px;font-weight:700;color:var(--panel);padding:1px 8px;border-radius:999px;margin-bottom:2px}
+.contract{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--ec-bg);font-size:14px}
+.contract b{color:var(--ec)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.cmp{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}
+.cmp div{flex:1 1 200px;border-radius:10px;padding:10px 12px;background:var(--soft);font-size:14px}
+.cmp b{font-family:"JetBrains Mono",monospace;font-size:20px;display:block}
+@media(max-width:620px){.wr{grid-template-columns:minmax(0,1fr) 6em}.wr .tr{grid-column:1/-1;grid-row:2}}
+.gl{width:100%;border-collapse:collapse;font-size:15px}
+.gl th,.gl td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.gl th{font-size:13px;color:var(--quiet);font-weight:600}
+.scroll{overflow-x:auto}
+@media(max-width:820px){.route{grid-template-columns:1fr}.phase.mid .areas{grid-template-columns:1fr 1fr 1fr}.info,.three{grid-template-columns:1fr}.car{display:none}}
+@media(max-width:520px){.phase.mid .areas{grid-template-columns:1fr}.cap{flex-direction:column}.board{padding:16px}}
+@media(prefers-reduced-motion:reduce){.car i{animation:none}}
+</style>
+
+</head><body><div class="wrap">
+<h1>Europcar Lernpfad</h1>
+<p class="sub">Preparación de la 2.ª entrevista · 09.12.2026 · Michael Knippel y Stefan Honsberg</p>
+<div class="bar" id="bar"></div>
+<div class="cap"><div><div class="ct" id="capT"></div><div class="ch" id="capH"></div></div>
+<div class="nav"><button id="prev" aria-label="Anterior">&larr;</button><span id="capN"></span><button id="next" aria-label="Siguiente">&rarr;</button></div></div>
+<div class="board" id="board"></div>
+</div>
+
+<script>
+{
+const STEPS=[
+ {t:'Übersicht',h:'23 temas en cinco bloques: dónde estamos'},
+ {t:'Tema 1 · Lebenszyklus',h:'Un coche recorre las cinco áreas de flota'},
+ {t:'Glosar',h:'Las palabras en alemán para el miércoles'}
+];
+const TOPICS=[
+ ['A · Economía de la flota',[['done','Ciclo de vida de un coche (las cinco áreas)',1],['now','Buyback, at-risk, leasing (en el chat)'],['todo','Coste mensual: tenencia y operación'],['todo','Utilización: demanda, disponibles, alquilados, ventas perdidas'],['todo','Efecto en resultados, balance y caja'],['todo','Remarketing y valor residual'],['todo','Eléctricos: carga, tiempo parado, residual']]],
+ ['B · Decisiones',[['todo','Caso: mantener, devolver o sustituir'],['todo','Modelo frente a estaciones'],['todo','Datos para Compras frente a fabricantes'],['todo','Forecast, presupuesto, Fleet Controlling'],['todo','Yield management y tamaño de flota']]],
+ ['C · Tu experiencia aplicada',[['todo','Qué de Nexio es transferible y qué es I+D'],['todo','Ejemplo de calidad de datos'],['todo','Responsabilidad financiera real + ejemplo HTML de palancas P&L (Nexio)']]],
+ ['D · Respuestas y presentación',[['todo','Dudas de Stefan'],['todo','Apertura 90 s y trayectoria 2 min'],['todo','Liderar el equipo de 5'],['todo','Plan 30-60-90 días'],['todo','Preguntas para Knippel']]],
+ ['E · Logística',[['todo','Hoja impresa y portátil'],['todo','Sueldo, inicio, ir y venir desde Berlín'],['todo','Frases a evitar']]]
+];
+const AREAS={
+ ein:{n:'Fleet Einkauf',s:'Contrato y condiciones',st:'Flotteneinkauf',what:'Qué coches, cuántos y con qué contrato: buyback, leasing o riesgo propio. Negocia con el fabricante.',data:'Precio, tipo de contrato, plazo y condiciones de devolución.',block:'Tenencia: fija cuánto valor se puede perder.'},
+ ops:{n:'Operations',s:'Estaciones · alquileres',st:'Operations',what:'El coche se alquila en las estaciones; disponibilidad y traslados.',data:'Días alquilados, utilización, ingresos, quién tenía el coche y cuándo.',block:'Ingresos y costes de operación.'},
+ ins:{n:'Instandhaltung',s:'Mantenimiento · taller',st:'Repair',what:'Mantenimiento y reparaciones.',data:'Coste de taller y días parados en taller.',block:'Operación: coste y días sin ingresos.'},
+ sch:{n:'Schadenmanagement',s:'Daños · recuperación',st:'Recovery',what:'Daños y a quién se cobran: cliente o seguro.',data:'Coste de daños y cuánto se recupera.',block:'Operación: coste neto de daños.'},
+ rem:{n:'Remarketing',s:'Devolución · venta',st:'Remarketing',what:'Devolución al fabricante (buyback) o venta (riesgo propio).',data:'Valor residual, precio de venta, tiempo en flota.',block:'Tenencia: aquí se materializa la pérdida de valor.'}
+};
+const SCN={loss:['sch','rem'],data:['ops','ins','ein']};
+const WHY={sch:'Pierde: muchos daños.',rem:'Pierde: devolución tarde y con daños.',ops:'Dato: quién tenía el coche → cobrar el daño.',ins:'Dato: coste y días en taller.',ein:'Dato: cuánto cuesta devolver tarde (contrato).'};
+let step=0,sel='ops',scn=false,drop=10;
+const $=id=>document.getElementById(id);
+function bar(){$('bar').innerHTML=STEPS.map((s,i)=>`<button class="${i===step?'on':''}" data-i="${i}"><span class="no">${i}</span>${s.t}</button>`).join('');$('bar').querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.i))}
+function go(i){step=Math.max(0,Math.min(STEPS.length-1,i));$('capT').textContent='Paso '+step+' · '+STEPS[step].t;$('capH').textContent=STEPS[step].h;$('capN').textContent=step+' / '+(STEPS.length-1);bar();[v0,v1,v3][step]();try{history.replaceState(null,'','#p'+step)}catch(e){}}
+const ICON={done:'✅',now:'🔄',todo:'⬜'};
+function v0(){const n=TOPICS.flatMap(b=>b[1]);const d=n.filter(x=>x[0]==='done').length;
+ $('board').innerHTML=`<p style="margin:0 0 14px"><span class="st done">${d} visto</span> <span class="st now">${n.filter(x=>x[0]==='now').length} en curso</span> <span class="st todo">${n.filter(x=>x[0]==='todo').length} pendientes</span> · Plan: sáb economía del coche · dom demanda y estaciones · lun tu aportación y equipo · mar ensayo.</p>
+ <div class="blocks">${TOPICS.map(b=>`<div class="blk"><h3>${b[0]}</h3><ul>${b[1].map(t=>`<li class="${t[2]?'link':''}" ${t[2]?`data-go="${t[2]}"`:''}><span class="ic">${ICON[t[0]]}</span>${t[1]}</li>`).join('')}</ul></div>`).join('')}</div>
+ <p class="note">Los temas con enlace ya tienen su vista en esta página. Se añaden pasos a medida que avanzamos.</p>`;
+ $('board').querySelectorAll('[data-go]').forEach(l=>l.onclick=()=>go(+l.dataset.go))}
+function areaBtn(k){const a=AREAS[k];const c=scn?(SCN.loss.includes(k)?'loss':SCN.data.includes(k)?'data':''):'';
+ return `<button class="area ${c} ${sel===k?'sel':''}" data-k="${k}"><b>${a.n}</b><small>${a.s}</small>${c?`<span class="tag">${c==='loss'?'pierde dinero':'aporta el dato'}</span>`:''}</button>`}
+function v1(){const a=AREAS[sel];
+ $('board').innerHTML=`<div class="ctl"><button id="sc" class="${scn?'on':''}">${scn?'Escenario activo: buena utilización, pero daños y devolución tarde':'Probar escenario: buena utilización, pero daños y devolución tarde'}</button></div>
+ <div class="car" aria-hidden="true"><i></i></div>
+ <div class="route">
+  <div class="phase"><p class="pt">1 · Entra</p><div class="areas">${areaBtn('ein')}</div></div>
+  <div class="phase mid"><p class="pt">2 · Trabaja</p><div class="areas">${areaBtn('ops')}${areaBtn('ins')}${areaBtn('sch')}</div></div>
+  <div class="phase"><p class="pt">3 · Sale</p><div class="areas">${areaBtn('rem')}</div></div>
+ </div>
+ <div class="info">
+  <div class="card"><h4>${a.n} <span class="st todo">Stefan: «${a.st}»</span></h4>
+   <dl class="kv"><dt>Qué pasa</dt><dd>${a.what}</dd><dt>Dato que aporta</dt><dd>${a.data}</dd><dt>Bloque de coste</dt><dd>${a.block}</dd>${scn&&WHY[sel]?`<dt>En el escenario</dt><dd><b>${WHY[sel]}</b></dd>`:''}</dl></div>
+  <div class="card"><h4>Los dos bloques de coste</h4><p class="note" style="margin:0 0 6px">Europcar Mobility Group, grupo, 2025 (Management Report). No son cifras de Alemania.</p>
+   <div class="cost"><div class="crow"><span>Tenencia · Fleet Holding Costs<br><small style="color:var(--quiet)">Fleet Einkauf + Remarketing</small></span><span class="num">1.079 M€</span><div class="b"><i style="width:${1079/1138*100}%;background:var(--ec)"></i></div></div>
+   <div class="crow"><span>Operación · Fleet Operating Costs<br><small style="color:var(--quiet)">Operations, Instandhaltung, Schadenmanagement</small></span><span class="num">1.138 M€</span><div class="b"><i style="width:100%;background:var(--flow)"></i></div></div></div>
+   <p class="note">Tamaño parecido: la pérdida de valor es uno de los dos grandes bloques, no «el mayor».</p></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h4>Ejemplo en cifras: la vida de un coche, 10 meses, buyback ${scn?'· <span style="color:var(--leak)">escenario: más utilización, pero daños y devolución tarde</span>':'· caso base'}</h4>
+  <p class="note" style="margin:0 0 6px">Cifras inventadas para entender el flujo, no datos de Europcar. Se cambia con el mismo botón de arriba. Cada área tiene su color; el signo indica si el dinero entra (+) o sale (−).</p>
+  <div class="contract"><span><b>Vertragsart: Buyback</b> (lo decide Fleet Einkauf)</span><span>Kaufpreis 25.000 €</span><span>Rückkaufpreis 21.000 € fest</span><span>Rückgabe im Monat 10</span><span>max. 30.000 km · Schäden innerhalb der Norm</span></div>
+  <div class="legend">${Object.keys(AC).map(k=>`<span class="chip" style="background:${AC[k]}">${AREAS[k].n}</span>`).join('')}</div>
+  <div class="wf">${wfHTML()}</div>
+  <div class="cmp"><div>Caso base<b style="color:var(--flow)">+1.660 €</b>≈ 166 € por mes</div><div>Más utilización + daños + tarde<b style="color:var(--leak)">−290 €</b>1.350 € más de alquiler, pero 3.300 € más de daños, taller y devolución</div></div>
+ </div>
+ <div class="say"><b>Frase para la entrevista (30 s)</b>«Ein Fahrzeug durchläuft alle Flottenbereiche: Fleet Einkauf legt Vertrag und Konditionen fest, im Betrieb entstehen Einnahmen in Operations und Kosten in Instandhaltung und Schadenmanagement, und im Remarketing entscheidet sich der Restwert. Was ein Fahrzeug wirklich gekostet hat, sehen wir erst, wenn wir die Daten aus allen fünf Bereichen über das einzelne Fahrzeug verbinden – genau das ist die Aufgabe des Analytics Hub.»</div>
+ <div class="check"><b>Comprobación:</b> buena utilización, pero muchos daños y devolución tarde. ¿Dónde se pierde dinero y de dónde vienen los datos?<br><button id="ans">${scn?'Ocultar respuesta':'Ver respuesta en el gráfico'}</button></div>`;
+ $('board').querySelectorAll('.area').forEach(b=>b.onclick=()=>{sel=b.dataset.k;v1()});
+ const t=()=>{scn=!scn;if(scn)sel='sch';v1()};$('sc').onclick=t;$('ans').onclick=t}
+const AC={ein:'light-dark(#1d4e89,#7aa8e0)',ops:'light-dark(#13804f,#3fbf86)',ins:'light-dark(#6b5fb5,#a99ff0)',sch:'light-dark(#c0392b,#f08070)',rem:'light-dark(#8a6d3b,#d7b67a)'};
+const WF={base:[
+ ['ops','Mieterlöse','228 Miettage × 45 € (Auslastung 75 %)',10260],
+ ['ops','Betriebskosten','Reinigung, Transfers, Provisionen',-1800],
+ ['ops','Versicherung','',-500],
+ ['ins','Wartung und Reparaturen','',-900],
+ ['sch','Schäden netto','Schäden 1.200 € − weiterbelastet 700 €',-500],
+ ['ein','Einflottung','Zulassung, Aufbereitung, Transfer',-300],
+ ['ein','Finanzierung','≈ 3 % p. a. auf ø 23.000 € gebundenes Kapital, 10 Monate',-600],
+ ['rem','Wertverlust','Kauf 25.000 € → Rückkauf 21.000 € (vom Buyback-Vertrag festgelegt)',-4000]],
+scn:[
+ ['ops','Mieterlöse','258 Miettage × 45 € (Auslastung 85 %)',11610],
+ ['ops','Betriebskosten','mehr Mieten → mehr Reinigung und Transfers',-2000],
+ ['ops','Versicherung','',-500],
+ ['ins','Wartung und Reparaturen','mehr Reparaturen',-1100],
+ ['sch','Schäden netto','Schäden 3.000 € − weiterbelastet 700 €',-2300],
+ ['ein','Einflottung','Zulassung, Aufbereitung, Transfer',-300],
+ ['ein','Finanzierung','≈ 3 % p. a. auf ø 23.000 € gebundenes Kapital, 10 Monate',-600],
+ ['rem','Wertverlust','4.000 € + Abzug Rückgabeschäden 800 € + verspätete Rückgabe 300 € (Buyback-Bedingungen)',-5100]]};
+const eur=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toLocaleString('de-DE')+' €';
+function wfHTML(){const R=WF[scn?'scn':'base'];let c=0;const pts=[0];R.forEach(r=>{c+=r[3];pts.push(c)});const lo=Math.min(0,...pts),hi=Math.max(...pts),sp=hi-lo,X=v=>(v-lo)/sp*100;c=0;
+ const rows=R.map(r=>{const a=c,b=c+r[3];c=b;const L=X(Math.min(a,b)),W=Math.max(.6,Math.abs(X(b)-X(a)));
+  return `<div class="wr"><div class="l"><span class="chip" style="background:${AC[r[0]]}">${AREAS[r[0]].n}</span><b>${r[1]}</b>${r[2]?`<small>${r[2]}</small>`:''}</div><div class="tr"><span class="zero" style="left:${X(0)}%"></span><i style="left:${L}%;width:${W}%;background:${AC[r[0]]}"></i></div><div class="v" style="color:${AC[r[0]]}">${eur(r[3])}</div></div>`}).join('');
+ const L=X(Math.min(0,c)),W=Math.max(.6,Math.abs(X(c)-X(0)));
+ return rows+`<div class="wr tot"><div class="l"><b>Deckungsbeitrag je Fahrzeug</b><small>10 meses, antes de gastos generales</small></div><div class="tr"><span class="zero" style="left:${X(0)}%"></span><i style="left:${L}%;width:${W}%;background:var(--ink)"></i></div><div class="v">${eur(c)}</div></div>`}
+function v3(){const G=[['pérdida de valor (económica)','Wertverlust'],['depreciación contable','Abschreibung'],['beneficio/pérdida contable en la venta','Buchgewinn / Buchverlust'],['valor residual','Restwert'],['contrato de recompra','Rückkaufvertrag (Buyback)'],['riesgo propio de valor residual','eigenes Restwertrisiko (at-risk)'],['tiempo en flota','Haltedauer'],['alta / baja en flota','Einflottung / Entflottung'],['utilización','Auslastung'],['margen de contribución','Deckungsbeitrag'],['coste de tenencia / de operación','Fleet Holding Costs / Fleet Operating Costs'],['áreas de flota (presentación)','Fleet Einkauf · Instandhaltung · Schadenmanagement · Remarketing · Operations']];
+ $('board').innerHTML=`<div class="scroll"><table class="gl"><thead><tr><th>Español</th><th>Alemán</th></tr></thead><tbody>${G.map(g=>`<tr><td>${g[0]}</td><td><b>${g[1]}</b></td></tr>`).join('')}</tbody></table></div>`}
+$('prev').onclick=()=>go(step-1);$('next').onclick=()=>go(step+1);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(step+1);if(e.key==='ArrowLeft')go(step-1)});
+const m=(location.hash||'').match(/^#p(\d)$/);go(m?+m[1]:0);
+}
+</script>
+</body></html>
