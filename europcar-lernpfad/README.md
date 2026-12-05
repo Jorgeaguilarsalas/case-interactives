@@ -105,7 +105,7 @@ Sequence on the page: **1 · Entender** (German intro + five prepared comparison
 - "Referencia" groups assumptions, IFRS 16, panel note and further contract conditions.
 - Notes ≥ 14 px, small controls 44 px; sticky result bar also on mobile.
 
-### Topic 3 in detail: cost per month and per rental day (since v8, in audit)
+### Topic 3 in detail: cost per month and per rental day (since v8; audit 8 applied in v9)
 
 Content follows the chat explanation with external audit 7 (5 Dec 2026) applied.
 - **Sticky result bar:** cost per month, cost per rental day (*Fahrzeugkosten je Vermiettag* = costs ÷ rented days), result over 10 months. Four scenarios with an explanation sentence: base 860 € / 37.72 € / +1,660 €; only more days (258) 33.33 € / +3,010 € (optimistic bound); topic-1 scenario 11,900 € ÷ 258 = 46.12 € / −290 €; 10 planned rental days lost to the workshop 39.45 € / +1,210 €.
@@ -113,6 +113,8 @@ Content follows the chat explanation with external audit 7 (5 Dec 2026) applied.
 - **Monthly bill:** stacked bar with toggle "¿Dónde se contabiliza?" (holding 430 € incl. Einflottung as in Europcar's note 4.2 / operating 370 € / financing 60 €) vs "¿De qué depende?" (time / use / mixed / one-off). Accounting classification ≠ cost behaviour.
 - **One rental day:** cost per day (stacked 18.86 + 16.23 + 2.63 €) vs 45 € revenue; (45 − cost) × days = result.
 - **Interviewtraining** (workshop question, two German phrases) and **Referencia**: public group figures from the Consolidated Financial Statements 2025 notes 4.2/4.3 (verified) with a marker for the 379.8 € KPI ("not reconcilable"), further cost items, assumptions and terms.
+
+**Audit 8 (5 Dec 2026, content + UX/UI) applied in v9:** aggregated rented / workshop / idle bar first, 304-day grid folded (illustrative positions, workshop as one continuous block); public 379.8 € KPI moved to a separate card (no marker on the ≈ 687 € bar); manual slider states "Ajuste manual activo: volvemos a los costes del caso base"; behaviour labels corrected (Betriebskosten mostly use/booking/revenue-driven; Wartung and Schäden mixed; Rückgabekosten mixed and grouped as holding only in the example); base sentence no longer implies all costs are time-driven; question-style section titles; single live announcement, aria-valuetext on the slider, focus moves to the result section after the challenge; darker amber for AA contrast with white text; central-idea phrase added.
 
 ## Rules for content
 
@@ -124,7 +126,7 @@ Content follows the chat explanation with external audit 7 (5 Dec 2026) applied.
 
 ## Pending
 
-- **Topic 3:** external UX/UI and content audit of the page view (v8).
+- **Topic 3:** Jorge confirms; then mark as seen and continue with topic 4 (utilisation).
 - Topics 3–23 of the plan.
 
 ## Decisions
