@@ -95,6 +95,15 @@ Sequence on the page: **1 · Entender** (German intro + five prepared comparison
   - Not applied: the audit's average contract durations (10/19/30 months, June 2025) are unverified and not shown as figures.
 - Content follows the chat explanation with external audit 4 (5 Dec 2026) applied: leasing is not "zero capital", at-risk is not "without conditions", leasing residual risk depends on the contract, the 200 € leasing gap is not attributed to lessor margin, Einflottung = entry only and Remarketingkosten = exit only.
 
+**UX audit (audit 6, 5 Dec 2026) applied in v7 — progressive disclosure, calculations unchanged:**
+- First view answers three questions without scrolling: what distinguishes the contracts (three short cards), which scenario is better and by how much (sticky bar with A, B and B − A, plus an automatic sentence), and which key risk is not in the figure (Restwertrisiko and Flexibilität; all five dimensions under "Alle Risiken vergleichen").
+- Neutral start: B = at-risk at 21,000 € (difference −400 € = remarketing costs).
+- Prepared comparisons grouped in three levels (understand two contracts → change conditions → extreme risk).
+- Per-scenario waterfall and contract building blocks folded under "Ver cálculo detallado · Berechnung anzeigen"; one visible comparison table.
+- "Interviewtraining" section: three break-even challenges, EV question, three German phrases with Spanish cue and reveal.
+- "Referencia" groups assumptions, IFRS 16, panel note and further contract conditions.
+- Notes ≥ 14 px, small controls 44 px; sticky result bar also on mobile.
+
 ## Rules for content
 
 - **Illustrative figures.** All example numbers are invented to explain the mechanism. They are not Europcar, Nexio Fleet or customer data.
