@@ -13,3 +13,13 @@ Live: https://jorgeaguilarsalas.github.io/case-interactives/auslastung-konzept/
 6. **Ausnahmemeldungen** – example exception rules with owners (data quality, vehicle, station, pool, region).
 7. **Aufbau** – five steps and an example vehicle-day data model.
 8. **Definitionen** – KPI definitions, public reference (group financial utilisation 76.6 % in 2025, Management Report), open questions.
+
+## v2 (6 Dec 2026) — executive audit applied
+Arithmetic confirmed (presets, slider 0–11, funnel, public figure). Changes are about definitions, scope of assumptions and presentation:
+- Vehicle-day stated as a simplified planning unit; real rental days derive from rental transactions, intra-day status changes resolved by fixed rules.
+- "vermietbereit, nicht vermietet" replaces "verfügbar (frei oder reserviert)"; reserved = extra booking information, ready ≠ bookable; days before infleet / after defleet outside the denominator; statuses still to define (blocked for remarketing, stolen, infleet in preparation).
+- Status check renamed "Modellbilanz: 304 von 304 Tagen verteilt" with a note that it is a model rule, not a data-quality test; the data-quality alert labelled as an external example; zero-denominator case shows "—".
+- Levels presented as a target picture; examples are independent, not aggregated from one dataset; IDs/timestamps against double counting.
+- Pool: "Modelloptimum: 8 Fahrzeuge – nur unter den gezeigten Annahmen"; best-case assumptions spelled out (3-day rentals materialise, no new bottlenecks, no follow-up bookings or opportunity cost); break-even worded as "rechnerischer Break-even … tatsächlich nachgefragte Vermiettage".
+- Demand: funnel rebuilt (420 → 374 → 332 with turndowns and cancellations as side exits, upgrades as subset); utilisation based on rental days of the 332 rentals; only involuntary upgrades signal shortage; cancellations/no-shows affect expected demand and capacity; turndown rate defined (qualified, unique, capacity-driven).
+- Structure from 8 to 5 sections plus a folded reference; workshop colour changed to slate (not warning amber); ready segment with outline/hatch for ≥ 3:1 distinction.
