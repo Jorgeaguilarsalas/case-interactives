@@ -1,132 +1,135 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Vermietcheck am Counter</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: an operations tool used at the rental counter
-   IDEA the station's vehicle screen: pick a car, enter the request, read a traffic-light verdict
-   PICTURE the selected car drawn large with its plate, status and contract strip
-   COLOUR white panels, cobalt app bar, ink; green/amber/red only for the verdict
-   TYPE Space Grotesk 600 + Inter, JetBrains Mono for figures
-   LAYOUT laptop: vehicle list left, car + request + verdict right; phone: list as scroller, then car, request, verdict */
-:root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#0a0d18);--panel:light-dark(#ffffff,#121729);--ink:light-dark(#0d1220,#e8ebf5);--quiet:light-dark(#5a6276,#9aa3b8);--line:light-dark(#dde2ee,#262d45);--soft:light-dark(#eef2ff,#182040);--co:light-dark(#1240e0,#5b7cff);--go:light-dark(#0f8a4b,#3fcf86);--go-bg:light-dark(#e6f6ee,#0f2a1d);--wa:light-dark(#a35400,#f0a24a);--wa-bg:light-dark(#fff3e2,#2e2010);--no:light-dark(#c62828,#ff7b72);--no-bg:light-dark(#fdeaea,#33161a)}
+/* VOICE work: decision support at a rental counter, cliente esperando
+   IDEA request first → eligible cars ranked → one short answer → details on demand
+   PICTURE the decision panel: eligibility, verdict with €/day and one-line sum, contract impact after this rental
+   COLOUR white panels, ink, cobalt for actions and money bars; green/amber/red reserved for labelled states only
+   TYPE Inter for UI, JetBrains Mono for figures
+   LAYOUT laptop: request (left, sticky) | vehicle list | decision; tablet/phone: request, list, decision, bottom summary */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#0a0d18);--panel:light-dark(#ffffff,#121729);--ink:light-dark(#0d1220,#e8ebf5);--quiet:light-dark(#4f586c,#a3acc0);--line:light-dark(#dde2ee,#2a3150);--ctl:light-dark(#7b8496,#7f88a3);--soft:light-dark(#eef2ff,#182040);--co:light-dark(#1240e0,#7d97ff);--co-ink:light-dark(#ffffff,#0a0d18);
+--go:light-dark(#0a6b3a,#5fe0a0);--go-bg:light-dark(#e6f6ee,#0f2a1d);--wa:light-dark(#8a4600,#f3b061);--wa-bg:light-dark(#fff3e2,#2e2010);--no:light-dark(#b3261e,#ff8f87);--no-bg:light-dark(#fdeaea,#33161a);--mu:light-dark(#5d6577,#9aa3b8);--mu-bg:light-dark(#eef0f4,#1b2033)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.01em;margin:0}
-.num{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;white-space:nowrap}
-.app{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--co);color:#fff;padding:10px max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
-.app b{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:19px}.app .tag{font-size:12px;font-weight:600;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 9px}
-.app .meta{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;opacity:.92}
-.wrap{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;padding:16px max(3vw,16px,env(safe-area-inset-left,0px)) 24px;padding-right:max(3vw,16px,env(safe-area-inset-right,0px));max-width:1440px;margin:0 auto}
+h1,h2,h3{margin:0;letter-spacing:-.01em}
+.num{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.app{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--ink);color:var(--panel);padding:10px max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+.app b{font-size:18px}.app .tag{font-size:12.5px;font-weight:600;border:1px solid currentColor;border-radius:999px;padding:2px 9px;opacity:.9}
+.app .meta{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;opacity:.9}
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;padding:16px max(3vw,16px,env(safe-area-inset-left,0px)) 24px;padding-right:max(3vw,16px,env(safe-area-inset-right,0px));max-width:1480px;margin:0 auto;align-items:start}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}.ph h2{font-size:16px}.ph small{color:var(--quiet);font-size:13px}
-.side{align-self:start;position:sticky;top:16px}
-.list{display:grid;gap:8px;align-content:start}
-.mini{display:none}
-.vbtn{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 10px;align-items:center;text-align:left;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
-.vbtn:hover{border-color:var(--co)}.vbtn[aria-current=true]{border-color:var(--co);box-shadow:inset 3px 0 0 var(--co);background:var(--soft)}
-.vbtn .dot{width:12px;height:12px;border-radius:50%}.vbtn b{font-size:14px}.vbtn small{grid-column:2/4;color:var(--quiet);font-size:12.5px}
-.vbtn .num{font-size:13.5px;font-weight:700}
-.main{display:grid;gap:16px;align-content:start}
-.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:center}
-.car{position:relative;background:linear-gradient(180deg,var(--soft),var(--panel));border-radius:10px;padding:8px 8px 0}
-.car svg{display:block;width:100%;height:auto}
-.plate{display:inline-flex;align-items:stretch;border:2px solid var(--ink);border-radius:5px;background:#fff;color:#111;font:700 20px "JetBrains Mono",ui-monospace,Menlo,monospace;overflow:hidden}
-.plate i{background:#1f3fa8;color:#fff;font:700 10px Inter,system-ui,sans-serif;font-style:normal;display:flex;align-items:flex-end;padding:3px 4px}.plate span{padding:2px 10px;letter-spacing:.04em}
-.facts h1{font-size:clamp(22px,2.4vw,30px);margin:10px 0 4px}.facts p{margin:0;color:var(--quiet)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chip{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--ink)}
-.chip.ok{background:var(--go-bg);color:var(--go)}.chip.ct{background:var(--co);color:#fff}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
-.field{margin-bottom:14px}.field>label,.field>.lbl{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-bottom:6px}
-.field output{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--co);font-weight:700}
-input[type=range]{width:100%;accent-color:var(--co);height:28px}
-.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{font:600 13.5px Inter,system-ui,sans-serif;padding:8px 12px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;margin-bottom:10px}.ph h2{font-size:16px}.ph small{color:var(--quiet);font-size:13px}
+.req{position:sticky;top:16px}
+.field{margin-bottom:14px}.field>label,.field>.lbl{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:14px;margin-bottom:6px}
+.field .hint{font-weight:400;color:var(--quiet);font-size:13px}
+.inp{width:100%;font:600 16px "JetBrains Mono",ui-monospace,monospace;padding:9px 10px;border:1.5px solid var(--ctl);border-radius:8px;background:var(--panel);color:var(--ink);min-height:44px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
+.step button,.seg button,.pre button{font:600 14px Inter,system-ui,sans-serif;min-height:44px;border-radius:8px;border:1.5px solid var(--ctl);background:var(--panel);color:var(--ink);cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{padding:8px 12px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-.chk{display:flex;gap:9px;align-items:center;font-size:14px;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--co)}
-.req{font-size:13.5px;color:var(--quiet);margin:2px 0 0}
-.verdict{border-radius:12px;padding:16px;border:2px solid;display:grid;gap:10px}
-.verdict.g{border-color:var(--go);background:var(--go-bg)}.verdict.a{border-color:var(--wa);background:var(--wa-bg)}.verdict.r{border-color:var(--no);background:var(--no-bg)}
-.vtop{display:flex;align-items:center;gap:12px}.light{display:flex;gap:5px;padding:6px;border-radius:999px;background:#111}
-.light i{width:16px;height:16px;border-radius:50%;background:#333}.light .on.g{background:#2bd67b}.light .on.a{background:#ffab2e}.light .on.r{background:#ff4d4d}
-.vtop h3{font-size:20px}
-.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.big div{background:var(--panel);border-radius:10px;padding:10px 12px}.big small{display:block;font-size:12.5px;color:var(--quiet);font-weight:600;line-height:1.3}
-.big b{font:700 clamp(18px,2vw,24px) "JetBrains Mono",ui-monospace,Menlo,monospace;white-space:nowrap}
-.rec{margin:0;font-size:14.5px}.alt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}
-.btn{font:600 14px Inter,system-ui,sans-serif;padding:9px 14px;min-height:42px;border-radius:9px;border:0;background:var(--co);color:#fff;cursor:pointer}
-.wf{display:grid;gap:4px}.wr{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 7em;gap:10px;align-items:center;font-size:14px;padding:4px 0}
-.wr small{display:block;color:var(--quiet);font-size:12.5px}.wr .bar{height:14px;background:var(--soft);border-radius:4px;position:relative}
-.wr .bar i{position:absolute;top:0;bottom:0;border-radius:4px}.wr .v{text-align:right;font-weight:700}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pre button{font-size:13px;min-height:36px;padding:4px 10px}
+input[type=range]{width:100%;accent-color:var(--co);height:32px}
+.chk{display:flex;gap:9px;align-items:center;font-size:14px;cursor:pointer;min-height:44px}.chk input{width:20px;height:20px;accent-color:var(--co)}
+.sum{font-size:13.5px;color:var(--quiet);margin:4px 0 0;border-top:1px solid var(--line);padding-top:10px}
+.demo{margin-top:14px;border-top:1px dashed var(--ctl);padding-top:10px}.demo .lbl{font-size:13px;color:var(--quiet);font-weight:600;margin-bottom:6px}
+.cols{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);gap:16px;align-items:start}
+.vl{display:grid;gap:8px}
+.veh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.veh:hover{border-color:var(--ctl)}.veh[aria-current=true]{border-color:var(--co);box-shadow:inset 4px 0 0 var(--co)}
+.veh b{font-size:14.5px}.veh .val{font-weight:700;font-size:14px;text-align:right}.veh small{color:var(--quiet);font-size:13px}
+.veh .st{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;font-weight:600}
+.veh.off{opacity:.78;background:var(--mu-bg)}
+.badge{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px}
+.b-g{color:var(--go);background:var(--go-bg)}.b-a{color:var(--wa);background:var(--wa-bg)}.b-r{color:var(--no);background:var(--no-bg)}.b-m{color:var(--mu);background:var(--mu-bg)}
+.dec{display:grid;gap:12px}
+.dh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.thumb{width:76px;flex:none;color:var(--mu)}
+.plate{display:inline-flex;border:2px solid var(--ink);border-radius:5px;background:#fff;color:#111;font:700 17px "JetBrains Mono",ui-monospace,monospace;overflow:hidden}
+.plate i{background:#1f3fa8;color:#fff;font:700 9px Inter,sans-serif;font-style:normal;display:flex;align-items:flex-end;padding:2px 3px}.plate span{padding:1px 8px}
+.dh .meta{font-size:13.5px;color:var(--quiet)}
+.elig{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;font-size:14px}
+.elig b{display:block}.elig ul{margin:4px 0 0;padding-left:18px}
+.e-ok{background:var(--go-bg);color:var(--go)}.e-check{background:var(--wa-bg);color:var(--wa)}.e-block{background:var(--no-bg);color:var(--no)}.e-mu{background:var(--mu-bg);color:var(--mu)}
+.elig .ic{font-weight:800;font-size:16px;line-height:1.3}
+.ans{border:2px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:8px}
+.ans.g{border-color:var(--go)}.ans.a{border-color:var(--wa)}.ans.r{border-color:var(--no)}.ans.m{border-color:var(--mu)}
+.ans .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ans h3{font-size:20px}.ans .per{font:700 clamp(24px,3vw,32px) "JetBrains Mono",ui-monospace,monospace;white-space:nowrap}
+.ans .disc{font-size:13px;color:var(--quiet)}
+.eq{font-size:15px;padding:8px 10px;border-radius:8px;background:var(--soft);overflow-wrap:anywhere}
+.cause{margin:0;font-size:14.5px}
+.mini2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mini2 div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.mini2 small{display:block;font-size:12.5px;color:var(--quiet);font-weight:600}.mini2 b{font-size:17px}
+.impact{display:grid;gap:10px}
+.km{font-size:13.5px}.km .kh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.km .kt{position:relative;height:14px;border-radius:7px;background:var(--soft);overflow:hidden;margin-top:4px;border:1px solid var(--ctl)}
+.km .kt i{position:absolute;top:0;bottom:0}.km .kt .cur{background:var(--co)}.km .kt .add{background:repeating-linear-gradient(45deg,var(--co) 0 4px,transparent 4px 8px);opacity:.75}
+.km .kt .lim{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 14px Inter,system-ui,sans-serif;padding:10px 16px;min-height:44px;border-radius:9px;border:1.5px solid var(--co);background:var(--co);color:var(--co-ink);cursor:pointer}
+.btn.sec{background:var(--panel);color:var(--co)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.ovr{display:grid;gap:8px;padding:10px 12px;border:1.5px dashed var(--ctl);border-radius:10px}
+.ovr select{font:500 15px Inter,sans-serif;min-height:44px;border:1.5px solid var(--ctl);border-radius:8px;padding:6px 8px;background:var(--panel);color:var(--ink)}
+.conf{padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
+.alt{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+details.d{border-top:1px solid var(--line);padding-top:10px}details.d summary{cursor:pointer;font-weight:600;font-size:14.5px;min-height:32px}
+.wr{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 7em;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.wr small{display:block;color:var(--quiet);font-size:12.5px}.wr .bar{height:12px;background:var(--soft);border-radius:4px;position:relative}
+.wr .bar i{position:absolute;top:0;bottom:0;left:0;border-radius:4px}.wr .v{text-align:right;font-weight:700}
 .wr.t{border-top:1.5px solid var(--ink);padding-top:8px;font-weight:700}
-.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}.kv dt{color:var(--quiet)}.kv dd{margin:0;font-weight:600;text-align:right}
-.meter{margin:12px 0 2px}.meter .mh{display:flex;justify-content:space-between;font-size:13px;color:var(--quiet)}
-.meter .mt{height:12px;border-radius:6px;background:var(--soft);overflow:hidden;display:flex}.meter .mt i{height:100%}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.note{font-size:13px;color:var(--quiet);margin:8px 0 0}
-details{font-size:14px}summary{cursor:pointer;font-weight:600}
-.foot{max-width:1440px;margin:0 auto;padding:0 max(3vw,16px,env(safe-area-inset-left,0px)) 28px;padding-right:max(3vw,16px,env(safe-area-inset-right,0px));font-size:13px;color:var(--quiet)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--co);outline-offset:2px}
-@media(max-width:1100px){.three{grid-template-columns:1fr 1fr}.hero{grid-template-columns:1fr}}
-@media(max-width:860px){.side{position:static}.mini{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;gap:10px;align-items:center;justify-content:space-between;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--panel);border-top:2px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08);font-weight:600;font-size:14px}.mini .num{font-size:16px;flex:none}.mini>span:first-child{flex:1 1 auto;min-width:0}.mini i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}body{padding-bottom:64px}.wrap{grid-template-columns:1fr}.list{grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.vbtn{scroll-snap-align:start}.two,.three{grid-template-columns:1fr}}
-@media(max-width:520px){.big{grid-template-columns:1fr}.wr{grid-template-columns:minmax(0,1fr) 6.5em}.wr .bar{grid-column:1/-1;grid-row:2}.app .meta{margin-left:0}}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:8px 0 0;font-size:14px}.kv dt{color:var(--quiet)}.kv dd{margin:0;font-weight:600;text-align:right}
+.log{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:13.5px}.log li{border-left:3px solid var(--co);padding:4px 10px;background:var(--soft);border-radius:0 6px 6px 0}
+.load{display:flex;gap:10px;align-items:center;padding:24px 12px;color:var(--quiet)}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--co);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.note{font-size:13px;color:var(--quiet);margin:6px 0 0}
+.bar2{display:none}
+.foot{max-width:1480px;margin:0 auto;padding:0 max(3vw,16px,env(safe-area-inset-left,0px)) 28px;padding-right:max(3vw,16px,env(safe-area-inset-right,0px));font-size:13px;color:var(--quiet)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+@media(max-width:1180px){.cols{grid-template-columns:1fr}}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.req{position:static}
+ .bar2{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;gap:10px;align-items:center;justify-content:space-between;padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--panel);border-top:2px solid var(--line);font-size:14px;font-weight:600}
+ .bar2>span:first-child{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar2 .num{flex:none;font-size:16px}
+ body{padding-bottom:64px}}
+@media(max-width:520px){.wr{grid-template-columns:minmax(0,1fr) 6.5em}.wr .bar{grid-column:1/-1;grid-row:2}.mini2{grid-template-columns:1fr}.app .meta{margin-left:0}}
 </style>
 
 <header class="app"><b>Vermietcheck</b><span class="tag">Konzeptentwurf · fiktive Daten</span>
- <div class="meta"><span>Station Hamburg Hbf (Beispiel)</span><span>Stationsleitung</span><span>Stand 06.12.2026 · 10:30</span></div></header>
+ <div class="meta"><span>Station Hamburg Hbf (Beispiel)</span><span>Rolle: Stationsleitung</span><span>Stand 06.12.2026 · 10:30</span></div></header>
 
 <div class="wrap">
- <aside class="panel side" aria-label="Fahrzeuge an der Station">
-  <div class="ph"><h2>Mietbereit an der Station</h2><small id="lcount"></small></div>
-  <div class="list" id="list"></div>
-  <p class="note">Ampel und Wert je Fahrzeug gelten für die aktuelle Anfrage.</p>
- </aside>
+ <section class="panel req" aria-labelledby="hReq">
+  <div class="ph"><h2 id="hReq">1 · Mietanfrage</h2><small>Beginn heute</small></div>
+  <div class="field"><div class="lbl" id="lDays">Mietdauer <span class="hint">Tage</span></div>
+   <div class="step" role="group" aria-labelledby="lDays"><button data-step="-1" aria-label="Einen Tag weniger">−</button><input class="inp" id="days" type="number" inputmode="numeric" min="1" max="28" value="5" aria-labelledby="lDays" style="text-align:center"><button data-step="1" aria-label="Einen Tag mehr">+</button></div></div>
+  <div class="field"><label for="kmTot">Gesamtkilometer (geschätzt) <span class="hint" id="kmDay"></span></label>
+   <input class="inp" id="kmTot" type="number" inputmode="numeric" min="0" max="20000" step="50" value="1250">
+   <div class="pre" role="group" aria-label="Schnellauswahl Kilometer je Tag"><button data-kmd="80">Stadt 80/Tag</button><button data-kmd="150">Standard 150/Tag</button><button data-kmd="250">Reise 250/Tag</button><button data-kmd="400">Langstrecke 400/Tag</button></div></div>
+  <div class="field"><div class="lbl">Getriebe</div><div class="seg" role="group" aria-label="Getriebe"><button data-gear="egal">Egal</button><button data-gear="A">Automatik</button><button data-gear="S">Schaltgetriebe</button></div></div>
+  <div class="field"><label for="price">Tagespreis netto <span class="num" id="priceO"></span></label><input type="range" id="price" min="25" max="90" step="1" value="45"></div>
+  <div class="field"><div class="lbl">Schadenkostenszenario <span class="hint">Demo-Annahme</span></div><div class="seg" role="group" aria-label="Schadenkostenszenario"><button data-risk="0">Standard</button><button data-risk="1">Erhöht</button></div></div>
+  <label class="chk"><input type="checkbox" id="oneway"> Einwegmiete (Rückführung 90 €)</label>
+  <p class="sum" id="reqSum"></p>
+  <div class="demo"><div class="lbl">Demo: Datenstand</div><div class="seg" role="group" aria-label="Demo-Datenstand"><button data-ds="ok">Aktuell</button><button data-ds="load">Lädt</button><button data-ds="err">Fehler</button></div></div>
+ </section>
 
- <main class="main">
-  <section class="panel hero" aria-label="Ausgewähltes Fahrzeug">
-   <div class="car" id="car"></div>
-   <div class="facts"><div class="plate" id="plate"></div><h1 id="model"></h1><p id="sub"></p><div class="chips" id="chips"></div></div>
-  </section>
-
-  <div class="two">
-   <section class="panel" aria-label="Mietanfrage">
-    <div class="ph"><h2>Mietanfrage</h2><small>Beginn heute, 06.12.2026</small></div>
-    <div class="field"><label for="days">Mietdauer <output id="daysO"></output></label><input type="range" id="days" min="1" max="21" step="1" value="5"></div>
-    <div class="field"><div class="lbl">Erwartete Kilometer je Tag <output id="kmO"></output></div><div class="seg" id="kmSeg" role="group" aria-label="Kilometer je Tag"></div></div>
-    <div class="field"><label for="price">Tagespreis netto <output id="priceO"></output></label><input type="range" id="price" min="25" max="90" step="1" value="45"></div>
-    <div class="field"><div class="lbl">Schadenrisiko (Segment, Station)</div><div class="seg" id="riskSeg" role="group" aria-label="Schadenrisiko"><button data-risk="0">Normal</button><button data-risk="1">Erhöht</button></div></div>
-    <label class="chk"><input type="checkbox" id="oneway"> Einwegmiete (Rückführung 90 €)</label>
-    <p class="req" id="reqSum"></p>
-   </section>
-
-   <section class="verdict" id="verdict" aria-live="polite" aria-label="Entscheidung"></section>
+ <main>
+  <div class="cols">
+   <section class="panel" aria-labelledby="hList"><div class="ph"><h2 id="hList">2 · Fahrzeuge für diese Anfrage</h2><small id="lcount"></small></div>
+    <div class="vl" id="list"></div>
+    <p class="note">Geeignete Fahrzeuge zuerst, sortiert nach Zusatzbeitrag je Miettag. Nicht verfügbare Fahrzeuge werden nicht bewertet.</p></section>
+   <section class="panel dec" id="dec" aria-labelledby="hDec"></section>
   </div>
-
-  <section class="panel" aria-label="Berechnung">
-   <div class="ph"><h2>Berechnung dieser Anmietung</h2><small>nur Kosten und Risiken, die durch diese Anmietung zusätzlich entstehen</small></div>
-   <div class="wf" id="wf"></div>
-   <p class="note">Haltekosten wie zeitbedingter Wertverlust, Finanzierung und Versicherung fallen ohnehin an und sind deshalb nicht enthalten. Sie stehen unter „Fahrzeug gesamt“.</p>
-  </section>
-
-  <div class="three">
-   <section class="panel"><div class="ph"><h2>Vertrag</h2><small id="ctype"></small></div><dl class="kv" id="contract"></dl><div id="meters"></div></section>
-   <section class="panel"><div class="ph"><h2>Zustand</h2><small>vor Übergabe prüfen</small></div><dl class="kv" id="state"></dl></section>
-   <section class="panel"><div class="ph"><h2>Fahrzeug gesamt</h2><small>seit Einflottung</small></div><dl class="kv" id="total"></dl><p class="note">Vollkostensicht zur Bewertung des Fahrzeugs. Für die Einzelentscheidung zählt der Deckungsbeitrag dieser Anmietung.</p></section>
-  </div>
-
-  <section class="panel"><details><summary>Berechnungslogik</summary>
-   <p><b>Risikoadjustierter Deckungsbeitrag je zusätzlichem Miettag</b> = (Tageserlös × Tage − nutzungsabhängige Kosten − Kilometer- und Vertragskosten − Einwegkosten) ÷ Tage.</p>
-   <ul><li>Nutzungsabhängig je Miettag: Reinigung, Transfer, Provision 7,90 € · Wartung 3,90 € · erwartete Schadenkosten netto 2,20 € (erhöht 8,00 €).</li>
-   <li>Buyback: Kilometer innerhalb der Grenze sind durch den Rückkaufpreis gedeckt; darüber 0,20 € je Mehrkilometer. Mietende nach dem Rückgabefenster: Gebühr 300 €.</li>
-   <li>At-risk: Marktwertverlust 0,06 € je Kilometer (Remarketing-Kurve).</li>
-   <li>Leasing (Kilometerleasing): innerhalb des Kontingents 0 €; darüber 0,12 € je Kilometer; nach Vertragsende 20 € je Tag Überziehung.</li>
-   <li>Ampel: grün ab 15 € je Miettag, gelb 0 bis 15 €, rot unter 0 €. Mindestpreis = Tagespreis, bei dem der Beitrag 0 € ist.</li></ul>
-   <p class="note">Alle Sätze sind Annahmen dieses Entwurfs und müssten mit Fleet Controlling, Fleet Einkauf (Vertragsdaten), Remarketing (Restwertkurven) und Schadenmanagement kalibriert werden.</p></details></section>
  </main>
 </div>
-<div class="mini" id="mini" aria-hidden="true"></div>
-<p class="foot">Konzeptentwurf zur Interviewvorbereitung. Alle Fahrzeuge, Kennzeichen, Verträge, Preise und Kostensätze sind fiktiv. Kein bestehendes System eines Vermieters.</p>
+<div class="sr" role="status" id="live"></div>
+<div class="bar2" id="bar2" aria-hidden="true"></div>
+<p class="foot">Konzeptentwurf zur Interviewvorbereitung. Alle Fahrzeuge, Kennzeichen, Verträge, Reservierungen, Preise und Parameter sind fiktiv und nicht kalibriert. Kein bestehendes System eines Vermieters; die Ampel ist ein wirtschaftlicher Hinweis, keine Buchungs- oder Preisfreigabe.</p>
 
 <script>
 {
@@ -134,89 +137,132 @@ const $=id=>document.getElementById(id);
 const D=(y,m,d)=>new Date(y,m-1,d),TODAY=D(2026,12,6),DAY=864e5;
 const dstr=d=>d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
 const eur=(v,s)=>(s?(v>0.004?'+':v<-0.004?'−':'±'):(v<-0.004?'−':''))+Math.abs(v).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const e0=v=>(v<-0.004?'−':'')+Math.round(Math.abs(v)).toLocaleString('de-DE')+' €';
 const int=v=>Math.round(v).toLocaleString('de-DE');
+const P={ops:7.9,mnt:3.9,dmg:2.2,dmgHi:8,bbKm:.2,bbLate:300,arKm:.06,lsKm:.12,lsOver:20,oneway:90,thr:15,ver:'Beispielsatz v0.3 (nicht kalibriert)'};
 const CARS=[
- {id:'HH FD 1021',col:'#3a64c8',model:'Kompaktklasse · 5-Türer',sub:'Benzin · Automatik · Erstzulassung 07/2026',c:'bb',partner:'Hersteller A',buy:25000,back:21000,limit:30000,km:14200,winS:D(2027,3,1),winE:D(2027,3,31),inFleet:D(2026,7,10),place:'Stellplatz A12',fuel:'Tank 100 %',dmg:'keine offenen Schäden',svc:'Wartung in 8.400 km',clean:'heute 08:10',util:.77,vkd:36.9,rpd:46.2},
- {id:'HH FD 1034',col:'#7a8496',model:'Kompaktklasse · 5-Türer',sub:'Benzin · Automatik · Erstzulassung 03/2026',c:'bb',partner:'Hersteller A',buy:25000,back:21000,limit:30000,km:29200,winS:D(2026,12,1),winE:D(2027,1,15),inFleet:D(2026,3,4),place:'Stellplatz A07',fuel:'Tank 90 %',dmg:'keine offenen Schäden',svc:'Wartung in 1.900 km',clean:'heute 07:45',util:.81,vkd:35.4,rpd:44.8},
- {id:'HH FD 1047',col:'#b0362f',model:'Kompaktklasse · 5-Türer',sub:'Benzin · Schaltgetriebe · Erstzulassung 02/2026',c:'bb',partner:'Hersteller A',buy:24500,back:20600,limit:30000,km:29700,winS:D(2026,11,15),winE:D(2026,12,9),inFleet:D(2026,2,12),place:'Stellplatz B03',fuel:'Tank 75 %',dmg:'1 Kratzer hinten links dokumentiert – Rückgabenorm prüfen',svc:'Wartung fällig vor Rückgabe',clean:'gestern 18:20',util:.79,vkd:36.1,rpd:43.9},
- {id:'HH FD 1052',col:'#1f7a5c',model:'Kompaktklasse · Kombi',sub:'Diesel · Automatik · Erstzulassung 01/2026',c:'ar',buy:24000,resid:17500,kmRate:.06,km:22000,sale:D(2027,2,1),inFleet:D(2026,1,20),place:'Stellplatz A15',fuel:'Tank 100 %',dmg:'keine offenen Schäden',svc:'Wartung in 5.200 km',clean:'heute 09:05',util:.72,vkd:39.8,rpd:47.5},
- {id:'HH FD 1068',col:'#2d2f36',model:'Kompaktklasse · 5-Türer',sub:'Benzin · Automatik · Erstzulassung 09/2025',c:'ls',lessor:'Leasinggeber B',rate:480,incl:40000,km:31000,end:D(2027,2,14),inFleet:D(2025,9,15),place:'Stellplatz C02',fuel:'Tank 85 %',dmg:'keine offenen Schäden',svc:'Wartung in 6.700 km',clean:'heute 08:40',util:.74,vkd:38.2,rpd:45.6}];
-const CT={bb:'Buyback (Rückkaufvertrag)',ar:'At-risk (eigenes Restwertrisiko)',ls:'Leasing (Kilometerleasing)'};
-const KMS=[[80,'Stadt'],[150,'Standard'],[250,'Reise'],[400,'Langstrecke']];
-let S={car:1,days:5,kmd:250,price:45,risk:0,oneway:false};
-function calc(c){const d=S.days,km=d*S.kmd,end=new Date(TODAY.getTime()+d*DAY),L=[];
- L.push(['Tageserlös netto',`${d} Tage × ${eur(S.price)}`,d*S.price,'var(--co)']);
- L.push(['Reinigung, Transfer, Provision','anteilig 7,90 € je Miettag',-7.9*d,'var(--quiet)']);
- L.push(['Wartung (nutzungsabhängig)','3,90 € je Miettag',-3.9*d,'var(--quiet)']);
- const r=S.risk?8:2.2;L.push(['Erwartete Schadenkosten netto',`${eur(r)} je Miettag · Risiko ${S.risk?'erhöht':'normal'}`,-r*d,'var(--quiet)']);
- const flags=[];let rest=null;
- if(c.c==='bb'){rest=c.limit-c.km;const over=Math.max(0,c.km+km-c.limit)-Math.max(0,c.km-c.limit);
-  L.push(over>0?['Mehrkilometer über Rückkaufgrenze',`${int(over)} km × 0,20 €`,-.2*over,'var(--no)']:['Kilometer innerhalb der Rückkaufgrenze',`${int(km)} km · durch Rückkaufpreis gedeckt`,0,'var(--go)']);
-  if(over>0)flags.push(`Kilometergrenze wird um ${int(over)} km überschritten`);
-  if(end>c.winE){L.push(['Gebühr verspätete Rückgabe',`Mietende ${dstr(end)} nach Rückgabefenster (bis ${dstr(c.winE)})`,-300,'var(--no)']);flags.push('Mietende liegt nach dem Rückgabefenster')}}
- if(c.c==='ar'){L.push(['Marktwertverlust durch Kilometer',`${int(km)} km × 0,06 €`,-c.kmRate*km,'var(--wa)']);if(end>c.sale)flags.push('Mietende nach geplantem Vermarktungsbeginn')}
- if(c.c==='ls'){rest=c.incl-c.km;const over=Math.max(0,c.km+km-c.incl)-Math.max(0,c.km-c.incl);
-  L.push(over>0?['Mehrkilometer über Leasingkontingent',`${int(over)} km × 0,12 €`,-.12*over,'var(--no)']:['Kilometer innerhalb des Leasingkontingents',`${int(km)} km`,0,'var(--go)']);
-  if(over>0)flags.push(`Leasingkontingent wird um ${int(over)} km überschritten`);
-  if(end>c.end){const od=Math.ceil((end-c.end)/DAY);L.push(['Überziehung Leasingende',`${od} Tage × 20 €`,-20*od,'var(--no)']);flags.push('Mietende nach Leasingende')}}
- if(S.oneway)L.push(['Einwegmiete','Rückführung zur Station',-90,'var(--wa)']);
- const db=L.reduce((a,l)=>a+l[2],0),cost=d*S.price-db,per=db/d,min=cost/d,st=per>=15?'g':per>=0?'a':'r';
- return{L,db,per,min,st,flags,rest,km,end}}
-function carSVG(col){return `<svg viewBox="0 0 420 170" role="img" aria-label="Fahrzeugsilhouette Kompaktklasse">
- <ellipse cx="210" cy="150" rx="185" ry="9" fill="currentColor" opacity=".12"/>
- <path d="M28 128 L28 104 Q30 90 50 86 L112 79 Q146 48 184 41 L268 39 Q306 42 334 74 L370 82 Q390 87 392 106 L392 128 Q392 134 386 134 L34 134 Q28 134 28 128Z" fill="${col}"/>
- <path d="M28 112 L392 112 L392 128 Q392 134 386 134 L34 134 Q28 134 28 128Z" fill="#000" opacity=".16"/>
- <path d="M126 79 Q154 53 186 48 L236 47 L238 79Z" fill="#cfe0f2" opacity=".92"/><path d="M248 47 L268 47 Q298 50 320 77 L248 79Z" fill="#cfe0f2" opacity=".92"/>
- <path d="M240 46 L246 46 L246 112 L240 112Z" fill="#000" opacity=".22"/><path d="M180 82 L180 112" stroke="#000" stroke-opacity=".18" stroke-width="2"/>
- <rect x="206" y="90" width="22" height="5" rx="2.5" fill="#000" opacity=".3"/><rect x="292" y="90" width="22" height="5" rx="2.5" fill="#000" opacity=".3"/>
- <path d="M370 88 Q386 92 388 102 L372 100Z" fill="#ffe7a3"/><path d="M30 96 L44 92 L44 102 L30 104Z" fill="#e5484d"/>
- ${[100,318].map(x=>`<circle cx="${x}" cy="132" r="31" fill="#15171c"/><circle cx="${x}" cy="132" r="17" fill="#9aa1ad"/><circle cx="${x}" cy="132" r="6" fill="#4b5160"/>`).join('')}
- </svg>`}
-function renderList(){$('list').innerHTML=CARS.map((c,i)=>{const r=calc(c);const col=r.st==='g'?'var(--go)':r.st==='a'?'var(--wa)':'var(--no)';
-  return `<button class="vbtn" data-i="${i}" aria-current="${i===S.car}"><span class="dot" style="background:${col}" aria-hidden="true"></span><b>${c.id}</b><span class="num" style="color:${col}">${eur(r.per,1)}/Tag</span><small>${CT[c.c].split(' (')[0]} · ${int(c.km)} km${r.rest!=null?' · Rest '+int(r.rest)+' km':''}</small></button>`}).join('');
- $('lcount').textContent=CARS.length+' Fahrzeuge'}
-function meter(lbl,used,total,txt,col){const p=Math.min(100,used/total*100);return `<div class="meter"><div class="mh"><span>${lbl}</span><span class="num">${txt}</span></div><div class="mt"><i style="width:${p}%;background:${col}"></i></div></div>`}
-function render(){const c=CARS[S.car],r=calc(c);
- $('car').innerHTML=carSVG(c.col);$('plate').innerHTML=`<i>D</i><span>${c.id}</span>`;$('model').textContent=c.model;$('sub').textContent=c.sub;
- $('chips').innerHTML=`<span class="chip ok">Mietbereit</span><span class="chip ct">${CT[c.c]}</span><span class="chip">${int(c.km)} km</span><span class="chip">${c.fuel}</span><span class="chip">${c.place}</span>`;
- $('daysO').textContent=S.days+(S.days>1?' Tage':' Tag');$('kmO').textContent=S.kmd+' km/Tag';$('priceO').textContent=eur(S.price);
- document.querySelectorAll('[data-kmd]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.kmd===S.kmd));
+ {id:'HH FD 1021',grp:'Kompakt · 5-Türer',gear:'A',c:'bb',partner:'Hersteller A',buy:25000,back:21000,limit:30000,km:14200,winS:D(2027,3,1),winE:D(2027,3,31),inFleet:D(2026,7,10),place:'A12',fuel:'100 %',dmg:'keine offenen Schäden',svc:'Wartung in 8.400 km',util:.77,vkd:36.9,rpd:46.2},
+ {id:'HH FD 1034',grp:'Kompakt · 5-Türer',gear:'A',c:'bb',partner:'Hersteller A',buy:25000,back:21000,limit:30000,km:29200,winS:D(2026,12,1),winE:D(2027,1,15),inFleet:D(2026,3,4),place:'A07',fuel:'90 %',dmg:'keine offenen Schäden',svc:'Wartung in 1.900 km',util:.81,vkd:35.4,rpd:44.8},
+ {id:'HH FD 1047',grp:'Kompakt · 5-Türer',gear:'S',c:'bb',partner:'Händler C',buy:24500,back:20600,limit:30000,km:29700,winS:D(2026,11,15),winE:D(2026,12,9),inFleet:D(2026,2,12),place:'B03',fuel:'75 %',dmg:'1 Kratzer hinten links – Rückgabenorm prüfen',svc:'Wartung fällig vor Rückgabe',util:.79,vkd:36.1,rpd:43.9},
+ {id:'HH FD 1052',grp:'Kompakt · 5-Türer',gear:'A',c:'ar',buy:24000,resid:17500,km:22000,sale:D(2027,2,1),inFleet:D(2026,1,20),place:'A15',fuel:'100 %',dmg:'keine offenen Schäden',svc:'Wartung in 5.200 km',util:.72,vkd:39.8,rpd:47.5},
+ {id:'HH FD 1068',grp:'Kompakt · 5-Türer',gear:'A',c:'ls',lessor:'Leasinggeber B',rate:480,incl:40000,km:31000,end:D(2027,2,14),inFleet:D(2025,9,15),place:'C02',fuel:'85 %',dmg:'keine offenen Schäden',svc:'Wartung in 6.700 km',util:.74,vkd:38.2,rpd:45.6},
+ {id:'HH FD 1075',grp:'Kompakt · 5-Türer',gear:'A',c:'bb',partner:'Hersteller A',buy:25000,back:21000,limit:30000,km:9800,winS:D(2027,4,1),winE:D(2027,4,30),inFleet:D(2026,8,20),place:'A03',fuel:'100 %',dmg:'keine offenen Schäden',svc:'Wartung in 10.200 km',util:.83,vkd:34.8,rpd:46.9,nextRes:D(2026,12,9)},
+ {id:'HH FD 1083',grp:'Kompakt · 5-Türer',gear:'A',c:'bb',partner:'Hersteller A',km:17400,inFleet:D(2026,6,2),place:'C07',fuel:'95 %',dmg:'keine offenen Schäden',svc:'Wartung in 7.600 km',util:.76,vkd:37.3,rpd:45.1,incomplete:true}];
+const CT={bb:'Buyback',ar:'At-risk',ls:'Leasing'},CTL={bb:'Buyback (Rückkaufvertrag)',ar:'At-risk (eigenes Restwertrisiko)',ls:'Leasing (Kilometerleasing)'};
+let S={sel:'HH FD 1034',days:5,km:1250,price:45,risk:0,gear:'egal',oneway:false,ds:'ok',chosen:null,ovr:false};const LOG=[];
+const car=id=>CARS.find(c=>c.id===id);
+function endDate(){return new Date(TODAY.getTime()+S.days*DAY)}
+function elig(c){const e=endDate(),hard=[],warn=[];let kind='ok';
+ if(S.gear!=='egal'&&c.gear!==S.gear){hard.push('Getriebe passt nicht zur Anfrage');kind='block'}
+ if(c.incomplete){hard.push('Vertragsdaten unvollständig – keine wirtschaftliche Bewertung möglich');kind='incomplete'}
+ if(c.nextRes&&e>c.nextRes){hard.push(`Konflikt mit Folgereservierung ab ${dstr(c.nextRes)}`);kind='block'}
+ if(!hard.length){
+  if(c.c==='bb'&&e>c.winE)warn.push(`Mietende ${dstr(e)} nach Rückgabefenster (bis ${dstr(c.winE)}) – Disposition prüfen`);
+  if(c.c==='ar'&&e>c.sale)warn.push('Vermarktungstermin betroffen – Disposition prüfen');
+  if(c.c==='ls'&&e>c.end)warn.push('Mietende nach Leasingende – Disposition prüfen');
+  if(c.c==='bb'||c.c==='ls'){const lim=c.c==='bb'?c.limit:c.incl,endC=c.c==='bb'?c.winE:c.end,rest=lim-c.km-S.km,dl=Math.round((endC-e)/DAY);
+   if(rest>0&&dl>0&&rest/dl<40)warn.push(`Kilometerreserve knapp: danach ≈ ${int(rest/dl)} km/Tag bis ${c.c==='bb'?'Rückgabefenster':'Leasingende'}`)}}
+ return{level:hard.length?kind:(warn.length?'check':'ok'),hard,warn}}
+function calc(c){const d=S.days,km=S.km,L=[];
+ L.push(['rev','Tageserlös netto',`${d} Tage × ${eur(S.price)}`,d*S.price]);
+ L.push(['use','Reinigung, Transfer, Provision','anteilig 7,90 € je Miettag',-P.ops*d]);
+ L.push(['use','Wartung (nutzungsabhängig)','3,90 € je Miettag',-P.mnt*d]);
+ const r=S.risk?P.dmgHi:P.dmg;L.push(['use','Erwartete Schadenkosten netto',`${eur(r)} je Miettag · Szenario ${S.risk?'erhöht':'Standard'}`,-r*d]);
+ let rest=null,after=null,lim=null,note='';
+ if(c.c==='bb'){lim=c.limit;rest=lim-c.km;after=c.km+km;const over=Math.max(0,after-lim)-Math.max(0,c.km-lim);
+  if(over>0)L.push(['ctr','Mehrkilometerkosten (Buyback)',`${int(over)} km × 0,20 €`,-P.bbKm*over]);else note=`Keine unmittelbare Mehrkilometergebühr – die Anmietung verbraucht ${int(km)} km der Kilometerreserve.`;
+  if(endDate()>c.winE)L.push(['ctr','Gebühr verspätete Rückgabe',`Mietende nach ${dstr(c.winE)}`,-P.bbLate])}
+ if(c.c==='ar')L.push(['ctr','Marktwertverlust durch Kilometer',`${int(km)} km × 0,06 €`,-P.arKm*km]);
+ if(c.c==='ls'){lim=c.incl;rest=lim-c.km;after=c.km+km;const over=Math.max(0,after-lim)-Math.max(0,c.km-lim);
+  if(over>0)L.push(['ctr','Mehrkilometerkosten (Leasing)',`${int(over)} km × 0,12 €`,-P.lsKm*over]);else note=`Keine unmittelbare Mehrkilometergebühr – die Anmietung verbraucht ${int(km)} km des Kontingents.`;
+  if(endDate()>c.end){const od=Math.ceil((endDate()-c.end)/DAY);L.push(['ctr','Überziehung Leasingende',`${od} Tage × 20 €`,-P.lsOver*od])}}
+ if(S.oneway)L.push(['ctr','Einwegmiete','Rückführung zur Station',-P.oneway]);
+ const db=L.reduce((a,l)=>a+l[3],0),use=L.filter(l=>l[0]==='use').reduce((a,l)=>a+l[3],0),ctr=L.filter(l=>l[0]==='ctr'),per=db/d,zero=(d*S.price-db)/d,st=per>=P.thr?'g':per>=0?'a':'r';
+ return{L,db,use,ctr,per,zero,st,rest,after,lim,note}}
+const VT={g:['Hoher Zusatzbeitrag','▲','b-g'],a:['Geringer Zusatzbeitrag','●','b-a'],r:['Negativer Zusatzbeitrag','▼','b-r']};
+function rows(){return CARS.map(c=>({c,e:elig(c),r:calc(c)})).sort((x,y)=>{const ox=x.e.hard.length?1:0,oy=y.e.hard.length?1:0;return ox-oy||(ox?0:y.r.per-x.r.per)})}
+function carSVG(){return `<svg class="thumb" viewBox="0 0 420 170" aria-hidden="true"><path d="M28 128 L28 104 Q30 90 50 86 L112 79 Q146 48 184 41 L268 39 Q306 42 334 74 L370 82 Q390 87 392 106 L392 128 Q392 134 386 134 L34 134 Q28 134 28 128Z" fill="currentColor"/><path d="M126 79 Q154 53 186 48 L236 47 L238 79Z M248 47 L268 47 Q298 50 320 77 L248 79Z" fill="var(--panel)" opacity=".85"/>${[100,318].map(x=>`<circle cx="${x}" cy="132" r="30" fill="var(--ink)"/><circle cx="${x}" cy="132" r="13" fill="var(--panel)"/>`).join('')}</svg>`}
+function renderList(R){
+ $('list').innerHTML=R.map(({c,e,r})=>{const off=e.hard.length;const v=VT[r.st];
+  const st=off?`<span class="badge b-m">✕ ${e.level==='incomplete'?'Nicht bewertbar':'Nicht verfügbar'}</span><span>${e.hard[0]}</span>`:`<span class="badge ${v[2]}">${v[1]} ${v[0]}</span>${e.warn.length?`<span class="badge b-a">! Prüfen</span>`:''}`;
+  return `<button class="veh${off?' off':''}" data-id="${c.id}" aria-current="${c.id===S.sel}"><b>${c.id}</b><span class="val num">${off?'—':eur(r.per,1)+'/Tag'}</span><small>${CT[c.c]} · ${c.gear==='A'?'Automatik':'Schaltgetriebe'} · ${int(c.km)} km</small><span></span><span class="st">${st}</span></button>`}).join('');
+ const n=R.filter(x=>!x.e.hard.length).length;$('lcount').textContent=`${n} von ${R.length} geeignet`}
+function meterKm(c,r){if(r.lim==null)return '';const mx=Math.max(r.lim,r.after)*1.04,P2=v=>v/mx*100;
+ return `<div class="km"><div class="kh"><span>${c.c==='bb'?'Kilometer bis zur Rückkaufgrenze':'Kilometerkontingent Leasing'}</span><span class="num">Nach dieser Anmietung: ${int(r.after)} / ${int(r.lim)} km</span></div>
+  <div class="kt" role="img" aria-label="Kilometerstand ${int(c.km)}, nach Anmietung ${int(r.after)}, Grenze ${int(r.lim)}"><i class="cur" style="left:0;width:${P2(c.km)}%"></i><i class="add" style="left:${P2(c.km)}%;width:${P2(r.after)-P2(c.km)}%"></i><span class="lim" style="left:${P2(r.lim)}%"></span></div>
+  <p class="note">Heute ${int(c.km)} km · diese Anmietung + ${int(S.km)} km · ${r.after>r.lim?`<b style="color:var(--no)">${int(r.after-r.lim)} km über der Grenze</b>`:`danach ${int(r.lim-r.after)} km Reserve`}</p></div>`}
+function contractKV(c){
+ if(c.incomplete)return `<dl class="kv"><dt>Vertragsart</dt><dd>Buyback (laut Stammdaten)</dd><dt>Rückkaufpreis</dt><dd style="color:var(--no)">fehlt</dd><dt>Kilometergrenze</dt><dd style="color:var(--no)">fehlt</dd><dt>Rückgabefenster</dt><dd style="color:var(--no)">fehlt</dd></dl>`;
+ if(c.c==='bb')return `<dl class="kv"><dt>Rückkaufpartner</dt><dd>${c.partner}</dd><dt>Kaufpreis / Rückkaufpreis</dt><dd class="num">${e0(c.buy)} / ${e0(c.back)}</dd><dt>Rückgabefenster</dt><dd>${dstr(c.winS)} – ${dstr(c.winE)}</dd><dt>Kilometergrenze</dt><dd class="num">${int(c.limit)} km</dd><dt>Mehrkilometer · Verspätung</dt><dd>0,20 €/km · 300 €</dd></dl>`;
+ if(c.c==='ar')return `<dl class="kv"><dt>Restwertrisiko</dt><dd>beim Vermieter</dd><dt>Kaufpreis / erwarteter Restwert</dt><dd class="num">${e0(c.buy)} / ${e0(c.resid)}</dd><dt>Marktwertverlust</dt><dd>0,06 € je km</dd><dt>Vermarktung geplant</dt><dd>ab ${dstr(c.sale)}</dd></dl>`;
+ return `<dl class="kv"><dt>Leasinggeber</dt><dd>${c.lessor}</dd><dt>Leasingrate</dt><dd class="num">${e0(c.rate)} / Monat</dd><dt>Vertragsende</dt><dd>${dstr(c.end)}</dd><dt>Kontingent</dt><dd class="num">${int(c.incl)} km</dd><dt>Mehrkilometer · Überziehung</dt><dd>0,12 €/km · 20 €/Tag</dd></dl>`}
+function renderDec(R){const x=R.find(y=>y.c.id===S.sel),c=x.c,e=x.e,r=x.r,el=$('dec'),e1=endDate();
+ const head=`<div class="ph" style="margin:0"><h2 id="hDec" tabindex="-1">3 · Entscheidung</h2><small>Parameter: ${P.ver}</small></div>
+  <div class="dh">${carSVG()}<div><div class="plate"><i>D</i><span>${c.id}</span></div><div class="meta">${c.grp} · ${c.gear==='A'?'Automatik':'Schaltgetriebe'} · ${CTL[c.c]} · Stellplatz ${c.place} · Tank ${c.fuel}</div></div></div>`;
+ if(S.ds==='load'){el.innerHTML=head+`<div class="load" role="status"><span class="spin" aria-hidden="true"></span>Verfügbarkeit und Vertragsdaten werden geprüft …</div>`;bar2(null);return}
+ if(S.ds==='err'){el.innerHTML=head+`<div class="elig e-block"><span class="ic" aria-hidden="true">✕</span><div><b>Daten konnten nicht geladen werden.</b>Keine Bewertung möglich, solange Verfügbarkeit und Vertragsdaten fehlen.</div></div><div class="acts"><button class="btn" data-ds="ok">Erneut prüfen</button></div>`;bar2(null);return}
+ const eligBox=e.hard.length?`<div class="elig ${e.level==='incomplete'?'e-mu':'e-block'}"><span class="ic" aria-hidden="true">✕</span><div><b>${e.level==='incomplete'?'Nicht bewertbar':'Fahrzeug nicht verfügbar für diese Anfrage'}</b><ul>${e.hard.map(m=>`<li>${m}</li>`).join('')}</ul></div></div>`
+  :e.warn.length?`<div class="elig e-check"><span class="ic" aria-hidden="true">!</span><div><b>Verfügbar – mit Prüfhinweis</b><ul>${e.warn.map(m=>`<li>${m}</li>`).join('')}</ul></div></div>`
+  :`<div class="elig e-ok"><span class="ic" aria-hidden="true">✓</span><div><b>Verfügbar für diese Anfrage</b>Keine Folgereservierung im Zeitraum · Rückgabe ${dstr(e1)}${c.nextRes?'':''}</div></div>`;
+ const best=R.filter(y=>!y.e.hard.length&&y.c.id!==c.id).sort((a,b)=>b.r.per-a.r.per)[0];
+ const showAlt=best&&(e.hard.length||best.r.per-r.per>=5);
+ const altBox=showAlt?`<div class="alt"><span>Wirtschaftlich bessere Alternative: <b>${best.c.id}</b> · <span class="num">${eur(best.r.per,1)}/Tag</span> · verfügbar${best.e.warn.length?' mit Prüfhinweis':''}</span><button class="btn sec" data-id="${best.c.id}">Ansehen</button></div>`:'';
+ if(e.hard.length){el.innerHTML=head+eligBox+(e.level==='incomplete'?`<div class="acts"><button class="btn sec" data-act="req">Vertragsdaten anfordern</button></div>`:'')+altBox+details(c,r,true);bar2(c,null);live(`${c.id}: ${e.level==='incomplete'?'nicht bewertbar':'nicht verfügbar'}.`);return}
+ const v=VT[r.st],big=r.ctr.slice().sort((a,b)=>a[3]-b[3])[0];
+ const parts=[`${e0(S.days*S.price)} Erlös`,`${e0(-r.use)} Nutzung`].concat(r.ctr.map(l=>`${e0(-l[3])} ${l[1].replace(/ \((Buyback|Leasing)\)/,'')}`));
+ const chosen=S.chosen&&S.chosen.id===c.id;
+ el.innerHTML=head+eligBox+`<div class="ans ${r.st}"><div class="top"><div><span class="badge ${v[2]}">${v[1]} ${v[0]}</span><div class="disc">Wirtschaftlicher Hinweis, keine Buchungsfreigabe</div></div><span class="per" style="color:var(--${r.st==='g'?'go':r.st==='a'?'wa':'no'})">${eur(r.per,1)}<small style="font-size:14px"> je Miettag</small></span></div>
+  <div class="eq num" style="white-space:normal">${parts.join(' − ')} = <b>${eur(r.db,1)}</b> Beitrag</div>
+  <p class="cause">${big?`<b>Wichtigster zusätzlicher Faktor:</b> ${big[1]} (${big[2]}, ${eur(big[3])}).`:(r.note?`<b>Hinweis:</b> ${r.note}`:'<b>Keine zusätzlichen Vertragskosten</b> für diese Anmietung.')}</p>
+  <div class="mini2"><div><small>Zusatzbeitrag dieser Anmietung</small><b class="num">${eur(r.db,1)}</b></div><div><small>Rechnerischer Nullbeitragspreis</small><b class="num">${eur(r.zero)}/Tag</b><small style="font-weight:400">Deckt nur die zusätzlich modellierten Kosten.</small></div></div></div>
+  <div class="impact">${meterKm(c,r)}<p class="note" style="margin:0">Geplantes Mietende <b>${dstr(e1)}</b>${c.c==='bb'?` · Rückgabefenster ${dstr(c.winS)} – ${dstr(c.winE)}`:c.c==='ls'?` · Leasingende ${dstr(c.end)}`:` · Vermarktung ab ${dstr(c.sale)}`}</p></div>
+  ${chosen?`<div class="conf" role="status"><b>Fahrzeug ${c.id} für diese Anfrage ausgewählt.</b> ${S.chosen.reason?'Ausnahme mit Begründung: '+S.chosen.reason+'.':''} Entscheidung protokolliert.</div>`
+   :r.st==='r'?(S.ovr?`<div class="ovr"><label for="why" style="font-weight:600;font-size:14px">Ausnahme freigeben – Begründung (Pflicht)</label><select id="why"><option value="">Bitte wählen …</option><option>Kein anderes geeignetes Fahrzeug frei</option><option>Netzwerkentscheidung Revenue Management</option><option>Kundenzusage (z. B. reserviertes Modell)</option></select><div class="acts"><button class="btn" data-act="ovrok">Ausnahme freigeben</button><button class="btn sec" data-act="ovrno">Abbrechen</button></div><p class="note" style="margin:0">Nur berechtigte Rollen. Begründung, Nutzer und Parameterversion werden protokolliert.</p></div>`
+    :`<div class="acts"><button class="btn sec" data-act="ovr">Ausnahme freigeben …</button><span class="note" style="margin:0">Preis prüfen, Fahrzeug wechseln oder begründete Ausnahme.</span></div>`)
+   :`<div class="acts"><button class="btn" data-act="choose">Für Anfrage auswählen</button>${e.warn.length?'<span class="note" style="margin:0">Prüfhinweis vor Übergabe klären.</span>':''}</div>`}
+  ${altBox}${details(c,r,false)}`;
+ bar2(c,r);live(`${c.id}: ${v[0]}, ${eur(r.per,1).replace('€','Euro')} je Miettag.`)}
+function details(c,r,off){const mx=Math.max(...r.L.map(l=>Math.abs(l[3])),Math.abs(r.db),1);const col={rev:'var(--co)',use:'var(--mu)',ctr:'var(--ink)'};
+ return `${off?'':`<details class="d"><summary>Berechnung im Detail</summary>${r.L.map(l=>`<div class="wr"><span>${l[1]}<small>${l[2]}</small></span><span class="bar"><i style="width:${Math.abs(l[3])/mx*100}%;background:${col[l[0]]}"></i></span><span class="v num">${eur(l[3],1)}</span></div>`).join('')}<div class="wr t"><span>Zusatzbeitrag dieser Anmietung<small>${eur(r.per,1)} je Miettag</small></span><span class="bar"><i style="width:${Math.abs(r.db)/mx*100}%;background:var(--co)"></i></span><span class="v num">${eur(r.db,1)}</span></div><p class="note">Haltekosten wie zeitbedingter Wertverlust, Finanzierung und Versicherung fallen ohnehin an und sind nicht enthalten. ${r.note}</p></details>`}
+ <details class="d"><summary>Vertrag und Zustand</summary>${contractKV(c)}<dl class="kv"><dt>Schäden</dt><dd>${c.dmg}</dd><dt>Wartung</dt><dd>${c.svc}</dd>${c.nextRes?`<dt>Folgereservierung</dt><dd>ab ${dstr(c.nextRes)}</dd>`:''}</dl></details>
+ <details class="d"><summary>Historische Fahrzeugkennzahlen</summary><dl class="kv"><dt>Tage in Flotte</dt><dd class="num">${Math.round((TODAY-c.inFleet)/DAY)}</dd><dt>Auslastung</dt><dd class="num">${Math.round(c.util*100)} %</dd><dt>Kosten je Vermiettag (Vollkosten)</dt><dd class="num">${eur(c.vkd)}</dd><dt>Ø Tageserlös</dt><dd class="num">${eur(c.rpd)}</dd></dl><p class="note">Vollkostensicht zur Bewertung des Fahrzeugs über die Zeit. Für die Einzelentscheidung zählt der Zusatzbeitrag dieser Anmietung.</p></details>
+ <details class="d"><summary>Berechnungslogik und Parameter</summary><ul style="font-size:14px;padding-left:18px;margin:8px 0 0">
+  <li>Zusatzbeitrag je Miettag = (Erlös − nutzungsabhängige Kosten − Vertrags- und Einwegkosten) ÷ Miettage.</li>
+  <li>Nutzungsabhängig je Miettag: 7,90 € Reinigung/Transfer/Provision · 3,90 € Wartung · 2,20 € erwartete Schäden (Szenario erhöht 8,00 €).</li>
+  <li>Buyback: 0,20 € je km über der Grenze; Mietende nach dem Rückgabefenster 300 €. Kilometer innerhalb der Grenze: keine unmittelbare Gebühr, aber Verbrauch der Reserve (Hinweis unter 40 km/Tag Restreserve).</li>
+  <li>At-risk: 0,06 € Marktwertverlust je km. Leasing: 0,12 € je km über dem Kontingent; 20 € je Tag nach Vertragsende. Einwegmiete 90 €.</li>
+  <li>Beispiel-Schwellenwert: hoch ab 15 € je Miettag. In einem echten System würden Revenue Management und Fleet Controlling versionierte Schwellen festlegen.</li>
+  <li>Nicht modelliert: Opportunitätskosten späterer Buchungen, Netzwerk- und Saisoneffekte, dynamische Preise.</li></ul></details>
+ ${LOG.length?`<details class="d" open><summary>Protokoll (Demo)</summary><ul class="log">${LOG.map(l=>`<li>${l}</li>`).join('')}</ul></details>`:''}`}
+function bar2(c,r){const b=$('bar2');if(!c){b.innerHTML='<span>Daten werden geprüft …</span>';return}
+ if(!r){b.innerHTML=`<span>${c.id} · nicht verfügbar</span><span class="num">—</span>`;return}
+ const v=VT[r.st];b.innerHTML=`<span>${c.id} · ${v[1]} ${v[0]}</span><span class="num" style="color:var(--${r.st==='g'?'go':r.st==='a'?'wa':'no'})">${eur(r.per,1)}/Tag</span>`}
+let lt;function live(t){clearTimeout(lt);lt=setTimeout(()=>{$('live').textContent=t},700)}
+function render(){const R=rows();renderList(R);renderDec(R);
+ $('kmDay').textContent=`≈ ${int(S.km/S.days)} km/Tag`;$('priceO').textContent=eur(S.price);
+ $('reqSum').textContent=`Rückgabe ${dstr(endDate())} · ${int(S.km)} km · Erlös ${eur(S.days*S.price)} netto${S.oneway?' · Einweg':''}`;
+ document.querySelectorAll('[data-gear]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gear===S.gear));
  document.querySelectorAll('[data-risk]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.risk===S.risk));
- $('reqSum').textContent=`Rückgabe ${dstr(r.end)} · ca. ${int(r.km)} km · Erlös ${eur(S.days*S.price)} netto`;
- const W={g:['Vermieten','Die Anmietung trägt ihre zusätzlichen Kosten und Risiken deutlich.'],a:['Vermietbar – geringer Beitrag','Die Anmietung bringt nur wenig nach Kosten und Risiken.'],r:['Nicht zu diesem Preis','Die Anmietung kostet mehr, als sie einbringt.']}[r.st];
- let alt=null;CARS.forEach((x,i)=>{if(i===S.car)return;const y=calc(x);if(!alt||y.per>alt.per)alt={i,per:y.per,id:x.id}});
- const showAlt=alt&&alt.per-r.per>=5;
- const neg=r.L.filter(l=>l[2]<0&&l[3]!=='var(--quiet)').sort((a,b)=>a[2]-b[2]);
- $('verdict').className='verdict '+r.st;const sc=r.st==='g'?'var(--go)':r.st==='a'?'var(--wa)':'var(--no)';
- $('mini').innerHTML=`<span><i style="background:${sc}"></i>${c.id} · ${W[0]}</span><span class="num" style="color:${sc}">${eur(r.per,1)}/Tag</span>`;
- $('verdict').innerHTML=`<div class="vtop"><div class="light" aria-hidden="true"><i class="${r.st==='r'?'on r':''}"></i><i class="${r.st==='a'?'on a':''}"></i><i class="${r.st==='g'?'on g':''}"></i></div><div><h3>${W[0]}</h3><span style="font-size:14px">${W[1]}</span></div></div>
-  <div class="big"><div><small>Deckungsbeitrag je zusätzlichem Miettag (risikoadjustiert)</small><b>${eur(r.per,1)}</b></div><div><small>Deckungsbeitrag dieser Anmietung</small><b>${eur(r.db,1)}</b></div><div><small>Mindestpreis je Tag</small><b>${eur(r.min)}</b></div></div>
-  ${r.flags.length?`<p class="rec"><b>Hinweise:</b> ${r.flags.join(' · ')}.</p>`:''}
-  ${neg.length?`<p class="rec"><b>Größter Treiber:</b> ${neg[0][0]} (${eur(neg[0][2])}).</p>`:''}
-  <p class="rec"><b>Empfehlung:</b> ${r.st==='g'?'Fahrzeug übergeben.':r.st==='a'?(c.c!=='ar'&&r.flags.length?'Für kurze Anmietungen nutzen; lange Strecken einem Fahrzeug mit Kilometerreserve geben.':'Vermieten, wenn kein besser geeignetes Fahrzeug frei ist.'):`Nicht unter ${eur(r.min)} je Tag anbieten oder Fahrzeug wechseln.`}</p>
-  ${showAlt?`<div class="alt"><span>Besser geeignet: <b>${alt.id}</b> mit <b class="num">${eur(alt.per,1)}</b> je Miettag</span><button class="btn" data-i="${alt.i}">Fahrzeug wechseln</button></div>`:''}`;
- const mx=Math.max(...r.L.map(l=>Math.abs(l[2])),Math.abs(r.db),1);
- $('wf').innerHTML=r.L.map(l=>`<div class="wr"><span>${l[0]}<small>${l[1]}</small></span><span class="bar"><i style="left:0;width:${Math.abs(l[2])/mx*100}%;background:${l[3]}"></i></span><span class="v num" style="color:${l[2]<0?'var(--ink)':'var(--co)'}">${eur(l[2],1)}</span></div>`).join('')+
-  `<div class="wr t"><span>Deckungsbeitrag dieser Anmietung<small>${eur(r.per,1)} je Miettag</small></span><span class="bar"><i style="left:0;width:${Math.abs(r.db)/mx*100}%;background:${r.st==='g'?'var(--go)':r.st==='a'?'var(--wa)':'var(--no)'}"></i></span><span class="v num">${eur(r.db,1)}</span></div>`;
- $('ctype').textContent=CT[c.c];const tw=d=>Math.ceil((d-TODAY)/DAY);
- if(c.c==='bb'){$('contract').innerHTML=`<dt>Rückkaufpartner</dt><dd>${c.partner}</dd><dt>Kaufpreis</dt><dd class="num">${eur(c.buy)}</dd><dt>Rückkaufpreis</dt><dd class="num">${eur(c.back)}</dd><dt>Rückgabefenster</dt><dd>${dstr(c.winS)} – ${dstr(c.winE)}</dd><dt>Kilometergrenze</dt><dd class="num">${int(c.limit)} km</dd><dt>Mehrkilometer</dt><dd>0,20 € je km</dd><dt>Verspätete Rückgabe</dt><dd>Gebühr 300 €</dd>`;
-  $('meters').innerHTML=meter('Kilometer bis zur Grenze',c.km,c.limit,`${int(c.km)} / ${int(c.limit)} km`,c.limit-c.km<1500?'var(--no)':'var(--co)')+meter('Ende Rückgabefenster',Math.max(0,(TODAY-c.inFleet)),(c.winE-c.inFleet),`in ${tw(c.winE)} Tagen`,tw(c.winE)<14?'var(--no)':'var(--co)')}
- if(c.c==='ar'){$('contract').innerHTML=`<dt>Restwertrisiko</dt><dd>beim Vermieter</dd><dt>Kaufpreis</dt><dd class="num">${eur(c.buy)}</dd><dt>Erwarteter Restwert</dt><dd class="num">${eur(c.resid)}</dd><dt>Marktwertverlust</dt><dd>0,06 € je km</dd><dt>Vermarktung geplant</dt><dd>ab ${dstr(c.sale)}</dd><dt>Kilometergrenze</dt><dd>keine vertragliche</dd>`;
-  $('meters').innerHTML=meter('Zeit bis Vermarktungsbeginn',(TODAY-c.inFleet),(c.sale-c.inFleet),`in ${tw(c.sale)} Tagen`,'var(--co)')}
- if(c.c==='ls'){$('contract').innerHTML=`<dt>Leasinggeber</dt><dd>${c.lessor}</dd><dt>Leasingrate</dt><dd class="num">${eur(c.rate)} / Monat</dd><dt>Vertragsende</dt><dd>${dstr(c.end)}</dd><dt>Kilometerkontingent</dt><dd class="num">${int(c.incl)} km</dd><dt>Mehrkilometer</dt><dd>0,12 € je km</dd><dt>Überziehung</dt><dd>20 € je Tag</dd>`;
-  $('meters').innerHTML=meter('Kilometerkontingent',c.km,c.incl,`${int(c.km)} / ${int(c.incl)} km`,'var(--co)')+meter('Vertragslaufzeit',(TODAY-c.inFleet),(c.end-c.inFleet),`noch ${tw(c.end)} Tage`,'var(--co)')}
- $('state').innerHTML=`<dt>Status</dt><dd style="color:var(--go)">Mietbereit</dd><dt>Tank</dt><dd>${c.fuel.replace('Tank ','')}</dd><dt>Stellplatz</dt><dd>${c.place.replace('Stellplatz ','')}</dd><dt>Schäden</dt><dd>${c.dmg}</dd><dt>Wartung</dt><dd>${c.svc}</dd><dt>Reinigung</dt><dd>${c.clean}</dd>`;
- const days=Math.round((TODAY-c.inFleet)/DAY);
- $('total').innerHTML=`<dt>Tage in Flotte</dt><dd class="num">${days}</dd><dt>Auslastung</dt><dd class="num">${Math.round(c.util*100)} %</dd><dt>Kosten je Vermiettag</dt><dd class="num">${eur(c.vkd)}</dd><dt>Ø Tageserlös</dt><dd class="num">${eur(c.rpd)}</dd><dt>Beitrag je Vermiettag</dt><dd class="num" style="color:${c.rpd-c.vkd>=0?'var(--go)':'var(--no)'}">${eur(c.rpd-c.vkd,1)}</dd>`;
- renderList()}
-$('kmSeg').innerHTML=KMS.map(k=>`<button data-kmd="${k[0]}">${k[1]} · ${k[0]}</button>`).join('');
+ document.querySelectorAll('.demo [data-ds]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ds===S.ds))}
+const now=()=>'06.12.2026 '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+function reset(){S.chosen=null;S.ovr=false}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.i!=null){S.car=+b.dataset.i;render();const f=document.querySelector(`.vbtn[data-i="${S.car}"]`);if(f)f.focus();return}
- if(b.dataset.kmd){S.kmd=+b.dataset.kmd;render();b.focus();return}
- if(b.dataset.risk){S.risk=+b.dataset.risk;render();b.focus()}});
-$('days').addEventListener('input',e=>{S.days=+e.target.value;render()});
-$('price').addEventListener('input',e=>{S.price=+e.target.value;render()});
-$('oneway').addEventListener('change',e=>{S.oneway=e.target.checked;render()});
+ if(b.dataset.id){S.sel=b.dataset.id;S.ovr=false;render();const f=document.querySelector(`.veh[data-id="${S.sel}"]`);if(f&&b.classList.contains('veh'))f.focus();else $('hDec').focus?.();return}
+ if(b.dataset.step){S.days=Math.min(28,Math.max(1,S.days+ +b.dataset.step));$('days').value=S.days;reset();render();return}
+ if(b.dataset.kmd){S.km=S.days*+b.dataset.kmd;$('kmTot').value=S.km;reset();render();return}
+ if(b.dataset.gear){S.gear=b.dataset.gear;reset();render();b.focus();return}
+ if(b.dataset.risk){S.risk=+b.dataset.risk;reset();render();b.focus();return}
+ if(b.dataset.ds){S.ds=b.dataset.ds;render();if(S.ds==='load')setTimeout(()=>{if(S.ds==='load'){S.ds='ok';render()}},1600);return}
+ const a=b.dataset.act;if(!a)return;const c=car(S.sel),r=calc(c);
+ if(a==='choose'){S.chosen={id:c.id};LOG.unshift(`${now()} · Stationsleitung · ${c.id} ausgewählt · ${eur(r.per,1)}/Tag · ${P.ver}`);render()}
+ if(a==='ovr'){S.ovr=true;render();$('why').focus()}
+ if(a==='ovrno'){S.ovr=false;render()}
+ if(a==='ovrok'){const w=$('why').value;if(!w){$('why').setAttribute('aria-invalid','true');$('why').focus();return}S.chosen={id:c.id,reason:w};S.ovr=false;LOG.unshift(`${now()} · Stationsleitung · Ausnahme ${c.id} · ${eur(r.per,1)}/Tag · Begründung: ${w} · ${P.ver}`);render()}
+ if(a==='req'){LOG.unshift(`${now()} · Stationsleitung · Vertragsdaten für ${c.id} bei Fleet Einkauf angefordert`);render()}});
+$('days').addEventListener('change',e=>{S.days=Math.min(28,Math.max(1,+e.target.value||1));e.target.value=S.days;reset();render()});
+$('kmTot').addEventListener('input',e=>{S.km=Math.max(0,+e.target.value||0);reset();render()});
+$('price').addEventListener('input',e=>{S.price=+e.target.value;reset();render()});
+$('oneway').addEventListener('change',e=>{S.oneway=e.target.checked;reset();render()});
 render();
 }
 </script>
