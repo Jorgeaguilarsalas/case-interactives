@@ -37,3 +37,5 @@ Expected URLs *after deployment*, not yet verified:
 - Q03 v5 is a working review edition; its interactive page is published, but employer-presentation promotion remains a separate approval.
 - These are explanatory hypothetical models, not verified company internal procedures or actual company cost data.
 - Do not assume Drive file previews execute JavaScript.
+
+- **Vermietcheck am Counter (concept):** [`vermietcheck-konzept/`](vermietcheck-konzept/) · live: https://jorgeaguilarsalas.github.io/case-interactives/vermietcheck-konzept/ — counter decision screen with risk-adjusted contribution per additional rental day (neutral concept, fictional data).
