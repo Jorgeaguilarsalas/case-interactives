@@ -122,6 +122,8 @@ Content follows the chat explanation with external audit 7 (5 Dec 2026) applied.
 
 **v12 (6 Dec 2026):** topic 3 Interviewtraining gains a card on citing public figures — two caveats (group, not Germany; the 379.8 € KPI is not a simple division of the P&L cost blocks, ≈ 687 €), German answer, a question for the interviewers, a short version and what not to say.
 
+**v13 (6 Dec 2026):** topic 3 shows a "TCO je Fahrzeug" card under the result bar (TCO over the 10-month holding period = holding 4,300 € + operating 3,700 € + financing 600 € = 8,600 € → 860 €/month → 37.72 €/rental day; updates with each scenario, e.g. 11,900 € in the topic-1 scenario), a line separating Haltedauer / Haltekosten / TCO, a note that the TCO scope is agreed with Fleet Controlling, and a German phrase in Interviewtraining.
+
 ## Rules for content
 
 - **Illustrative figures.** All example numbers are invented to explain the mechanism. They are not Europcar, Nexio Fleet or customer data.

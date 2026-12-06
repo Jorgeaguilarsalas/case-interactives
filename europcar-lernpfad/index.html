@@ -185,6 +185,13 @@ details.ex p{font-size:14px}
 @media(max-width:620px){.rbar .lg{display:none}.ctr3{grid-template-columns:1fr}.rbar b{font-size:17px}.rbar{padding:8px;gap:6px}.rbar small{font-size:13px}.rbar .d{padding-left:6px}}
 .cal{display:grid;gap:3px;margin:8px 0 6px;max-width:620px}
 #kSec1{scroll-margin-top:110px}
+.tco{margin:12px 0 0;border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:10px;padding:10px 14px;background:var(--bg)}
+.tco .th{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.tco .th>div b{font-size:16px}
+.tco .tv{font-size:22px}
+.tco .teq{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 4px;font-size:14px}
+.tco .tp{display:inline-flex;align-items:baseline;gap:6px;padding:5px 10px;border-radius:8px;background:var(--soft);border-left:4px solid var(--c,transparent)}
+.tco .tp.res{background:transparent;border:1px solid var(--line);font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700}
+.tco .op{color:var(--quiet);font-weight:700}.tco .tn{margin:6px 0 0;font-size:14px;color:var(--quiet)}
 .agg{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:4px 0 8px;border:1px solid var(--line)}
 .agg i{display:flex;align-items:center;justify-content:center;transition:flex .3s;min-width:0}
 .agg i.r{background:var(--flow)}.agg i.w{background:var(--leak)}.agg i.i{background:var(--soft)}
@@ -497,6 +504,10 @@ function kexpl(c){const s=K.s;
 function kupd(){const c=kcalc();
  $('kM').textContent=fmt(Math.round(c.mon))+' €';$('kD').textContent=e2(c.day);const r=$('kR');r.textContent=eur(c.res);r.style.color=c.res>=0?'var(--flow)':'var(--leak)';
  $('kExp').innerHTML=kexpl(c);
+ {const sb=b=>c.L.filter(l=>l[5]===b).reduce((a,l)=>a+l[4],0),H=sb('hold'),O=sb('op'),F=sb('fin');
+ $('kTco').innerHTML=`<div class="th"><div><b>TCO je Fahrzeug</b> <span class="de" lang="de">Gesamtkosten über die Haltedauer (10 Monate)</span></div><b class="num tv">${fmt(c.tot)} €</b></div>
+  <div class="teq"><span class="tp" style="--c:var(--ec)">Tenencia <span class="de" lang="de">Haltekosten</span> <b class="num">${fmt(H)} €</b></span><span class="op">+</span><span class="tp" style="--c:var(--flow)">Operación <span class="de" lang="de">Betriebskosten</span> <b class="num">${fmt(O)} €</b></span><span class="op">+</span><span class="tp" style="--c:light-dark(#5b5b5b,#b5b5b5)">Financiación <span class="de" lang="de">Finanzierung</span> <b class="num">${fmt(F)} €</b></span><span class="op">→</span><span class="tp res">${fmt(Math.round(c.mon))} € <span class="de">por mes</span></span><span class="op">→</span><span class="tp res">${e2(c.day)} <span class="de">por día alquilado</span></span></div>
+  <p class="tn"><b>No confundir:</b> <span lang="de">Haltedauer</span> = tiempo en flota (10 meses) · <span lang="de">Haltekosten</span> = coste de tener el coche (${fmt(H)} €) · <b>TCO</b> = todos los costes durante la Haltedauer (${fmt(c.tot)} €). Qué entra exactamente en el TCO (p. ej. comisiones) se acuerda con Fleet Controlling.</p>`}
  const idle=304-K.rented-K.shop;const pc=v=>Math.round(v/304*100);
  $('agg').innerHTML=`<i class="r" style="flex:${K.rented}"><span>${K.rented} · ${pc(K.rented)} %</span></i>${K.shop?`<i class="w" style="flex:${K.shop}"></i>`:''}<i class="i" style="flex:${idle}"><span>${idle} · ${pc(idle)} %</span></i>`;
  $('cal').innerHTML=calHTML();$('cal').setAttribute('aria-label',`Calendario de 304 días: ${K.rented} alquilados, ${K.shop} en taller, ${idle} disponibles sin alquilar`);
@@ -518,6 +529,7 @@ function vK(){
  <p class="qs" lang="de">Fahrzeugkosten je Vermiettag = berücksichtigte Fahrzeugkosten ÷ tatsächlich vermietete Tage</p>
  <div class="rbar" aria-label="Resultados"><div><small><span class="lg">Coste </span>por mes</small><b id="kM"></b><span class="de rde" lang="de">Kosten je Monat</span></div><div><small><span class="lg">Coste </span>por día alquilado</small><b id="kD"></b><span class="de rde" lang="de">Kosten je Vermiettag</span></div><div class="d"><small><span class="lg">Resultado </span>10 meses</small><b id="kR"></b><span class="de rde" lang="de">Fahrzeug&shy;ergebnis</span></div></div>
  <div id="kst" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></div>
+ <div class="tco" id="kTco"></div>
  <div class="presets" style="margin-top:12px">${Object.entries(KS).map(([k,v])=>`<button data-ks="${k}" aria-pressed="false">${v.n}</button>`).join('')}</div>
  <p class="why" id="kExp"></p>
  <h3 class="sec" id="kSec1" tabindex="-1">1 · ¿Qué cambia al alquilar más días? · <span lang="de">Was ändert sich bei mehr Vermiettagen?</span></h3>
@@ -538,6 +550,7 @@ function vK(){
   <details><summary>Respuesta</summary><p>Los 8.600 € de costes siguen (sin costes extra de taller ni ahorro de variables). Se pierden 10 × 45 € = <b>450 €</b> de ingresos. El coste por día alquilado sube de 37,72 € a <b>39,45 €</b> (8.600 ÷ 218) y el resultado baja de +1.660 € a <b>+1.210 €</b>. Matiz: 10 días en taller no son automáticamente 10 días perdidos.</p>
   <p lang="de">«Zehn Tage Werkstattstandzeit bedeuten nicht automatisch zehn verlorene Vermiettage. Ich würde zuerst prüfen, welche Nachfrage tatsächlich nicht bedient werden konnte und welche zusätzlichen Reparaturkosten entstanden sind. Danach würde ich die Auswirkungen auf Auslastung, Kosten je Vermiettag und Fahrzeugergebnis bewerten.»</p></details></div>
  ${[['Explica en 20–30 s cómo miras los costes de un coche.','Ich unterscheide zwischen den Haltekosten der Flotte, laufenden Betriebskosten und Finanzierungskosten. Neben den Kosten je Fahrzeug und Monat betrachte ich besonders die Kosten je Vermiettag. Eine höhere Auslastung verbessert grundsätzlich die Verteilung fixer Kosten, kann aber auch zusätzliche variable Kosten und höheren Verschleiß verursachen. Deshalb bewerte ich die Auslastung immer gemeinsam mit dem Tageserlös, den Gesamtkosten und dem Fahrzeugergebnis.'],
+   ['¿El TCO es lo mismo que la Haltedauer?','Die Haltedauer ist die Zeit in der Flotte. Der TCO umfasst alle Kosten des Fahrzeugs über diese Haltedauer – Haltekosten, Betriebskosten und Finanzierung. Welche Positionen genau dazugehören, sollte man gemeinsam mit Fleet Controlling definieren.'],
    ['¿Cuál es la idea central del tema? (en una frase)','Entscheidend ist nicht nur, wie hoch die Fahrzeugkosten pro Monat sind, sondern wie viele Vermiettage diese Kosten tatsächlich tragen. Mehr Auslastung ist nur dann wirtschaftlich vorteilhaft, wenn der zusätzliche Ertrag die zusätzlichen Kosten und Risiken übersteigt.'],
   ].map(x=>`<div class="say"><b>Dilo en alemán</b>${x[0]}<details><summary>Ver la frase</summary><p lang="de">«${x[1]}»</p></details></div>`).join('')}
  <div class="reto"><p><b>Pregunta:</b> te preguntan «¿Qué sabe usted de nuestros costes de flota?». Tienes las cifras públicas. ¿Qué dos advertencias haces antes de usarlas?</p>
