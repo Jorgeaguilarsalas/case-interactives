@@ -38,7 +38,7 @@ input[type=range]{width:100%;accent-color:var(--co);height:32px}
 .demo{margin-top:14px;border-top:1px dashed var(--ctl);padding-top:10px}.demo .lbl{font-size:13px;color:var(--quiet);font-weight:600;margin-bottom:6px}
 .cols{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);gap:16px;align-items:start}
 .vl{display:grid;gap:8px}
-.veh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.veh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;width:100%;padding:10px 12px;border:1.5px solid var(--ctl);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
 .veh:hover{border-color:var(--ctl)}.veh[aria-current=true]{border-color:var(--co);box-shadow:inset 4px 0 0 var(--co)}
 .veh b{font-size:14.5px}.veh .val{font-weight:700;font-size:14px;text-align:right}.veh small{color:var(--quiet);font-size:13px}
 .veh .st{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;font-weight:600}
@@ -108,7 +108,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   <div class="field"><div class="lbl" id="lDays">Mietdauer <span class="hint">Tage</span></div>
    <div class="step" role="group" aria-labelledby="lDays"><button data-step="-1" aria-label="Einen Tag weniger">−</button><input class="inp" id="days" type="number" inputmode="numeric" min="1" max="28" value="5" aria-labelledby="lDays" style="text-align:center"><button data-step="1" aria-label="Einen Tag mehr">+</button></div></div>
   <div class="field"><label for="kmTot">Gesamtkilometer (geschätzt) <span class="hint" id="kmDay"></span></label>
-   <input class="inp" id="kmTot" type="number" inputmode="numeric" min="0" max="20000" step="50" value="1250">
+   <input class="inp" id="kmTot" type="number" inputmode="numeric" min="0" max="20000" step="50" value="1250" aria-describedby="kmErr">
+   <p class="note" id="kmErr" hidden style="color:var(--no)">Kilometerangabe außerhalb des zulässigen Bereichs (0 bis 20.000 km).</p>
    <div class="pre" role="group" aria-label="Schnellauswahl Kilometer je Tag"><button data-kmd="80">Stadt 80/Tag</button><button data-kmd="150">Standard 150/Tag</button><button data-kmd="250">Reise 250/Tag</button><button data-kmd="400">Langstrecke 400/Tag</button></div></div>
   <div class="field"><div class="lbl">Getriebe</div><div class="seg" role="group" aria-label="Getriebe"><button data-gear="egal">Egal</button><button data-gear="A">Automatik</button><button data-gear="S">Schaltgetriebe</button></div></div>
   <div class="field"><label for="price">Tagespreis netto <span class="num" id="priceO"></span></label><input type="range" id="price" min="25" max="90" step="1" value="45"></div>
@@ -122,7 +123,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   <div class="cols">
    <section class="panel" aria-labelledby="hList"><div class="ph"><h2 id="hList">2 · Fahrzeuge für diese Anfrage</h2><small id="lcount"></small></div>
     <div class="vl" id="list"></div>
-    <p class="note">Geeignete Fahrzeuge zuerst, sortiert nach Zusatzbeitrag je Miettag. Nicht verfügbare Fahrzeuge werden nicht bewertet.</p></section>
+    <p class="note">Geeignete Fahrzeuge zuerst, sortiert nach Zusatzbeitrag je Miettag. Nicht verfügbare Fahrzeuge werden nicht bewertet. Demo-Start: HH FD 1034 ist bewusst vorausgewählt, um den Effekt von Mehrkilometern zu zeigen.</p></section>
    <section class="panel dec" id="dec" aria-labelledby="hDec"></section>
   </div>
  </main>
@@ -149,7 +150,7 @@ const CARS=[
  {id:'HH FD 1075',grp:'Kompakt · 5-Türer',gear:'A',c:'bb',partner:'Hersteller A',buy:25000,back:21000,limit:30000,km:9800,winS:D(2027,4,1),winE:D(2027,4,30),inFleet:D(2026,8,20),place:'A03',fuel:'100 %',dmg:'keine offenen Schäden',svc:'Wartung in 10.200 km',util:.83,vkd:34.8,rpd:46.9,nextRes:D(2026,12,9)},
  {id:'HH FD 1083',grp:'Kompakt · 5-Türer',gear:'A',c:'bb',partner:'Hersteller A',km:17400,inFleet:D(2026,6,2),place:'C07',fuel:'95 %',dmg:'keine offenen Schäden',svc:'Wartung in 7.600 km',util:.76,vkd:37.3,rpd:45.1,incomplete:true}];
 const CT={bb:'Buyback',ar:'At-risk',ls:'Leasing'},CTL={bb:'Buyback (Rückkaufvertrag)',ar:'At-risk (eigenes Restwertrisiko)',ls:'Leasing (Kilometerleasing)'};
-let S={sel:'HH FD 1034',days:5,km:1250,price:45,risk:0,gear:'egal',oneway:false,ds:'ok',chosen:null,ovr:false};const LOG=[];
+let S={sel:'HH FD 1034',days:5,km:1250,price:45,risk:0,gear:'egal',oneway:false,ds:'ok',chosen:null,ovr:false,ack:false};const LOG=[];
 const car=id=>CARS.find(c=>c.id===id);
 function endDate(){return new Date(TODAY.getTime()+S.days*DAY)}
 function elig(c){const e=endDate(),hard=[],warn=[];let kind='ok';
@@ -183,6 +184,7 @@ const VT={g:['Hoher Zusatzbeitrag','▲','b-g'],a:['Geringer Zusatzbeitrag','●
 function rows(){return CARS.map(c=>({c,e:elig(c),r:calc(c)})).sort((x,y)=>{const ox=x.e.hard.length?1:0,oy=y.e.hard.length?1:0;return ox-oy||(ox?0:y.r.per-x.r.per)})}
 function carSVG(){return `<svg class="thumb" viewBox="0 0 420 170" aria-hidden="true"><path d="M28 128 L28 104 Q30 90 50 86 L112 79 Q146 48 184 41 L268 39 Q306 42 334 74 L370 82 Q390 87 392 106 L392 128 Q392 134 386 134 L34 134 Q28 134 28 128Z" fill="currentColor"/><path d="M126 79 Q154 53 186 48 L236 47 L238 79Z M248 47 L268 47 Q298 50 320 77 L248 79Z" fill="var(--panel)" opacity=".85"/>${[100,318].map(x=>`<circle cx="${x}" cy="132" r="30" fill="var(--ink)"/><circle cx="${x}" cy="132" r="13" fill="var(--panel)"/>`).join('')}</svg>`}
 function renderList(R){
+ if(S.ds!=='ok'){$('list').innerHTML=CARS.map(c=>`<button class="veh off" data-id="${c.id}" aria-current="${c.id===S.sel}"><b>${c.id}</b><span class="val num">—</span><small>${CT[c.c]} · ${c.gear==='A'?'Automatik':'Schaltgetriebe'}</small><span></span><span class="st"><span class="badge b-m">${S.ds==='load'?'… Wird geprüft':'✕ Bewertung derzeit nicht verfügbar'}</span></span></button>`).join('');$('lcount').textContent='keine Bewertung';return}
  $('list').innerHTML=R.map(({c,e,r})=>{const off=e.hard.length;const v=VT[r.st];
   const st=off?`<span class="badge b-m">✕ ${e.level==='incomplete'?'Nicht bewertbar':'Nicht verfügbar'}</span><span>${e.hard[0]}</span>`:`<span class="badge ${v[2]}">${v[1]} ${v[0]}</span>${e.warn.length?`<span class="badge b-a">! Prüfen</span>`:''}`;
   return `<button class="veh${off?' off':''}" data-id="${c.id}" aria-current="${c.id===S.sel}"><b>${c.id}</b><span class="val num">${off?'—':eur(r.per,1)+'/Tag'}</span><small>${CT[c.c]} · ${c.gear==='A'?'Automatik':'Schaltgetriebe'} · ${int(c.km)} km</small><span></span><span class="st">${st}</span></button>`}).join('');
@@ -199,27 +201,28 @@ function contractKV(c){
 function renderDec(R){const x=R.find(y=>y.c.id===S.sel),c=x.c,e=x.e,r=x.r,el=$('dec'),e1=endDate();
  const head=`<div class="ph" style="margin:0"><h2 id="hDec" tabindex="-1">3 · Entscheidung</h2><small>Parameter: ${P.ver}</small></div>
   <div class="dh">${carSVG()}<div><div class="plate"><i>D</i><span>${c.id}</span></div><div class="meta">${c.grp} · ${c.gear==='A'?'Automatik':'Schaltgetriebe'} · ${CTL[c.c]} · Stellplatz ${c.place} · Tank ${c.fuel}</div></div></div>`;
- if(S.ds==='load'){el.innerHTML=head+`<div class="load" role="status"><span class="spin" aria-hidden="true"></span>Verfügbarkeit und Vertragsdaten werden geprüft …</div>`;bar2(null);return}
- if(S.ds==='err'){el.innerHTML=head+`<div class="elig e-block"><span class="ic" aria-hidden="true">✕</span><div><b>Daten konnten nicht geladen werden.</b>Keine Bewertung möglich, solange Verfügbarkeit und Vertragsdaten fehlen.</div></div><div class="acts"><button class="btn" data-ds="ok">Erneut prüfen</button></div>`;bar2(null);return}
+ if(S.ds==='load'){live('Verfügbarkeit und Vertragsdaten werden geprüft.',1);el.innerHTML=head+`<div class="load"><span class="spin" aria-hidden="true"></span>Verfügbarkeit und Vertragsdaten werden geprüft …</div>`;bar2(null);return}
+ if(S.ds==='err'){live('Fehler: Daten konnten nicht geladen werden. Keine Bewertung möglich.',1);el.innerHTML=head+`<div class="elig e-block"><span class="ic" aria-hidden="true">✕</span><div><b>Daten konnten nicht geladen werden.</b>Keine Bewertung möglich, solange Verfügbarkeit und Vertragsdaten fehlen.</div></div><div class="acts"><button class="btn" data-ds="ok">Erneut prüfen</button></div>`;bar2(null);return}
  const eligBox=e.hard.length?`<div class="elig ${e.level==='incomplete'?'e-mu':'e-block'}"><span class="ic" aria-hidden="true">✕</span><div><b>${e.level==='incomplete'?'Nicht bewertbar':'Fahrzeug nicht verfügbar für diese Anfrage'}</b><ul>${e.hard.map(m=>`<li>${m}</li>`).join('')}</ul></div></div>`
   :e.warn.length?`<div class="elig e-check"><span class="ic" aria-hidden="true">!</span><div><b>Verfügbar – mit Prüfhinweis</b><ul>${e.warn.map(m=>`<li>${m}</li>`).join('')}</ul></div></div>`
-  :`<div class="elig e-ok"><span class="ic" aria-hidden="true">✓</span><div><b>Verfügbar für diese Anfrage</b>Keine Folgereservierung im Zeitraum · Rückgabe ${dstr(e1)}${c.nextRes?'':''}</div></div>`;
+  :`<div class="elig e-ok"><span class="ic" aria-hidden="true">✓</span><div><b>Verfügbar für diese Anfrage <span style="font-weight:500">(Demo-Verfügbarkeit)</span></b>Keine Folgereservierung im Zeitraum · Rückgabe ${dstr(e1)}</div></div>`;
  const best=R.filter(y=>!y.e.hard.length&&y.c.id!==c.id).sort((a,b)=>b.r.per-a.r.per)[0];
  const showAlt=best&&(e.hard.length||best.r.per-r.per>=5);
- const altBox=showAlt?`<div class="alt"><span>Wirtschaftlich bessere Alternative: <b>${best.c.id}</b> · <span class="num">${eur(best.r.per,1)}/Tag</span> · verfügbar${best.e.warn.length?' mit Prüfhinweis':''}</span><button class="btn sec" data-id="${best.c.id}">Ansehen</button></div>`:'';
+ const altBox=showAlt?`<div class="alt"><span>${best.e.warn.length?'Höherer Zusatzbeitrag – Eignung prüfen':'Höherer Zusatzbeitrag'}: <b>${best.c.id}</b> · <span class="num">${eur(best.r.per,1)}/Tag</span> · ${best.e.warn.length?'mit Prüfhinweis':'verfügbar (Demo-Verfügbarkeit)'}</span><button class="btn sec" data-id="${best.c.id}">Ansehen</button></div>`:'';
  if(e.hard.length){el.innerHTML=head+eligBox+(e.level==='incomplete'?`<div class="acts"><button class="btn sec" data-act="req">Vertragsdaten anfordern</button></div>`:'')+altBox+details(c,r,true);bar2(c,null);live(`${c.id}: ${e.level==='incomplete'?'nicht bewertbar':'nicht verfügbar'}.`);return}
  const v=VT[r.st],big=r.ctr.slice().sort((a,b)=>a[3]-b[3])[0];
- const parts=[`${e0(S.days*S.price)} Erlös`,`${e0(-r.use)} Nutzung`].concat(r.ctr.map(l=>`${e0(-l[3])} ${l[1].replace(/ \((Buyback|Leasing)\)/,'')}`));
+ const parts=[`${eur(S.days*S.price)} Erlös`,`${eur(-r.use)} Nutzung`].concat(r.ctr.map(l=>`${eur(-l[3])} ${l[1].replace(/ \((Buyback|Leasing)\)/,'')}`));
  const chosen=S.chosen&&S.chosen.id===c.id;
  el.innerHTML=head+eligBox+`<div class="ans ${r.st}"><div class="top"><div><span class="badge ${v[2]}">${v[1]} ${v[0]}</span><div class="disc">Wirtschaftlicher Hinweis, keine Buchungsfreigabe</div></div><span class="per" style="color:var(--${r.st==='g'?'go':r.st==='a'?'wa':'no'})">${eur(r.per,1)}<small style="font-size:14px"> je Miettag</small></span></div>
   <div class="eq num" style="white-space:normal">${parts.join(' − ')} = <b>${eur(r.db,1)}</b> Beitrag</div>
-  <p class="cause">${big?`<b>Wichtigster zusätzlicher Faktor:</b> ${big[1]} (${big[2]}, ${eur(big[3])}).`:(r.note?`<b>Hinweis:</b> ${r.note}`:'<b>Keine zusätzlichen Vertragskosten</b> für diese Anmietung.')}</p>
+  <p class="cause">${big?`<b>Höchster Sonderkostenposten:</b> ${big[1]} (${big[2]}, ${eur(big[3])}).`:(r.note?`<b>Hinweis:</b> ${r.note}`:'<b>Keine zusätzlichen Vertragskosten</b> für diese Anmietung.')}</p>
   <div class="mini2"><div><small>Zusatzbeitrag dieser Anmietung</small><b class="num">${eur(r.db,1)}</b></div><div><small>Rechnerischer Nullbeitragspreis</small><b class="num">${eur(r.zero)}/Tag</b><small style="font-weight:400">Deckt nur die zusätzlich modellierten Kosten.</small></div></div></div>
   <div class="impact">${meterKm(c,r)}<p class="note" style="margin:0">Geplantes Mietende <b>${dstr(e1)}</b>${c.c==='bb'?` · Rückgabefenster ${dstr(c.winS)} – ${dstr(c.winE)}`:c.c==='ls'?` · Leasingende ${dstr(c.end)}`:` · Vermarktung ab ${dstr(c.sale)}`}</p></div>
   ${chosen?`<div class="conf" role="status"><b>Fahrzeug ${c.id} für diese Anfrage ausgewählt.</b> ${S.chosen.reason?'Ausnahme mit Begründung: '+S.chosen.reason+'.':''} Entscheidung protokolliert.</div>`
-   :r.st==='r'?(S.ovr?`<div class="ovr"><label for="why" style="font-weight:600;font-size:14px">Ausnahme freigeben – Begründung (Pflicht)</label><select id="why"><option value="">Bitte wählen …</option><option>Kein anderes geeignetes Fahrzeug frei</option><option>Netzwerkentscheidung Revenue Management</option><option>Kundenzusage (z. B. reserviertes Modell)</option></select><div class="acts"><button class="btn" data-act="ovrok">Ausnahme freigeben</button><button class="btn sec" data-act="ovrno">Abbrechen</button></div><p class="note" style="margin:0">Nur berechtigte Rollen. Begründung, Nutzer und Parameterversion werden protokolliert.</p></div>`
+   :r.st==='r'?(S.ovr?`<div class="ovr"><label for="why" style="font-weight:600;font-size:14px">Ausnahme freigeben – Begründung (Pflicht)</label><select id="why"><option value="">Bitte wählen …</option><option>Kein anderes geeignetes Fahrzeug frei</option><option>Netzwerkentscheidung Revenue Management</option><option>Kundenzusage (z. B. reserviertes Modell)</option></select><div class="acts"><button class="btn" data-act="ovrok">Ausnahme freigeben</button><button class="btn sec" data-act="ovrno">Abbrechen</button></div><p class="note" style="margin:0">In einer produktiven Lösung nur für berechtigte Rollen. Demo: keine echten Rollenrechte, Protokoll wird nicht gespeichert.</p></div>`
     :`<div class="acts"><button class="btn sec" data-act="ovr">Ausnahme freigeben …</button><span class="note" style="margin:0">Preis prüfen, Fahrzeug wechseln oder begründete Ausnahme.</span></div>`)
-   :`<div class="acts"><button class="btn" data-act="choose">Für Anfrage auswählen</button>${e.warn.length?'<span class="note" style="margin:0">Prüfhinweis vor Übergabe klären.</span>':''}</div>`}
+   :e.warn.length?`<div class="ovr"><label class="chk" style="min-height:auto"><input type="checkbox" id="ack" ${S.ack?'checked':''}> Prüfhinweis gelesen und mit Disposition geklärt</label><div class="acts"><button class="btn" data-act="choose" ${S.ack?'':'disabled'}>Für Anfrage auswählen</button></div><p class="note" style="margin:0">Die Bestätigung wird protokolliert (Demo).</p></div>`
+   :`<div class="acts"><button class="btn" data-act="choose">Für Anfrage auswählen</button></div>`}
   ${altBox}${details(c,r,false)}`;
  bar2(c,r);live(`${c.id}: ${v[0]}, ${eur(r.per,1).replace('€','Euro')} je Miettag.`)}
 function details(c,r,off){const mx=Math.max(...r.L.map(l=>Math.abs(l[3])),Math.abs(r.db),1);const col={rev:'var(--co)',use:'var(--mu)',ctr:'var(--ink)'};
@@ -237,7 +240,7 @@ function details(c,r,off){const mx=Math.max(...r.L.map(l=>Math.abs(l[3])),Math.a
 function bar2(c,r){const b=$('bar2');if(!c){b.innerHTML='<span>Daten werden geprüft …</span>';return}
  if(!r){b.innerHTML=`<span>${c.id} · nicht verfügbar</span><span class="num">—</span>`;return}
  const v=VT[r.st];b.innerHTML=`<span>${c.id} · ${v[1]} ${v[0]}</span><span class="num" style="color:var(--${r.st==='g'?'go':r.st==='a'?'wa':'no'})">${eur(r.per,1)}/Tag</span>`}
-let lt;function live(t){clearTimeout(lt);lt=setTimeout(()=>{$('live').textContent=t},700)}
+let lt;function live(t,now){clearTimeout(lt);if(now){$('live').textContent=t;return}lt=setTimeout(()=>{$('live').textContent=t},700)}
 function render(){const R=rows();renderList(R);renderDec(R);
  $('kmDay').textContent=`≈ ${int(S.km/S.days)} km/Tag`;$('priceO').textContent=eur(S.price);
  $('reqSum').textContent=`Rückgabe ${dstr(endDate())} · ${int(S.km)} km · Erlös ${eur(S.days*S.price)} netto${S.oneway?' · Einweg':''}`;
@@ -245,22 +248,24 @@ function render(){const R=rows();renderList(R);renderDec(R);
  document.querySelectorAll('[data-risk]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.risk===S.risk));
  document.querySelectorAll('.demo [data-ds]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ds===S.ds))}
 const now=()=>'06.12.2026 '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
-function reset(){S.chosen=null;S.ovr=false}
+function reset(){S.chosen=null;S.ovr=false;S.ack=false}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.id){S.sel=b.dataset.id;S.ovr=false;render();const f=document.querySelector(`.veh[data-id="${S.sel}"]`);if(f&&b.classList.contains('veh'))f.focus();else $('hDec').focus?.();return}
+ if(b.dataset.id){S.sel=b.dataset.id;S.ovr=false;S.ack=false;render();const f=document.querySelector(`.veh[data-id="${S.sel}"]`);if(f&&b.classList.contains('veh'))f.focus();else $('hDec').focus?.();return}
  if(b.dataset.step){S.days=Math.min(28,Math.max(1,S.days+ +b.dataset.step));$('days').value=S.days;reset();render();return}
  if(b.dataset.kmd){S.km=S.days*+b.dataset.kmd;$('kmTot').value=S.km;reset();render();return}
  if(b.dataset.gear){S.gear=b.dataset.gear;reset();render();b.focus();return}
  if(b.dataset.risk){S.risk=+b.dataset.risk;reset();render();b.focus();return}
  if(b.dataset.ds){S.ds=b.dataset.ds;render();if(S.ds==='load')setTimeout(()=>{if(S.ds==='load'){S.ds='ok';render()}},1600);return}
  const a=b.dataset.act;if(!a)return;const c=car(S.sel),r=calc(c);
- if(a==='choose'){S.chosen={id:c.id};LOG.unshift(`${now()} · Stationsleitung · ${c.id} ausgewählt · ${eur(r.per,1)}/Tag · ${P.ver}`);render()}
+ if(a==='choose'){const w=elig(c).warn;S.chosen={id:c.id};LOG.unshift(`${now()} · Stationsleitung · ${c.id} ausgewählt · ${eur(r.per,1)}/Tag${w.length?' · Prüfhinweis bestätigt: '+w.join('; '):''} · ${P.ver}`);render();focusConf()}
  if(a==='ovr'){S.ovr=true;render();$('why').focus()}
  if(a==='ovrno'){S.ovr=false;render()}
- if(a==='ovrok'){const w=$('why').value;if(!w){$('why').setAttribute('aria-invalid','true');$('why').focus();return}S.chosen={id:c.id,reason:w};S.ovr=false;LOG.unshift(`${now()} · Stationsleitung · Ausnahme ${c.id} · ${eur(r.per,1)}/Tag · Begründung: ${w} · ${P.ver}`);render()}
- if(a==='req'){LOG.unshift(`${now()} · Stationsleitung · Vertragsdaten für ${c.id} bei Fleet Einkauf angefordert`);render()}});
+ if(a==='ovrok'){const w=$('why').value;if(!w){$('why').setAttribute('aria-invalid','true');$('why').focus();return}S.chosen={id:c.id,reason:w};S.ovr=false;LOG.unshift(`${now()} · Stationsleitung · Ausnahme ${c.id} · ${eur(r.per,1)}/Tag · Begründung: ${w} · ${P.ver}`);render();focusConf()}
+ if(a==='req'){LOG.unshift(`${now()} · Stationsleitung · Vertragsdaten für ${c.id} bei Fleet Einkauf angefordert`);render();live('Vertragsdaten angefordert.');const d=document.querySelector('.log');if(d){d.setAttribute('tabindex','-1');d.focus()}}});
+document.addEventListener('change',e=>{if(e.target.id==='ack'){S.ack=e.target.checked;render();const k=$('ack');if(k)k.focus()}});
+function focusConf(){const c=document.querySelector('.conf');if(c){c.setAttribute('tabindex','-1');c.focus()}}
 $('days').addEventListener('change',e=>{S.days=Math.min(28,Math.max(1,+e.target.value||1));e.target.value=S.days;reset();render()});
-$('kmTot').addEventListener('input',e=>{S.km=Math.max(0,+e.target.value||0);reset();render()});
+$('kmTot').addEventListener('input',e=>{const v=+e.target.value||0,bad=v<0||v>20000;e.target.setAttribute('aria-invalid',bad);$('kmErr').hidden=!bad;if(bad){live('Kilometerangabe außerhalb des zulässigen Bereichs (0 bis 20.000 km).',1);return}S.km=v;reset();render()});
 $('price').addEventListener('input',e=>{S.price=+e.target.value;reset();render()});
 $('oneway').addEventListener('change',e=>{S.oneway=e.target.checked;reset();render()});
 render();

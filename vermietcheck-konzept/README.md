@@ -31,3 +31,11 @@ Default request (5 days × 250 km, 45 €/day): HH FD 1021 +31 €/day · 1034 +
 - **States:** loading, error with retry, not available, not ratable, confirmation, exception, log.
 - **Accessibility and colour:** status colours only on labelled states (icon + text), money bars blue/grey, darker greens/ambers/reds for AA text contrast, control borders ≥ 3:1, one concise live announcement, 44 px controls, bottom summary on phones; car illustration reduced to a neutral thumbnail.
 - Details folded: calculation, contract and condition, historical vehicle figures, logic and parameters (incl. what is not modelled: opportunity cost of later bookings, network/season effects, dynamic pricing).
+
+## v3 (6 Dec 2026) — comparative audit v1 → v2 applied (score 2.14 → 3.29; approved as interview concept)
+- One-line sum shows every item with two decimals and reconciles to the cent (e.g. 315,00 € − 138,60 € − 240,00 € = −63,60 €).
+- Demo states "Lädt"/"Fehler" also remove figures and rankings from the vehicle list ("Bewertung derzeit nicht verfügbar") and are announced immediately.
+- Cars with a "Prüfen" warning can only be selected after ticking "Prüfhinweis gelesen und mit Disposition geklärt"; the acknowledgement is logged (demo).
+- Labels: "Höchster Sonderkostenposten"; alternative "Höherer Zusatzbeitrag (– Eignung prüfen)"; "Demo-Verfügbarkeit"; exception note "Demo: keine echten Rollenrechte, Protokoll wird nicht gespeichert".
+- Accessibility: vehicle cards with ≥ 3:1 borders, focus moves to the confirmation or log after actions, total-km input validated (0–20,000 km) with message.
+- Note that HH FD 1034 is preselected on purpose to show the Mehrkilometer effect.
