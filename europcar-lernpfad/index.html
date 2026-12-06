@@ -196,13 +196,18 @@ details.ex p{font-size:14px}
 .callg{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:14px}
 .callg span{display:inline-flex;align-items:center;gap:6px}.callg .c{width:14px;height:14px}
 .stk{display:flex;height:40px;border-radius:8px;overflow:hidden;margin:10px 0}
-.stk i{display:flex;align-items:center;justify-content:center;color:#fff;font:700 13px "JetBrains Mono",monospace;transition:flex .3s}
+.stk i{display:flex;align-items:center;justify-content:center;color:#fff;font:700 13px "JetBrains Mono",monospace;transition:flex .3s;white-space:nowrap;overflow:hidden;min-width:0}
+.grp.beh{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:620px){.grp.beh{grid-template-columns:1fr}.stk i{font-size:11px}}
 .grp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 .gc{border:1px solid var(--line);border-top:4px solid;border-radius:10px;padding:10px 12px;background:var(--bg)}
-.gc .gh{display:flex;justify-content:space-between;gap:8px}.gc>small{color:var(--quiet);font-size:14px}
-.gc ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
-.gc li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 6px;align-items:center;font-size:14px}
-.gc li small{grid-column:1/-1;color:var(--quiet);font-size:13px}
+.gc .gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.gc .gh b{font-size:16px}
+.gc .gx{margin:2px 0 0;font-size:14px;color:var(--quiet)}.gc .gx span{font-style:italic}
+.gc ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:0}
+.gc li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.gc li .dot{width:10px;height:10px;border-radius:50%;margin-top:6px}
+.gc li .ln b{display:block;font-size:15px;font-weight:600}.gc li .ln small{display:block;font-size:14px;color:var(--quiet);line-height:1.35}
+.gc li .num{font-weight:700;font-size:15px;padding-top:1px}
 .drow{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
 .dtr{display:flex;height:22px;background:var(--soft);border-radius:4px;overflow:hidden}.dtr i{transition:width .3s}
 .drow b{text-align:right}
@@ -467,6 +472,8 @@ const KS={base:{n:'Caso base',rented:228,shop:0,L:'base'},more:{n:'Solo más dí
 const KG={acct:[['hold','Tenencia','Fleet Holding Costs','var(--ec)'],['op','Operación','Fleet Operating Costs','var(--flow)'],['fin','Financiación','separada en el ejemplo','light-dark(#5b5b5b,#b5b5b5)']],
  beh:[['time','⏱ Tiempo','zeitabhängig','var(--gate)'],['use','🛣 Uso','nutzungsabhängig','var(--flow)'],['mix','⏱🛣 Mixto','mehrere Treiber: Zeit, Kilometer, Zustand, Risiko','var(--leak)'],['once','1× Único','einmalig','light-dark(#6b5fb5,#a99ff0)']]};
 const MONTHS=[30,31,30,31,30,31,30,31,30,30];
+const KN={wv:['25.000 € → recompra 21.000 €','tiempo, km, estado y mercado'],ein:['entrada en flota, repartida en 10 meses','se paga una vez, al entrar'],fin:['3 % sobre ø 23.000 €, 10 meses','tiempo y capital'],ver:['seguro del coche','sobre todo tiempo; una parte, daños'],bet:['limpieza, traslados, comisiones','uso, reservas o ingresos'],war:['taller y mantenimiento','uso y tiempo'],sch:['daños menos lo recuperado del cliente','uso y riesgo'],rk:['descuentos 800 € + devolución tarde 300 €','estado, km y plazos']};
+const KGX={hold:'Lo que cuesta tener el coche.',op:'Lo que cuesta usarlo y alquilarlo.',fin:'Financiar la compra (simplificado).',time:'Corre aunque el coche esté parado.',use:'Sube cuando el coche se alquila más.',mix:'Varios factores a la vez: tiempo, km, estado o riesgo.',once:'Se paga una sola vez.'};
 let K={s:'base',rented:228,shop:0,L:'base',view:'acct'};
 const e2=x=>x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 function kcalc(){const L=KL[K.L];const tot=L.reduce((a,l)=>a+l[4],0);const rev=K.rented*45;return{L,tot,rev,res:rev-tot,day:tot/K.rented,mon:tot/10}}
@@ -488,7 +495,7 @@ function kupd(){const c=kcalc();
  $('calLg').innerHTML=`<span><i class="c r"></i>${K.rented} alquilados</span>${K.shop?`<span><i class="c w"></i>${K.shop} alquileres previstos perdidos por taller</span>`:''}<span><i class="c i"></i>${idle} disponibles sin alquilar</span><span class="note" style="margin:0">De 304 días disponibles, solo los verdes generan ingresos.</span>`;
  const G=KG[K.view];const gs=G.map(g=>[g,c.L.filter(l=>(K.view==='acct'?l[5]:l[6])===g[0])]);
  $('stk').innerHTML=gs.filter(x=>x[1].length).map(([g,ls])=>{const v=ls.reduce((a,l)=>a+l[4],0);return `<i style="flex:${v};background:${g[3]}" title="${g[1]}">${v/c.tot>.1?fmt(Math.round(v/10))+' €':''}</i>`}).join('');
- $('grp').innerHTML=gs.filter(x=>x[1].length).map(([g,ls])=>{const v=ls.reduce((a,l)=>a+l[4],0);return `<div class="gc" style="border-top-color:${g[3]}"><div class="gh"><b>${g[1]}</b><span class="num">${fmt(Math.round(v/10))} €/mes</span></div><small lang="de">${g[2]}</small><ul>${ls.map(l=>`<li><span class="chip" style="background:${AC[l[1]]}">${AN[l[1]]}</span> <span lang="de">${l[2]}</span><span class="num">${fmt(Math.round(l[4]/10))} €</span>${l[3]?`<small lang="de">${l[3]}</small>`:''}</li>`).join('')}</ul></div>`}).join('');
+ $('grp').className='grp '+K.view;$('grp').innerHTML=gs.filter(x=>x[1].length).map(([g,ls])=>{const v=ls.reduce((a,l)=>a+l[4],0);return `<div class="gc" style="border-top-color:${g[3]}"><div class="gh"><b>${g[1]}</b><span class="num">${fmt(Math.round(v/10))} €/mes</span></div><p class="gx">${KGX[g[0]]} <span lang="de">${g[2]}</span></p><ul>${ls.map(l=>`<li title="${l[3]}"><span class="dot" style="background:${AC[l[1]]}" aria-hidden="true"></span><span class="ln"><b lang="de">${l[2]}</b><small>${K.view==='acct'?KN[l[0]][0]:'depende de: '+KN[l[0]][1]} · ${AN[l[1]]}</small></span><span class="num">${fmt(Math.round(l[4]/10))} €</span></li>`).join('')}</ul></div>`}).join('');
  document.querySelectorAll('[data-kv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kv===K.view));
  const hold=c.L.filter(l=>l[5]==='hold').reduce((a,l)=>a+l[4],0),op=c.L.filter(l=>l[5]==='op').reduce((a,l)=>a+l[4],0),fn=600,mx=Math.max(50,c.day*1.08,45*1.08),P=v=>v/mx*100;
  $('dayv').innerHTML=`<div class="drow"><span>Coste por día alquilado</span><div class="dtr"><i style="width:${P(hold/K.rented)}%;background:var(--ec)"></i><i style="width:${P(op/K.rented)}%;background:var(--flow)"></i><i style="width:${P(fn/K.rented)}%;background:light-dark(#5b5b5b,#b5b5b5)"></i></div><b class="num">${e2(c.day)}</b></div>

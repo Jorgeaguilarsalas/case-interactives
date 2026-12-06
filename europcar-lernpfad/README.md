@@ -116,6 +116,8 @@ Content follows the chat explanation with external audit 7 (5 Dec 2026) applied.
 
 **Audit 8 (5 Dec 2026, content + UX/UI) applied in v9:** aggregated rented / workshop / idle bar first, 304-day grid folded (illustrative positions, workshop as one continuous block); public 379.8 € KPI moved to a separate card (no marker on the ≈ 687 € bar); manual slider states "Ajuste manual activo: volvemos a los costes del caso base"; behaviour labels corrected (Betriebskosten mostly use/booking/revenue-driven; Wartung and Schäden mixed; Rückgabekosten mixed and grouped as holding only in the example); base sentence no longer implies all costs are time-driven; question-style section titles; single live announcement, aria-valuetext on the slider, focus moves to the result section after the challenge; darker amber for AA contrast with white text; central-idea phrase added.
 
+**v10 (6 Dec 2026, readability fix requested by Jorge):** cost group cards simplified — each group has a short Spanish sentence on what it means (e.g. "Corre aunque el coche esté parado"), each line shows name and amount on one row with a short "depende de: …" in Spanish and the area as a coloured dot; detailed German notes moved to the tooltip; behaviour view in a 2 × 2 grid on desktop.
+
 ## Rules for content
 
 - **Illustrative figures.** All example numbers are invented to explain the mechanism. They are not Europcar, Nexio Fleet or customer data.
