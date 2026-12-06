@@ -133,6 +133,8 @@ Added because Stefan named "Flotteneinkauf, Repair, Recovery" in R1 and the job 
 - Interviewtraining (which three data points first; which data point prevents most "no proof" losses), German phrases and a question for Stefan on the meaning of "Recovery". Effects per 1,000 cars only (German fleet size unknown).
 - The overview now lists topic 4 (utilisation) as a separate concept page (`/auslastung-konzept/`) and topic 5 as step 4.
 
+**v16 (6 Dec 2026):** topic 5 audit applied. Shorter workshop time no longer counts the 16 €/day holding cost as a saving: the improvement is +31 € per recovered rental day only with additional demand, 0 € without (parts +124 €, approval +31 €). Effects scaled "per 1,000 comparable cases". Two recovery quotas: gross (58.3 %) and on enforceable claims (66.7 %). Liability reduction described as contractually excluded liability. Added data cells (Gutachten/Versicherungsfreigabe, Werkstattkapazität, Spätschäden bei Remarketing), Werkstattstandzeit/P90 definition, overlap and photo-assumption note, three new German defence cards, hatched wait segments, data tables folded by default.
+
 **v15 (6 Dec 2026):** block B of the overview lists a new pending topic "Modelos predictivos (ML) para la flota" (demand, cancellations, residual value, damage, maintenance); outline in Drive ("Tema B · Modelos predictivos (ML) — DRAFT v0"), not yet built as a page step.
 
 ## Rules for content
