@@ -133,6 +133,8 @@ Added because Stefan named "Flotteneinkauf, Repair, Recovery" in R1 and the job 
 - Interviewtraining (which three data points first; which data point prevents most "no proof" losses), German phrases and a question for Stefan on the meaning of "Recovery". Effects per 1,000 cars only (German fleet size unknown).
 - The overview now lists topic 4 (utilisation) as a separate concept page (`/auslastung-konzept/`) and topic 5 as step 4.
 
+**v15 (6 Dec 2026):** block B of the overview lists a new pending topic "Modelos predictivos (ML) para la flota" (demand, cancellations, residual value, damage, maintenance); outline in Drive ("Tema B · Modelos predictivos (ML) — DRAFT v0"), not yet built as a page step.
+
 ## Rules for content
 
 - **Illustrative figures.** All example numbers are invented to explain the mechanism. They are not Europcar, Nexio Fleet or customer data.
