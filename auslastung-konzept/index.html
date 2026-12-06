@@ -1,0 +1,302 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Flottenauslastung steuern</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a concept paper with working models, shown to fleet and operations management
+   IDEA one status per vehicle and day, aggregated consistently from vehicle to country
+   PICTURE the 304-day status bar of one vehicle, then the Hamburg pool with a live transfer model
+   COLOUR white panels, ink header, cobalt for "vermietet" and actions; categorical status hues; green/amber/red only for labelled states
+   TYPE Inter for text, JetBrains Mono for figures
+   LAYOUT laptop: sticky section nav, each section text beside its model; phone: stacked, controls under the model */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#0a0d18);--panel:light-dark(#ffffff,#121729);--ink:light-dark(#0d1220,#e8ebf5);--quiet:light-dark(#4f586c,#a3acc0);--line:light-dark(#dde2ee,#2a3150);--ctl:light-dark(#7b8496,#7f88a3);--soft:light-dark(#eef2ff,#182040);--co:light-dark(#1240e0,#7d97ff);--co-ink:light-dark(#ffffff,#0a0d18);
+--s-rent:light-dark(#1240e0,#7d97ff);--s-free:light-dark(#a9bdf7,#3a4b86);--s-prep:light-dark(#0f766e,#3cc4b6);--s-trans:light-dark(#7c3aed,#b794ff);--s-shop:light-dark(#a16207,#e3b25a);
+--go:light-dark(#0a6b3a,#5fe0a0);--go-bg:light-dark(#e6f6ee,#0f2a1d);--wa:light-dark(#8a4600,#f3b061);--wa-bg:light-dark(#fff3e2,#2e2010);--no:light-dark(#b3261e,#ff8f87);--no-bg:light-dark(#fdeaea,#33161a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;letter-spacing:-.015em;line-height:1.15}
+p{margin:0}
+.num{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.gut{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{background:#0d1220;color:#f3f5fa;padding-block:28px 24px}
+.top .in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+.top h1{font-size:clamp(30px,4vw,46px)}
+.top p{margin-top:10px;max-width:62ch;opacity:.9}
+.tag{display:inline-block;font-size:13px;font-weight:600;border:1px solid currentColor;border-radius:999px;padding:2px 10px;margin-bottom:12px;opacity:.9}
+.key{display:grid;gap:8px;font-size:14.5px;background:rgba(255,255,255,.08);border-radius:12px;padding:14px 16px}
+.key b{font-weight:700}
+nav{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+nav .in{max-width:1240px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:12px 12px;font-size:14px;font-weight:600;color:var(--quiet);text-decoration:none;border-bottom:3px solid transparent;min-height:44px}
+nav a:hover,nav a:focus-visible{color:var(--ink);border-bottom-color:var(--co)}
+main{max-width:1240px;margin:0 auto;padding-block:20px 32px;display:grid;gap:20px}
+section.s{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px clamp(16px,2.4vw,28px);scroll-margin-top:60px}
+.s>h2{font-size:clamp(22px,2.4vw,28px)}
+.lead{margin-top:6px;color:var(--quiet);max-width:78ch}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;margin-top:18px;align-items:start}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.card h3{font-size:16px;margin-bottom:8px}
+.stbar{display:flex;height:46px;border-radius:10px;overflow:hidden;border:1px solid var(--ctl)}
+.stbar i{display:flex;align-items:center;justify-content:center;min-width:0;transition:flex .3s;color:var(--co-ink);font:700 13px "JetBrains Mono",ui-monospace,monospace;overflow:hidden;white-space:nowrap}
+.stbar i.free{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.sw{width:14px;height:14px;border-radius:3px;flex:none}
+.ctrls{display:grid;gap:8px;margin-top:14px}
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr) 44px 4.2em 44px;gap:6px;align-items:center;font-size:15px}
+.ctrl .lab{display:flex;align-items:center;gap:8px}
+.ctrl button,.btn,.seg button{font:600 14px Inter,system-ui,sans-serif;min-height:44px;border-radius:8px;border:1.5px solid var(--ctl);background:var(--panel);color:var(--ink);cursor:pointer}
+.ctrl output{text-align:center;font-weight:700}
+.ctrl.locked{color:var(--quiet)}
+.btn.pri{background:var(--co);border-color:var(--co);color:var(--co-ink);padding:0 16px}
+.btn{padding:0 14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:8px 12px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.kpi small{display:block;font-size:13px;color:var(--quiet);font-weight:600}
+.kpi b{display:block;font:700 clamp(26px,3vw,34px) "JetBrains Mono",ui-monospace,monospace;margin:2px 0}
+.kpi span{font-size:13.5px;color:var(--quiet);white-space:normal;overflow-wrap:anywhere}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px;font-weight:600}
+.ok{color:var(--go)}.bad{color:var(--no)}
+.diag{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px}
+.formula{font:500 14.5px "JetBrains Mono",ui-monospace,monospace;background:var(--soft);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
+.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:18px;position:relative}
+.lv{text-align:left;padding:12px;border-radius:12px;border:1.5px solid var(--ctl);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;display:grid;gap:2px;min-height:44px}
+.lv small{font-size:13px;color:var(--quiet)}.lv b{font-size:16px}
+.lv[aria-pressed=true]{border-color:var(--co);box-shadow:inset 0 -4px 0 var(--co);background:var(--soft)}
+.lvd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.lvd div{border-top:3px solid var(--co);padding-top:8px}.lvd small{display:block;font-size:13px;color:var(--quiet);font-weight:700}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{font-size:13px;color:var(--quiet);font-weight:700}
+td.r,th.r{text-align:right}
+tr.tot td,tr.tot th{border-top:1.5px solid var(--ink);font-weight:700}
+.badge{display:inline-flex;gap:5px;align-items:center;font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.b-g{color:var(--go);background:var(--go-bg)}.b-a{color:var(--wa);background:var(--wa-bg)}.b-r{color:var(--no);background:var(--no-bg)}
+.pool{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.st{border:1.5px solid var(--line);border-radius:12px;padding:14px;background:var(--panel)}
+.st h3{font-size:16px}.st .sub{font-size:13px;color:var(--quiet)}
+.cars{display:flex;flex-wrap:wrap;gap:3px;margin:10px 0;min-height:44px;align-content:flex-start}
+.cars i{width:12px;height:12px;border-radius:2px;background:var(--s-rent)}
+.cars i.f{background:var(--s-free)}.cars i.x{background:transparent;border:1.5px dashed var(--no)}
+.st dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:0;font-size:14px}.st dt{color:var(--quiet)}.st dd{margin:0;text-align:right;font-weight:700}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.slider label{font-weight:600;display:flex;justify-content:space-between;gap:10px}
+input[type=range]{width:100%;accent-color:var(--co);height:34px}
+.res{display:grid;gap:6px;font-size:15px}
+.res .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;border-bottom:1px solid var(--line);padding:4px 0}.res .row b{margin-left:auto}
+.res .row.t{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:700;padding-top:8px}
+.funnel{display:grid;gap:8px;margin-top:4px}
+.fr{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14.5px}
+.fr .b{height:22px;background:var(--soft);border-radius:4px;overflow:hidden}.fr .b i{display:block;height:100%}
+.fr .v{text-align:right;font-weight:700}
+.steps{counter-reset:s;display:grid;gap:10px;margin:16px 0 0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--co);color:var(--co-ink);font-weight:700}
+.steps b{display:block}
+.note{font-size:13.5px;color:var(--quiet);margin-top:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.foot{max-width:1240px;margin:0 auto;padding-bottom:32px;font-size:13.5px;color:var(--quiet)}
+a{color:var(--co)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+@media(max-width:1000px){.levels{grid-template-columns:repeat(3,minmax(0,1fr))}.lvd{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:1fr}}
+@media(max-width:860px){.top .in,.two,.sim{grid-template-columns:1fr}.pool{grid-template-columns:1fr}}
+@media(max-width:560px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.lvd,.kpis{grid-template-columns:1fr}.fr{grid-template-columns:minmax(0,1fr) 4em}.fr .b{grid-column:1/-1;grid-row:2}.ctrl{grid-template-columns:minmax(0,1fr) 44px 3.4em 44px}}
+@media(prefers-reduced-motion:reduce){.stbar i{transition:none}}
+</style>
+
+<header class="top gut">
+ <div class="in">
+  <div><span class="tag">Konzept · fiktive Beispieldaten</span>
+   <h1>Flottenauslastung steuern – vom Fahrzeugtag bis Deutschland</h1>
+   <p>Ein Status je Fahrzeug und Tag als gemeinsame Basis. Daraus lassen sich Fahrzeug, Station, Pool, Region und Deutschland konsistent auswerten – immer je Fahrzeuggruppe und zusammen mit der Nachfrage, die nicht bedient wurde.</p></div>
+  <div class="key" aria-label="Kernaussagen">
+   <span><b>1 ·</b> Kleinste Einheit ist der Fahrzeugtag mit genau einem Status.</span>
+   <span><b>2 ·</b> Jede Ebene beantwortet eine andere Steuerungsfrage.</span>
+   <span><b>3 ·</b> Auslastung ohne Abweisungen zeigt nur die halbe Nachfrage.</span>
+   <span><b>4 ·</b> 100 % ist kein Ziel – Reserve für Spitzen ist Teil der Planung.</span></div>
+ </div>
+</header>
+<nav aria-label="Abschnitte" class="gut"><div class="in"><a href="#basis">1 · Fahrzeugtag</a><a href="#ebenen">2 · Ebenen</a><a href="#gruppe">3 · Fahrzeuggruppe</a><a href="#pool">4 · Pool Hamburg</a><a href="#nachfrage">5 · Nachfrage</a><a href="#meldungen">6 · Ausnahmen</a><a href="#aufbau">7 · Aufbau</a><a href="#definitionen">8 · Definitionen</a></div></nav>
+
+<main class="gut">
+ <section class="s" id="basis" aria-labelledby="h1s">
+  <h2 id="h1s">1 · Die Basis: ein Status je Fahrzeug und Tag</h2>
+  <p class="lead">Jeder Tag eines Fahrzeugs in der Flotte bekommt genau einen Status. Die Summe der Status ist immer gleich der Zahl der Flottentage. Aus derselben Tabelle entstehen die finanzielle und die operative Auslastung.</p>
+  <div class="two">
+   <div>
+    <div class="stbar" id="stbar" role="img"></div>
+    <div class="legend" id="legend"></div>
+    <div class="ctrls" id="ctrls"></div>
+    <div class="seg" style="margin-top:12px" role="group" aria-label="Beispiele"><button data-pre="base" aria-pressed="true">Beispiel</button><button data-pre="shop">Werkstattstau</button><button data-pre="weak">Nachfrageschwäche</button></div>
+    <p class="check" id="chk"></p>
+   </div>
+   <div>
+    <div class="kpis"><div class="kpi"><small>Auslastung finanziell</small><b id="kFin"></b><span class="num" id="kFinF"></span></div><div class="kpi"><small>Auslastung operativ</small><b id="kOp"></b><span class="num" id="kOpF"></span></div></div>
+    <p class="diag" id="diag" aria-live="off"></p>
+    <div class="card" style="margin-top:12px"><h3>Warum zwei Kennzahlen?</h3><p style="font-size:15px">Steht ein Fahrzeug, weil es <b>nicht einsatzbereit</b> ist (Werkstatt, Aufbereitung, Transfer), liegt der Hebel in Instandhaltung und Operations. Steht es <b>einsatzbereit ohne Kunden</b>, liegt der Hebel bei Flottengröße, Verteilung und Preis. Die finanzielle Auslastung zeigt, wie das gebundene Kapital arbeitet; die operative, wie gut einsatzbereite Fahrzeuge genutzt werden.</p></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="s" id="ebenen" aria-labelledby="h2s">
+  <h2 id="h2s">2 · Fünf Ebenen, fünf Steuerungsfragen</h2>
+  <p class="lead">Alle Ebenen werden aus denselben Fahrzeugtagen aggregiert. So passen die Zahlen zwischen Station, Pool und Region zusammen.</p>
+  <div class="levels" role="group" aria-label="Ebene wählen" id="levels"></div>
+  <div class="lvd" id="lvd" aria-live="polite"></div>
+  <div class="two" style="margin-top:20px">
+   <div class="card"><h3>Aggregation: gewichten, nicht mitteln</h3><p class="formula">Auslastung(Ebene) = Σ vermietete Fahrzeugtage ÷ Σ Fahrzeugtage</p><p style="font-size:15px;margin-top:8px">Beispiel Pool Hamburg (Abschnitt 4): Der Durchschnitt der drei Stationsquoten (100 %, 95 %, 61 %) ergäbe <b class="num">85,2 %</b>. Richtig gewichtet sind es <b class="num">60 ÷ 72 = 83,3 %</b>, weil die Stationen unterschiedlich viele Fahrzeuge haben.</p></div>
+   <div class="card"><h3>Rhythmus der Steuerung</h3><div class="scroll"><table><thead><tr><th scope="col">Ebene</th><th scope="col">Rhythmus</th><th scope="col">Typische Verantwortung</th></tr></thead><tbody>
+    <tr><th scope="row">Fahrzeug</th><td>täglich</td><td>Station, Instandhaltung</td></tr><tr><th scope="row">Station</th><td>täglich, Flughafen stündlich</td><td>Stationsleitung</td></tr><tr><th scope="row">Pool</th><td>täglich / wöchentlich</td><td>Disposition</td></tr><tr><th scope="row">Region</th><td>wöchentlich / monatlich</td><td>Fleet Planning</td></tr><tr><th scope="row">Deutschland</th><td>monatlich / jährlich</td><td>Fleet Planning, Fleet Controlling</td></tr></tbody></table></div><p class="note">Zuordnung als Vorschlag; tatsächliche Rollen sind abzustimmen.</p></div>
+  </div>
+ </section>
+
+ <section class="s" id="gruppe" aria-labelledby="h3s">
+  <h2 id="h3s">3 · Immer je Fahrzeuggruppe</h2>
+  <p class="lead">Kunden buchen eine Gruppe, kein konkretes Fahrzeug. Eine gute Gesamtquote kann Engpässe in einer Gruppe und Überhänge in einer anderen verdecken.</p>
+  <div class="two">
+   <div class="scroll"><table><caption class="sr">Beispielstation nach Fahrzeuggruppe, ein Monat</caption><thead><tr><th scope="col">Gruppe</th><th scope="col" class="r">Fahrzeuge</th><th scope="col" class="r">Auslastung</th><th scope="col" class="r">Abweisungen</th><th scope="col">Lesart</th></tr></thead><tbody>
+    <tr><th scope="row">Kompakt</th><td class="r num">25</td><td class="r num">98 %</td><td class="r num">41</td><td><span class="badge b-r">▼ Engpass</span></td></tr>
+    <tr><th scope="row">SUV</th><td class="r num">15</td><td class="r num">60 %</td><td class="r num">0</td><td><span class="badge b-a">● Überhang</span></td></tr>
+    <tr class="tot"><th scope="row">Station gesamt</th><td class="r num">40</td><td class="r num">84 %</td><td class="r num">41</td><td>wirkt unauffällig</td></tr></tbody></table></div>
+   <div class="card"><h3>Was daraus folgt</h3><p style="font-size:15px">Gewichtet: (25 × 98 % + 15 × 60 %) ÷ 40 ≈ 84 %. Die Station braucht nicht mehr Fahrzeuge insgesamt, sondern einen anderen Mix: Kompaktwagen zuführen, SUV abgeben oder gezielt als Upgrade einsetzen. Upgrades lösen den Engpass kurzfristig, kosten aber Marge und verzerren die Nachfrage je Gruppe.</p><p class="note">Abweisungen trotz 98 % Monatsauslastung: Engpässe entstehen an einzelnen Tagen und Uhrzeiten, nicht im Monatsdurchschnitt.</p></div>
+  </div>
+ </section>
+
+ <section class="s" id="pool" aria-labelledby="h4s">
+  <h2 id="h4s">4 · Pool Hamburg: verteilen statt zukaufen</h2>
+  <p class="lead">Kompaktgruppe, Freitag. Der Pool hat insgesamt genug Fahrzeuge – aber am falschen Ort. Verschieben Sie Fahrzeuge von Stadt West zum Flughafen.</p>
+  <div class="pool" id="poolV"></div>
+  <div class="sim">
+   <div class="card"><div class="slider"><label for="tr">Transfer Stadt West → Flughafen <output class="num" id="trO"></output></label><input type="range" id="tr" min="0" max="11" step="1" value="0"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-tr="0">Zurücksetzen</button><button class="btn pri" data-tr="opt">Optimum zeigen</button></div>
+    <p class="note">Annahmen: Ø Mietdauer 3 Tage · Deckungsbeitrag 31 € je Vermiettag (45 € Erlös − 14 € nutzungsabhängige Kosten) · Transferkosten 35 € je Fahrzeug und Fahrt. Jede bediente Abweisung wird zu einer Anmietung. Eine spätere Rückführung ist nicht enthalten; wird sie nötig, verdoppeln sich die Transferkosten (bei 8 Fahrzeugen: 744 € − 560 € = +184 €).</p></div>
+   <div class="card"><h3>Wirkung im Pool</h3><div class="res" id="poolR"></div></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h3>Und Fahrzeuge zukaufen?</h3><p style="font-size:15px">Acht zusätzliche Fahrzeuge kosten rund 8 × 490 € = 3.920 € Halte- und Finanzierungskosten im Monat. Ein zusätzliches Fahrzeug lohnt sich erst ab etwa 490 € ÷ 31 € ≈ <b>16 Vermiettagen im Monat</b>. Für eine Wochenendspitze ist der Ausgleich im Pool meist günstiger – sofern Transferkapazität vorhanden ist.</p></div>
+ </section>
+
+ <section class="s" id="nachfrage" aria-labelledby="h5s">
+  <h2 id="h5s">5 · Die Nachfrage, die Auslastung nicht zeigt</h2>
+  <p class="lead">Auslastung misst, was vermietet wurde. Ob die Flotte richtig dimensioniert ist, zeigt erst der Vergleich mit Anfragen, Abweisungen und Upgrades.</p>
+  <div class="two">
+   <div><div class="funnel" id="funnel"></div><p class="note">Beispiel: Station Flughafen, Kompaktgruppe, eine Woche (fiktiv).</p></div>
+   <div class="card"><h3>Lesart</h3><ul style="margin:0;padding-left:18px;font-size:15px;display:grid;gap:6px">
+    <li>Die Auslastung sieht nur die <b>332 Anmietungen</b>.</li>
+    <li><b>46 Abweisungen</b> (11 % der Anfragen) bleiben unsichtbar, wenn sie nicht erfasst werden – eine hohe Auslastung wirkt dann gut, obwohl Umsatz verloren geht.</li>
+    <li><b>18 Upgrades</b> zeigen zusätzlichen Druck auf die Gruppe: die Nachfrage war höher, als die Gruppenauslastung nahelegt.</li>
+    <li>Stornos und No-Shows gehören in die Prognose (Überbuchungsregeln), nicht in die Flottengröße.</li></ul></div>
+  </div>
+ </section>
+
+ <section class="s" id="meldungen" aria-labelledby="h6s">
+  <h2 id="h6s">6 · Ausnahmemeldungen statt Berichte lesen</h2>
+  <p class="lead">Die Ebenen werden nicht täglich vollständig gelesen. Regeln melden Abweichungen an die verantwortliche Stelle. Schwellenwerte sind Beispiele und je Station, Gruppe und Saison zu kalibrieren.</p>
+  <div class="scroll" style="margin-top:14px"><table><thead><tr><th scope="col">Ebene</th><th scope="col">Regel (Beispiel)</th><th scope="col">Beispielmeldung</th><th scope="col">Empfänger</th></tr></thead><tbody>
+   <tr><th scope="row">Datenqualität</th><td>Statussumme ≠ Flottentage oder Tag ohne Status</td><td>„HH FD 1083: 2 Tage ohne Status“</td><td>Daten-/Analytics-Team</td></tr>
+   <tr><th scope="row">Fahrzeug</th><td>&gt; 5 Tage einsatzbereit ohne Anmietung</td><td>„HH FD 1052: 7 Tage frei, Stadt West“</td><td>Station, Disposition</td></tr>
+   <tr><th scope="row">Fahrzeug</th><td>&gt; 7 Tage Werkstatt</td><td>„HH FD 1021: 9 Tage Werkstatt, Teil fehlt“</td><td>Instandhaltung</td></tr>
+   <tr><th scope="row">Station</th><td>Abweisungsquote &gt; 5 % je Gruppe</td><td>„Flughafen Kompakt: 11 % Abweisungen“</td><td>Stationsleitung, Disposition</td></tr>
+   <tr><th scope="row">Pool</th><td>Spreizung der Auslastung &gt; 25 Prozentpunkte</td><td>„Pool HH Kompakt: 100 % vs. 61 %“</td><td>Disposition</td></tr>
+   <tr><th scope="row">Region</th><td>Prognose: Bedarf &gt; Bestand in 3 Wochen</td><td>„Region Nord SUV: −35 Fahrzeuge KW 2“</td><td>Fleet Planning</td></tr></tbody></table></div>
+ </section>
+
+ <section class="s" id="aufbau" aria-labelledby="h7s">
+  <h2 id="h7s">7 · Aufbau in fünf Schritten</h2>
+  <div class="two">
+   <ol class="steps">
+    <li><div><b>Status und Definitionen festlegen</b>Was zählt als einsatzbereit? Welche Auslastung gilt in welchem Bericht? Gemeinsam mit Fleet Controlling und Operations.</div></li>
+    <li><div><b>Quellen zum Fahrzeugtag zusammenführen</b>Mietverträge und Reservierungen, Werkstatt und Schäden, Transfers, Telematik (Kilometer), Vertragsdaten.</div></li>
+    <li><div><b>Datenqualität sichern</b>Genau ein Status je Fahrzeug und Tag; Summe gleich Flottenbestand; unplausible Daten als Prüffälle markieren.</div></li>
+    <li><div><b>Ebenen-Sichten und Ausnahmemeldungen</b>Fahrzeug, Station, Pool, Region, Deutschland – je Fahrzeuggruppe, mit Abweisungen.</div></li>
+    <li><div><b>Prognose ergänzen</b>Nachfrage je Station, Gruppe und Woche, um vom Erklären zum Planen zu kommen.</div></li></ol>
+   <div class="card"><h3>Datenmodell: Fahrzeugtag (Beispiel)</h3><div class="scroll"><table><thead><tr><th scope="col">Datum</th><th scope="col">Fahrzeug</th><th scope="col">Station</th><th scope="col">Gruppe</th><th scope="col">Status</th><th scope="col">Quelle</th></tr></thead><tbody>
+    <tr><td class="num">05.12.</td><td class="num">HH FD 1034</td><td>Flughafen</td><td>Kompakt</td><td>vermietet</td><td>Mietvertrag</td></tr>
+    <tr><td class="num">05.12.</td><td class="num">HH FD 1021</td><td>Hbf</td><td>Kompakt</td><td>Werkstatt</td><td>Werkstattauftrag</td></tr>
+    <tr><td class="num">05.12.</td><td class="num">HH FD 1052</td><td>Stadt West</td><td>Kompakt</td><td>verfügbar</td><td>Stationsbestand</td></tr></tbody></table></div>
+    <p class="note">Weitere Felder: Pool, Region, Kilometerstand, Vertragsart, Zeitstempel. Je Tag ein Status; bei Wechseln am selben Tag gilt eine festgelegte Regel (z. B. Status um 12:00 Uhr).</p></div>
+  </div>
+ </section>
+
+ <section class="s" id="definitionen" aria-labelledby="h8s">
+  <h2 id="h8s">8 · Definitionen und offene Fragen</h2>
+  <div class="grid3">
+   <div class="card"><h3>Kennzahlen</h3><dl style="margin:0;display:grid;gap:8px;font-size:15px"><div><dt><b>Auslastung finanziell</b></dt><dd style="margin:0">vermietete Tage ÷ Flottentage</dd></div><div><dt><b>Auslastung operativ</b></dt><dd style="margin:0">vermietete Tage ÷ einsatzbereite Tage (vermietet + verfügbar)</dd></div><div><dt><b>Abweisungsquote</b></dt><dd style="margin:0">Abweisungen ÷ Anfragen</dd></div></dl></div>
+   <div class="card"><h3>Öffentliche Referenz</h3><p style="font-size:15px">Die Europcar Mobility Group weist für 2025 eine finanzielle Auslastung von <b class="num">76,6 %</b> aus (Gruppe, nicht Deutschland; eigene Definition). Plausibel mit 75,2 Mio. Miettagen ÷ (269.000 Fahrzeuge × 365).</p><p class="note">Quelle: <a href="https://www.europcar-mobility-group.com/financial/documents/69f37c88e6219712096522.pdf">Management Report 2025</a></p></div>
+   <div class="card"><h3>Offene Fragen zur Abstimmung</h3><ul style="margin:0;padding-left:18px;font-size:15px;display:grid;gap:6px"><li>Auf welcher Ebene wird die Flotte heute vorrangig gesteuert?</li><li>Wie werden Abweisungen und Upgrades erfasst?</li><li>Welche Auslastungsdefinition gilt in welchem Bericht?</li></ul></div>
+  </div>
+ </section>
+</main>
+<p class="foot gut">Konzept zur Interviewvorbereitung. Alle Fahrzeuge, Stationen, Mengen, Schwellenwerte und Kostensätze sind fiktive Beispiele, sofern nicht als öffentliche Quelle gekennzeichnet. Es beschreibt keine bestehenden Systeme oder Prozesse eines Vermieters.</p>
+<div class="sr" role="status" id="live"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pct=v=>(v*100).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';
+const eur=v=>(v>0?'+':v<0?'−':'±')+Math.abs(Math.round(v)).toLocaleString('de-DE')+' €';
+let lt;const live=t=>{clearTimeout(lt);lt=setTimeout(()=>{$('live').textContent=t},600)};
+/* 1 · Fahrzeugtag */
+const TOT=304;
+const ST=[['rent','vermietet','var(--s-rent)'],['free','verfügbar (frei oder reserviert)','var(--s-free)'],['prep','Aufbereitung','var(--s-prep)'],['trans','Transfer','var(--s-trans)'],['shop','Werkstatt / Schaden','var(--s-shop)']];
+const PRE={base:{rent:228,prep:14,trans:6,shop:12},shop:{rent:213,prep:14,trans:6,shop:27},weak:{rent:188,prep:14,trans:6,shop:12}};
+let D={...PRE.base};
+const free=()=>TOT-D.rent-D.prep-D.trans-D.shop;
+function drawBasis(){const v={...D,free:free()};
+ $('stbar').innerHTML=ST.map(s=>`<i class="${s[0]==='free'?'free':''}" style="flex:${v[s[0]]};background:${s[2]}" title="${s[1]}: ${v[s[0]]}">${v[s[0]]>=18?v[s[0]]:''}</i>`).join('');
+ $('stbar').setAttribute('aria-label',ST.map(s=>`${s[1]} ${v[s[0]]} Tage`).join(', ')+`, gesamt ${TOT}`);
+ $('legend').innerHTML=ST.map(s=>`<span><i class="sw" style="background:${s[2]}"></i>${s[1]}</span>`).join('');
+ $('ctrls').innerHTML=ST.map(s=>s[0]==='free'?`<div class="ctrl locked"><span class="lab"><i class="sw" style="background:${s[2]}"></i>${s[1]}</span><span></span><output class="num">${v.free}</output><span style="font-size:13px">Rest</span></div>`:
+  `<div class="ctrl"><span class="lab" id="l-${s[0]}"><i class="sw" style="background:${s[2]}"></i>${s[1]}</span><button data-k="${s[0]}" data-d="-1" aria-label="${s[1]}: einen Tag weniger">−</button><output class="num" aria-labelledby="l-${s[0]}">${v[s[0]]}</output><button data-k="${s[0]}" data-d="1" aria-label="${s[1]}: einen Tag mehr" ${v.free<=0?'disabled':''}>+</button></div>`).join('');
+ const ready=D.rent+v.free,nr=D.prep+D.trans+D.shop;
+ $('kFin').textContent=pct(D.rent/TOT);$('kFinF').textContent=`${D.rent} ÷ ${TOT} Flottentage`;
+ $('kOp').textContent=pct(ready?D.rent/ready:0);$('kOpF').textContent=`${D.rent} ÷ ${ready} einsatzbereite Tage`;
+ $('chk').innerHTML=`<span class="ok">✓</span> Statussumme ${D.rent+v.free+nr} = ${TOT} Flottentage`;
+ const sNR=nr/TOT,sF=v.free/TOT;
+ $('diag').innerHTML=`<b>Nicht einsatzbereit:</b> ${nr} Tage (${pct(sNR)}) · <b>einsatzbereit ohne Kunden:</b> ${v.free} Tage (${pct(sF)}). `+(sNR>sF?'Größter Hebel: Werkstatt-, Aufbereitungs- und Transferzeiten verkürzen (Instandhaltung, Operations).':'Größter Hebel: Nachfrage, Verteilung im Pool oder Flottengröße (Disposition, Fleet Planning, Preis).');
+ live(`Finanzielle Auslastung ${pct(D.rent/TOT)}, operative Auslastung ${pct(D.rent/ready)}.`)}
+/* 2 · Ebenen */
+const LV=[['Fahrzeug','Warum steht dieses Fahrzeug?','Tage je Status, Standtage, Kilometer vs. Vertrag','Rotation, Werkstatt, früheres Defleet'],
+ ['Station','Passt die Kapazität heute und diese Woche zur Nachfrage?','Auslastung je Gruppe, Abweisungen, freie Reserve','Zuteilung, Transferanforderung, Personal'],
+ ['Pool','Ist die Flotte zwischen den Stationen richtig verteilt?','Auslastungsspreizung, Einwegmieten, Transfers','Flottenausgleich zwischen Stationen'],
+ ['Region','Wie viele Fahrzeuge braucht die nächste Saison?','Auslastung je Woche, Nachfrageprognose','Ein- und Aussteuerung, Verteilung auf Städte'],
+ ['Deutschland','Flottengröße, Budget und Vertragsmix?','Finanzielle Auslastung, Kosten je Fahrzeug und Monat, TCO','Jahresplan, Einkaufsvolumen, Buyback vs. At-risk']];
+let lvSel=1;
+function drawLevels(){$('levels').innerHTML=LV.map((l,i)=>`<button class="lv" data-lv="${i}" aria-pressed="${i===lvSel}"><small>Ebene ${i+1}</small><b>${l[0]}</b></button>`).join('');
+ const l=LV[lvSel];$('lvd').innerHTML=`<div><small>Frage</small>${l[1]}</div><div><small>Kennzahlen</small>${l[2]}</div><div><small>Entscheidung</small>${l[3]}</div><div><small>Immer dabei</small>je Fahrzeuggruppe · aus denselben Fahrzeugtagen</div>`}
+/* 4 · Pool */
+const POOL=[{n:'Flughafen',cars:24,dem:32},{n:'Hauptbahnhof',cars:20,dem:19},{n:'Stadt West',cars:28,dem:17}];
+const DUR=3,DB=31,TC=35;let T=0;
+const OPT=()=>DUR*DB>TC?Math.max(0,Math.min(POOL[0].dem-POOL[0].cars,POOL[2].cars-POOL[2].dem)):0;
+function drawPool(){const c=[POOL[0].cars+T,POOL[1].cars,POOL[2].cars-T];
+ const S=POOL.map((p,i)=>{const rent=Math.min(p.dem,c[i]);return{...p,cars:c[i],rent,turn:Math.max(0,p.dem-c[i]),free:Math.max(0,c[i]-p.dem),u:rent/c[i]}});
+ $('poolV').innerHTML=S.map(s=>{const lab=s.turn>0?'<span class="badge b-r">▼ Abweisungen</span>':s.free>3?'<span class="badge b-a">● Überhang</span>':'<span class="badge b-g">▲ ausgeglichen</span>';
+  return `<div class="st"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><h3>${s.n}</h3>${lab}</div><p class="sub">${s.cars} Fahrzeuge · Nachfrage ${s.dem}</p>
+  <div class="cars" role="img" aria-label="${s.rent} vermietet, ${s.free} frei, ${s.turn} Abweisungen">${'<i></i>'.repeat(s.rent)}${'<i class="f"></i>'.repeat(s.free)}${'<i class="x"></i>'.repeat(s.turn)}</div>
+  <dl><dt>Auslastung</dt><dd class="num">${pct(s.u)}</dd><dt>Abweisungen</dt><dd class="num">${s.turn}</dd><dt>frei</dt><dd class="num">${s.free}</dd></dl></div>`}).join('')+
+  `<div class="legend" style="grid-column:1/-1;margin:0"><span><i class="sw" style="background:var(--s-rent)"></i>vermietet</span><span><i class="sw" style="background:var(--s-free)"></i>frei</span><span><i class="sw" style="border:1.5px dashed var(--no)"></i>Abweisung (kein Fahrzeug)</span></div>`;
+ const rec=S[0].rent-POOL[0].cars>0?Math.min(T,POOL[0].dem-POOL[0].cars):0,gain=rec*DUR*DB,cost=T*TC,net=gain-cost;
+ const tr=S.reduce((a,s)=>a+s.rent,0),tc=S.reduce((a,s)=>a+s.cars,0),tt=S.reduce((a,s)=>a+s.turn,0);
+ $('poolR').innerHTML=`<div class="row"><span>Auslastung Pool (gewichtet)</span><b class="num">${tr} ÷ ${tc} = ${pct(tr/tc)}</b></div><div class="row"><span>Abweisungen im Pool</span><b class="num">${tt}</b></div>
+  <div class="row"><span>Zusätzliche Anmietungen</span><b class="num">${rec} × ${DUR} Tage × ${DB} € = ${eur(gain)}</b></div><div class="row"><span>Transferkosten</span><b class="num">${T} × ${TC} € = ${eur(-cost)}</b></div>
+  <div class="row t"><span>Nettoeffekt</span><b class="num" style="color:${net>0?'var(--go)':net<0?'var(--no)':'inherit'}">${eur(net)}</b></div>
+  <p class="note" style="margin:4px 0 0">${T===0?'Ohne Ausgleich: 8 Abweisungen am Flughafen, 11 freie Fahrzeuge in Stadt West.':T<OPT()?`Jedes weitere Fahrzeug bis ${OPT()} bringt ${DUR*DB} € Beitrag bei ${TC} € Transferkosten.`:T===OPT()?`<b>Optimum:</b> alle Abweisungen bedient, Stadt West behält ${POOL[2].cars-T-POOL[2].dem} Fahrzeuge Reserve.`:`Mehr als ${OPT()} Fahrzeuge erzeugen nur Transferkosten – der Flughafen hat dann freie Fahrzeuge.`}</p>`;
+ $('trO').textContent=`${T} Fahrzeuge`;$('tr').value=T;$('tr').setAttribute('aria-valuetext',`${T} Fahrzeuge, Nettoeffekt ${eur(net)}`);
+ live(`${T} Fahrzeuge verschoben. Abweisungen ${tt}. Nettoeffekt ${eur(net)}.`)}
+/* 5 · Funnel */
+const F=[['Anfragen',420,'var(--s-free)'],['davon ohne Verfügbarkeit (Abweisungen)',46,'var(--no)'],['Reservierungen',374,'var(--s-rent)'],['Stornos und No-Shows',42,'var(--quiet)'],['Anmietungen',332,'var(--s-rent)'],['davon Upgrades',18,'var(--s-trans)']];
+$('funnel').innerHTML=F.map(f=>`<div class="fr"><span>${f[0]}</span><span class="b"><i style="width:${f[1]/420*100}%;background:${f[2]}"></i></span><span class="v num">${f[1]}</span></div>`).join('');
+/* events */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.k){const k=b.dataset.k,d=+b.dataset.d;if(d>0&&free()<=0)return;if(D[k]+d<0)return;D[k]+=d;document.querySelectorAll('[data-pre]').forEach(x=>x.setAttribute('aria-pressed','false'));drawBasis();const f=document.querySelector(`[data-k="${k}"][data-d="${d}"]`);if(f&&!f.disabled)f.focus();else{const g=document.querySelector(`[data-k="${k}"][data-d="-1"]`);if(g)g.focus()}return}
+ if(b.dataset.pre){D={...PRE[b.dataset.pre]};document.querySelectorAll('[data-pre]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawBasis();b.focus();return}
+ if(b.dataset.lv){lvSel=+b.dataset.lv;drawLevels();document.querySelector(`[data-lv="${lvSel}"]`).focus();return}
+ if(b.dataset.tr){T=b.dataset.tr==='opt'?OPT():0;drawPool();$('tr').focus();return}});
+$('tr').addEventListener('input',e=>{T=+e.target.value;drawPool()});
+drawBasis();drawLevels();drawPool();
+}
+</script>
+</body></html>

@@ -39,3 +39,4 @@ Expected URLs *after deployment*, not yet verified:
 - Do not assume Drive file previews execute JavaScript.
 
 - **Vermietcheck am Counter (concept):** [`vermietcheck-konzept/`](vermietcheck-konzept/) · live: https://jorgeaguilarsalas.github.io/case-interactives/vermietcheck-konzept/ — counter decision screen with risk-adjusted contribution per additional rental day (neutral concept, fictional data).
+- **Flottenauslastung steuern (concept):** [`auslastung-konzept/`](auslastung-konzept/) · live: https://jorgeaguilarsalas.github.io/case-interactives/auslastung-konzept/ — utilisation from vehicle-day to Germany (neutral concept, fictional data).
