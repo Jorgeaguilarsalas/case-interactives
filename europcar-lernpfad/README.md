@@ -118,6 +118,8 @@ Content follows the chat explanation with external audit 7 (5 Dec 2026) applied.
 
 **v10 (6 Dec 2026, readability fix requested by Jorge):** cost group cards simplified — each group has a short Spanish sentence on what it means (e.g. "Corre aunque el coche esté parado"), each line shows name and amount on one row with a short "depende de: …" in Spanish and the area as a coloured dot; detailed German notes moved to the tooltip; behaviour view in a 2 × 2 grid on desktop.
 
+**v11 (6 Dec 2026, requested by Jorge):** German terms added next to the Spanish labels in topic 3 (muted italic, no layout change): result bar (Kosten je Monat, Kosten je Vermiettag, Fahrzeugergebnis), section titles, legend (Vermiettage, ausgefallene Vermiettage, nicht vermietete Fahrzeugtage), slider (Vermiettage), toggle (Kostenart / Kostenverhalten), group headers (Haltekosten, Betriebskosten, Finanzierung, zeitabhängig, nutzungsabhängig, gemischt, einmalig), each line's description and driver, and the day bars (Kosten je Vermiettag, Tageserlös).
+
 ## Rules for content
 
 - **Illustrative figures.** All example numbers are invented to explain the mechanism. They are not Europcar, Nexio Fleet or customer data.

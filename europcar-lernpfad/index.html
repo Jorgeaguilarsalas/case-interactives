@@ -202,6 +202,13 @@ details.ex p{font-size:14px}
 .grp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 .gc{border:1px solid var(--line);border-top:4px solid;border-radius:10px;padding:10px 12px;background:var(--bg)}
 .gc .gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.gc .gh b{font-size:16px}
+.de{color:var(--quiet);font-style:italic;font-weight:400}
+button[aria-pressed=true] .de{color:inherit;opacity:.85}
+.rbar .rde{display:block;font-size:12.5px;margin-top:1px;hyphens:manual;overflow-wrap:anywhere}
+.gc .gh .gde{display:block;font-size:13.5px;margin-top:1px}.drow .dde{display:block;font-size:13px}
+@media(max-width:620px){.rbar .rde{font-size:11.5px}}
+.drow{grid-template-columns:minmax(0,13em) minmax(0,1fr) 6.5em!important}
+@media(max-width:620px){.drow{grid-template-columns:minmax(0,1fr) 6em!important}}
 .gc .gx{margin:2px 0 0;font-size:14px;color:var(--quiet)}.gc .gx span{font-style:italic}
 .gc ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:0}
 .gc li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
@@ -472,8 +479,9 @@ const KS={base:{n:'Caso base',rented:228,shop:0,L:'base'},more:{n:'Solo más dí
 const KG={acct:[['hold','Tenencia','Fleet Holding Costs','var(--ec)'],['op','Operación','Fleet Operating Costs','var(--flow)'],['fin','Financiación','separada en el ejemplo','light-dark(#5b5b5b,#b5b5b5)']],
  beh:[['time','⏱ Tiempo','zeitabhängig','var(--gate)'],['use','🛣 Uso','nutzungsabhängig','var(--flow)'],['mix','⏱🛣 Mixto','mehrere Treiber: Zeit, Kilometer, Zustand, Risiko','var(--leak)'],['once','1× Único','einmalig','light-dark(#6b5fb5,#a99ff0)']]};
 const MONTHS=[30,31,30,31,30,31,30,31,30,30];
-const KN={wv:['25.000 € → recompra 21.000 €','tiempo, km, estado y mercado'],ein:['entrada en flota, repartida en 10 meses','se paga una vez, al entrar'],fin:['3 % sobre ø 23.000 €, 10 meses','tiempo y capital'],ver:['seguro del coche','sobre todo tiempo; una parte, daños'],bet:['limpieza, traslados, comisiones','uso, reservas o ingresos'],war:['taller y mantenimiento','uso y tiempo'],sch:['daños menos lo recuperado del cliente','uso y riesgo'],rk:['descuentos 800 € + devolución tarde 300 €','estado, km y plazos']};
-const KGX={hold:'Lo que cuesta tener el coche.',op:'Lo que cuesta usarlo y alquilarlo.',fin:'Financiar la compra (simplificado).',time:'Corre aunque el coche esté parado.',use:'Sube cuando el coche se alquila más.',mix:'Varios factores a la vez: tiempo, km, estado o riesgo.',once:'Se paga una sola vez.'};
+const KN={wv:['25.000 € → recompra 21.000 €','tiempo, km, estado y mercado','Kaufpreis → Rückkaufpreis','zeit-, kilometer- und restwertabhängig'],ein:['entrada en flota, repartida en 10 meses','se paga una vez, al entrar','Einflottungskosten','einmalig'],fin:['3 % sobre ø 23.000 €, 10 meses','tiempo y capital','Finanzierungskosten','zeit- und kapitalabhängig'],ver:['seguro del coche','sobre todo tiempo; una parte, daños','Kfz-Versicherung','überwiegend zeitabhängig'],bet:['limpieza, traslados, comisiones','uso, reservas o ingresos','Reinigung, Transfers, Provisionen','nutzungs-, buchungs- oder umsatzabhängig'],war:['taller y mantenimiento','uso y tiempo','Werkstatt und Wartung','nutzungs- und zeitabhängig'],sch:['daños menos lo recuperado del cliente','uso y riesgo','Schäden abzüglich Weiterbelastung','nutzungs- und risikobezogen'],rk:['descuentos 800 € + devolución tarde 300 €','estado, km y plazos','Rückgabeabzüge + verspätete Rückgabe','Zustand, Kilometer, Fristen']};
+const KGX={hold:'Lo que cuesta tener el coche (Fleet Holding Costs).',op:'Lo que cuesta usarlo y alquilarlo (Fleet Operating Costs).',fin:'Financiar la compra (simplificado, separada en el ejemplo).',time:'Corre aunque el coche esté parado.',use:'Sube cuando el coche se alquila más.',mix:'Varios factores a la vez: tiempo, km, estado o riesgo.',once:'Se paga una sola vez.'};
+const KGD={hold:'Haltekosten',op:'Betriebskosten',fin:'Finanzierung',time:'zeitabhängig',use:'nutzungsabhängig',mix:'gemischt: Zeit, Kilometer, Zustand, Risiko',once:'einmalig'};
 let K={s:'base',rented:228,shop:0,L:'base',view:'acct'};
 const e2=x=>x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 function kcalc(){const L=KL[K.L];const tot=L.reduce((a,l)=>a+l[4],0);const rev=K.rented*45;return{L,tot,rev,res:rev-tot,day:tot/K.rented,mon:tot/10}}
@@ -492,15 +500,15 @@ function kupd(){const c=kcalc();
  const idle=304-K.rented-K.shop;const pc=v=>Math.round(v/304*100);
  $('agg').innerHTML=`<i class="r" style="flex:${K.rented}"><span>${K.rented} · ${pc(K.rented)} %</span></i>${K.shop?`<i class="w" style="flex:${K.shop}"></i>`:''}<i class="i" style="flex:${idle}"><span>${idle} · ${pc(idle)} %</span></i>`;
  $('cal').innerHTML=calHTML();$('cal').setAttribute('aria-label',`Calendario de 304 días: ${K.rented} alquilados, ${K.shop} en taller, ${idle} disponibles sin alquilar`);
- $('calLg').innerHTML=`<span><i class="c r"></i>${K.rented} alquilados</span>${K.shop?`<span><i class="c w"></i>${K.shop} alquileres previstos perdidos por taller</span>`:''}<span><i class="c i"></i>${idle} disponibles sin alquilar</span><span class="note" style="margin:0">De 304 días disponibles, solo los verdes generan ingresos.</span>`;
+ $('calLg').innerHTML=`<span><i class="c r"></i>${K.rented} alquilados <span class="de" lang="de">(Vermiettage)</span></span>${K.shop?`<span><i class="c w"></i>${K.shop} alquileres previstos perdidos por taller <span class="de" lang="de">(ausgefallene Vermiettage)</span></span>`:''}<span><i class="c i"></i>${idle} disponibles sin alquilar <span class="de" lang="de">(nicht vermietete Fahrzeugtage)</span></span><span class="note" style="margin:0">De 304 días disponibles, solo los verdes generan ingresos.</span>`;
  const G=KG[K.view];const gs=G.map(g=>[g,c.L.filter(l=>(K.view==='acct'?l[5]:l[6])===g[0])]);
  $('stk').innerHTML=gs.filter(x=>x[1].length).map(([g,ls])=>{const v=ls.reduce((a,l)=>a+l[4],0);return `<i style="flex:${v};background:${g[3]}" title="${g[1]}">${v/c.tot>.1?fmt(Math.round(v/10))+' €':''}</i>`}).join('');
- $('grp').className='grp '+K.view;$('grp').innerHTML=gs.filter(x=>x[1].length).map(([g,ls])=>{const v=ls.reduce((a,l)=>a+l[4],0);return `<div class="gc" style="border-top-color:${g[3]}"><div class="gh"><b>${g[1]}</b><span class="num">${fmt(Math.round(v/10))} €/mes</span></div><p class="gx">${KGX[g[0]]} <span lang="de">${g[2]}</span></p><ul>${ls.map(l=>`<li title="${l[3]}"><span class="dot" style="background:${AC[l[1]]}" aria-hidden="true"></span><span class="ln"><b lang="de">${l[2]}</b><small>${K.view==='acct'?KN[l[0]][0]:'depende de: '+KN[l[0]][1]} · ${AN[l[1]]}</small></span><span class="num">${fmt(Math.round(l[4]/10))} €</span></li>`).join('')}</ul></div>`}).join('');
+ $('grp').className='grp '+K.view;$('grp').innerHTML=gs.filter(x=>x[1].length).map(([g,ls])=>{const v=ls.reduce((a,l)=>a+l[4],0);return `<div class="gc" style="border-top-color:${g[3]}"><div class="gh"><b>${g[1]}<span class="de gde" lang="de">${KGD[g[0]]}</span></b><span class="num">${fmt(Math.round(v/10))} €/mes</span></div><p class="gx">${KGX[g[0]]}</p><ul>${ls.map(l=>`<li title="${l[3]}"><span class="dot" style="background:${AC[l[1]]}" aria-hidden="true"></span><span class="ln"><b lang="de">${l[2]}</b><small>${K.view==='acct'?KN[l[0]][0]+' <span class="de" lang="de">('+KN[l[0]][2]+')</span>':'depende de: '+KN[l[0]][1]+' <span class="de" lang="de">('+KN[l[0]][3]+')</span>'} · ${AN[l[1]]}</small></span><span class="num">${fmt(Math.round(l[4]/10))} €</span></li>`).join('')}</ul></div>`}).join('');
  document.querySelectorAll('[data-kv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kv===K.view));
  const hold=c.L.filter(l=>l[5]==='hold').reduce((a,l)=>a+l[4],0),op=c.L.filter(l=>l[5]==='op').reduce((a,l)=>a+l[4],0),fn=600,mx=Math.max(50,c.day*1.08,45*1.08),P=v=>v/mx*100;
- $('dayv').innerHTML=`<div class="drow"><span>Coste por día alquilado</span><div class="dtr"><i style="width:${P(hold/K.rented)}%;background:var(--ec)"></i><i style="width:${P(op/K.rented)}%;background:var(--flow)"></i><i style="width:${P(fn/K.rented)}%;background:light-dark(#5b5b5b,#b5b5b5)"></i></div><b class="num">${e2(c.day)}</b></div>
-  <div class="drow"><span>Ingreso por día alquilado</span><div class="dtr"><i style="width:${P(45)}%;background:var(--gate)"></i></div><b class="num">45,00 €</b></div>
-  <p class="note">Tenencia ${e2(hold/K.rented)} · operación ${e2(op/K.rented)} · financiación ${e2(fn/K.rented)} por día alquilado. (45 € − ${e2(c.day)}) × ${K.rented} días = <b>${eur(c.res)}</b>.</p>`;
+ $('dayv').innerHTML=`<div class="drow"><span>Coste por día alquilado <span class="de dde" lang="de">Kosten je Vermiettag</span></span><div class="dtr"><i style="width:${P(hold/K.rented)}%;background:var(--ec)"></i><i style="width:${P(op/K.rented)}%;background:var(--flow)"></i><i style="width:${P(fn/K.rented)}%;background:light-dark(#5b5b5b,#b5b5b5)"></i></div><b class="num">${e2(c.day)}</b></div>
+  <div class="drow"><span>Ingreso por día alquilado <span class="de dde" lang="de">Tageserlös</span></span><div class="dtr"><i style="width:${P(45)}%;background:var(--gate)"></i></div><b class="num">45,00 €</b></div>
+  <p class="note">Tenencia <span class="de" lang="de">(Haltekosten)</span> ${e2(hold/K.rented)} · operación <span class="de" lang="de">(Betriebskosten)</span> ${e2(op/K.rented)} · financiación <span class="de" lang="de">(Finanzierung)</span> ${e2(fn/K.rented)} por día alquilado. (45 € − ${e2(c.day)}) × ${K.rented} días = <b>${eur(c.res)}</b>.</p>`;
  document.querySelectorAll('.presets [data-ks]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ks===K.s));
  const sl=$('kSl');if(sl){sl.value=K.rented;const vt=K.rented+' días alquilados ('+Math.round(K.rented/304*100)+' %)';$('kSlo').textContent=vt;sl.setAttribute('aria-valuetext',vt)}
  clearTimeout(window.__kt);window.__kt=setTimeout(()=>{const e=$('kst');if(e)e.textContent=`Coste por mes ${fmt(Math.round(c.mon))} euros. Coste por día alquilado ${e2(c.day)}. Resultado ${eur(c.res)}.`},700)}
@@ -508,20 +516,20 @@ function vK(){
  $('board').innerHTML=`<div class="illu" role="note"><span aria-hidden="true">⚠️</span><span>Ejemplo ilustrativo del tema 1 (buyback, 10 meses). Las cifras públicas, plegadas abajo, son del grupo Europcar, no de Alemania.</span></div>
  <h3 class="q">¿Cuánto cuesta el coche al mes y cada día que está alquilado?</h3>
  <p class="qs" lang="de">Fahrzeugkosten je Vermiettag = berücksichtigte Fahrzeugkosten ÷ tatsächlich vermietete Tage</p>
- <div class="rbar" aria-label="Resultados"><div><small><span class="lg">Coste </span>por mes</small><b id="kM"></b></div><div><small><span class="lg">Coste </span>por día alquilado</small><b id="kD"></b></div><div class="d"><small><span class="lg">Resultado </span>10 meses</small><b id="kR"></b></div></div>
+ <div class="rbar" aria-label="Resultados"><div><small><span class="lg">Coste </span>por mes</small><b id="kM"></b><span class="de rde" lang="de">Kosten je Monat</span></div><div><small><span class="lg">Coste </span>por día alquilado</small><b id="kD"></b><span class="de rde" lang="de">Kosten je Vermiettag</span></div><div class="d"><small><span class="lg">Resultado </span>10 meses</small><b id="kR"></b><span class="de rde" lang="de">Fahrzeug&shy;ergebnis</span></div></div>
  <div id="kst" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></div>
  <div class="presets" style="margin-top:12px">${Object.entries(KS).map(([k,v])=>`<button data-ks="${k}" aria-pressed="false">${v.n}</button>`).join('')}</div>
  <p class="why" id="kExp"></p>
- <h3 class="sec" id="kSec1" tabindex="-1">1 · ¿Qué cambia al alquilar más días?</h3>
+ <h3 class="sec" id="kSec1" tabindex="-1">1 · ¿Qué cambia al alquilar más días? · <span lang="de">Was ändert sich bei mehr Vermiettagen?</span></h3>
  <div class="agg" id="agg" aria-hidden="true"></div><div class="callg" id="calLg"></div>
  <details class="ex"><summary>Ver los 304 días</summary><div class="cal" id="cal" role="img"></div><p class="note">Ilustrativo: la posición de cada día no representa fechas reales. El taller se muestra como un bloque continuo.</p></details>
- <div class="lev" style="margin-top:10px"><div class="rg"><label for="kSl" style="cursor:default">Días alquilados</label><input type="range" id="kSl" min="150" max="300" step="1" value="228"><output id="kSlo"></output></div><small>Control de sensibilidad: solo cambia el denominador (costes constantes de 8.600 €, 45 € por día). No simula costes variables, demanda ni mercado.</small></div>
+ <div class="lev" style="margin-top:10px"><div class="rg"><label for="kSl" style="cursor:default">Días alquilados <span class="de" lang="de">· Vermiettage</span></label><input type="range" id="kSl" min="150" max="300" step="1" value="228"><output id="kSlo"></output></div><small>Control de sensibilidad: solo cambia el denominador (costes constantes de 8.600 €, 45 € por día). No simula costes variables, demanda ni mercado.</small></div>
  <h3 class="sec">2 · ¿De qué se compone el coste mensual? · <span lang="de">Kostenstruktur je Fahrzeug und Monat</span></h3>
- <div class="seg" role="group" aria-label="Agrupar costes"><button data-kv="acct">¿Dónde se contabiliza?</button><button data-kv="beh">¿De qué depende?</button></div>
+ <div class="seg" role="group" aria-label="Agrupar costes"><button data-kv="acct">¿Dónde se contabiliza? <span class="de" lang="de">· Kostenart</span></button><button data-kv="beh">¿De qué depende? <span class="de" lang="de">· Kostenverhalten</span></button></div>
  <div class="stk" id="stk" aria-hidden="true"></div>
  <div class="grp" id="grp"></div>
  <p class="note">Tenencia / operación es la clasificación contable (Europcar incluye la Einflottung en Fleet Holding Costs). Tiempo / uso es cómo se comporta el coste. No son lo mismo.</p>
- <h3 class="sec">3 · ¿Alcanza el ingreso de cada día alquilado?</h3>
+ <h3 class="sec">3 · ¿Alcanza el ingreso de cada día alquilado? · <span lang="de">Deckt der Tageserlös die Kosten?</span></h3>
  <div id="dayv"></div>
  <p class="note" lang="de">Eine höhere Auslastung verteilt fixe Kosten auf mehr Vermiettage. Zusätzliche variable Kosten, Verschleiß und Veränderungen im Tageserlös können den wirtschaftlichen Vorteil jedoch begrenzen oder aufheben.</p>
  <h3 class="sec">Interviewtraining</h3>
