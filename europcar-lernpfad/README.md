@@ -124,6 +124,15 @@ Content follows the chat explanation with external audit 7 (5 Dec 2026) applied.
 
 **v13 (6 Dec 2026):** topic 3 shows a "TCO je Fahrzeug" card under the result bar (TCO over the 10-month holding period = holding 4,300 € + operating 3,700 € + financing 600 € = 8,600 € → 860 €/month → 37.72 €/rental day; updates with each scenario, e.g. 11,900 € in the topic-1 scenario), a line separating Haltedauer / Haltekosten / TCO, a note that the TCO scope is agreed with Fleet Controlling, and a German phrase in Interviewtraining.
 
+### Topic 5 in detail: Repair & Recovery (since v14, in audit)
+
+Added because Stefan named "Flotteneinkauf, Repair, Recovery" in R1 and the job ad names "Reparaturkosten, Standzeiten".
+- **Sticky bar:** days in workshop (Werkstattstandzeit), Recovery-Quote, effect per car vs base.
+- **Repair:** 12-day workshop timeline by step (diagnosis 1, approval 2, parts 6, repair 2, QC 1 → 8 of 12 days are waiting); scenarios parts in stock (8 days, +188 €), approval within 24 h (11 days, +47 €), both (7 days, +235 €); toggle 47 €/day with demand vs 16 €/day without; data points and KPIs per step.
+- **Recovery:** waterfall 1,200 € damage → 700 € recovered (58.3 %): no proof −200 €, liability waiver −150 € (already paid by the customer), bad debt −100 €, dispute −50 €; levers time-stamped photos (840 €, 70.0 %, +140 €) and faster collection (890 €, 74.2 %, +190 €); data points and KPIs per step; note on Fahrzeugrückholung.
+- Interviewtraining (which three data points first; which data point prevents most "no proof" losses), German phrases and a question for Stefan on the meaning of "Recovery". Effects per 1,000 cars only (German fleet size unknown).
+- The overview now lists topic 4 (utilisation) as a separate concept page (`/auslastung-konzept/`) and topic 5 as step 4.
+
 ## Rules for content
 
 - **Illustrative figures.** All example numbers are invented to explain the mechanism. They are not Europcar, Nexio Fleet or customer data.

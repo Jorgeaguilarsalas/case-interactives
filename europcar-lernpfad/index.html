@@ -192,6 +192,16 @@ details.ex p{font-size:14px}
 .tco .tp{display:inline-flex;align-items:baseline;gap:6px;padding:5px 10px;border-radius:8px;background:var(--soft);border-left:4px solid var(--c,transparent)}
 .tco .tp.res{background:transparent;border:1px solid var(--line);font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700}
 .tco .op{color:var(--quiet);font-weight:700}.tco .tn{margin:6px 0 0;font-size:14px;color:var(--quiet)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tl{display:flex;height:44px;border-radius:8px;overflow:hidden;margin:12px 0 6px;border:1px solid var(--line)}
+.tl i{display:flex;align-items:center;justify-content:center;min-width:0;transition:flex .3s;color:#fff;font:700 14px "JetBrains Mono",ui-monospace,monospace}
+.tl i.ins{background:light-dark(#6b5fb5,#a99ff0)}.tl i.wait{background:var(--leak)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tl i{color:#0a0d18}}:root[data-theme=dark] .tl i{color:#0a0d18}
+.rwf{display:grid;gap:4px;margin-top:12px}
+.rr{display:grid;grid-template-columns:minmax(0,22em) minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14.5px;padding:3px 0}
+.rr .bar{position:relative;height:14px;background:var(--soft);border-radius:4px}.rr .bar i{position:absolute;top:0;bottom:0;border-radius:4px;transition:width .3s,left .3s}
+.rr b{text-align:right}.rr.t{border-top:1.5px solid var(--ink);padding-top:8px;font-weight:700}
+@media(max-width:620px){.rr{grid-template-columns:minmax(0,1fr) 6em}.rr .bar{grid-column:1/-1;grid-row:2}}
 .agg{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:4px 0 8px;border:1px solid var(--line)}
 .agg i{display:flex;align-items:center;justify-content:center;transition:flex .3s;min-width:0}
 .agg i.r{background:var(--flow)}.agg i.w{background:var(--leak)}.agg i.i{background:var(--soft)}
@@ -254,10 +264,11 @@ const STEPS=[
  {t:'Tema 1 · Lebenszyklus',h:'Un coche, cinco áreas implicadas'},
  {t:'Tema 2 · Vertragsarten',h:'Simulador de contratos: buyback, at-risk, leasing'},
  {t:'Tema 3 · Kosten je Monat',h:'Qué cuesta un coche al mes y por día alquilado'},
+ {t:'Tema 5 · Repair & Recovery',h:'Días en taller y dinero recuperado de los daños'},
  {t:'Glosar',h:'Las palabras en alemán para el miércoles'}
 ];
 const TOPICS=[
- ['A · Economía de la flota',[['done','Ciclo de vida de un coche (las cinco áreas)',1],['done','Buyback, at-risk, leasing (simulador de contratos)',2],['now','Coste mensual: tenencia y operación (en auditoría)',3],['todo','Utilización: demanda, disponibles, alquilados, ventas perdidas'],['todo','Efecto en resultados, balance y caja'],['todo','Remarketing y valor residual'],['todo','Eléctricos: carga, tiempo parado, residual']]],
+ ['A · Economía de la flota',[['done','Ciclo de vida de un coche (las cinco áreas)',1],['done','Buyback, at-risk, leasing (simulador de contratos)',2],['now','Coste mensual: tenencia y operación (en auditoría)',3],['now','Utilización: demanda, disponibles, alquilados, ventas perdidas (página aparte, en auditoría)'],['now','Taller y Recovery: días en taller, daños recuperados, datos de cada paso (en auditoría)',4],['todo','Efecto en resultados, balance y caja'],['todo','Remarketing y valor residual'],['todo','Eléctricos: carga, tiempo parado, residual']]],
  ['B · Decisiones',[['todo','Caso: mantener, devolver o sustituir'],['todo','Modelo frente a estaciones'],['todo','Datos para Compras frente a fabricantes'],['todo','Forecast, presupuesto, Fleet Controlling'],['todo','Yield management y tamaño de flota']]],
  ['C · Tu experiencia aplicada',[['todo','Qué de Nexio es transferible y qué es I+D'],['todo','Ejemplo de calidad de datos'],['todo','Responsabilidad financiera real + ejemplo HTML de palancas P&L (Nexio)']]],
  ['D · Respuestas y presentación',[['todo','Dudas de Stefan'],['todo','Apertura 90 s y trayectoria 2 min'],['todo','Liderar el equipo de 5'],['todo','Plan 30-60-90 días'],['todo','Preguntas para Knippel']]],
@@ -295,7 +306,7 @@ let step=0,sel='ops',scn=false,refocus=null;
 const $=id=>document.getElementById(id);
 const eur=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toLocaleString('de-DE')+' €';
 function bar(){$('bar').innerHTML=STEPS.map((s,i)=>`<button class="${i===step?'on':''}" data-i="${i}" ${i===step?'aria-current="step"':''}><span class="no">${i}</span>${s.t}</button>`).join('');$('bar').querySelectorAll('button').forEach(b=>b.onclick=()=>{refocus='[data-i="'+b.dataset.i+'"]';go(+b.dataset.i)})}
-function go(i){step=Math.max(0,Math.min(STEPS.length-1,i));$('capT').textContent='Paso '+step+' · '+STEPS[step].t;$('capH').textContent=STEPS[step].h;$('capN').textContent=step+' / '+(STEPS.length-1);bar();[v0,v1,v2,vK,v3][step]();try{history.replaceState(null,'','#p'+step)}catch(e){}
+function go(i){step=Math.max(0,Math.min(STEPS.length-1,i));$('capT').textContent='Paso '+step+' · '+STEPS[step].t;$('capH').textContent=STEPS[step].h;$('capN').textContent=step+' / '+(STEPS.length-1);bar();[v0,v1,v2,vK,vR,v3][step]();try{history.replaceState(null,'','#p'+step)}catch(e){}
  if(refocus){const el=document.querySelector(refocus);if(el)el.focus();refocus=null}}
 const ICON={done:'✅',now:'🔄',todo:'⬜'};
 function v0(){const n=TOPICS.flatMap(b=>b[1]);const c=k=>n.filter(x=>x[0]===k).length;
@@ -590,7 +601,91 @@ function vK(){
   if(t.dataset.ks){const s=KS[t.dataset.ks];K={...K,s:t.dataset.ks,rented:s.rented,shop:s.shop,L:s.L};kupd();if(t.classList.contains('try')){const h=$('kSec1');h.scrollIntoView({behavior:'smooth',block:'start'});h.focus({preventScroll:true})}else t.focus();return}
   if(t.dataset.kv){K.view=t.dataset.kv;kupd();t.focus()}};
  bd.oninput=e=>{if(e.target.id!=='kSl')return;K={...K,s:'custom',rented:+e.target.value,shop:0,L:'base'};kupd()}}
-function v3(){const G=[['pérdida de valor (económica)','Wertverlust'],['depreciación contable','Abschreibung'],['beneficio/pérdida contable en la venta','Buchgewinn / Buchverlust'],['valor residual','Restwert'],['precio de recompra (buyback)','Rückkaufpreis'],['contrato de recompra','Rückkaufvertrag (Buyback)'],['riesgo propio de valor residual','eigenes Restwertrisiko (at-risk)'],['tiempo en flota','Haltedauer'],['alta / baja en flota','Einflottung / Entflottung'],['ingresos de alquiler','Mieterlöse'],['costes de operación del coche','laufende Fahrzeugbetriebskosten'],['coste neto de daños','Netto-Schadenkosten'],['descuentos por daños al devolver','Rückgabeschäden / Rückgabeabzüge'],['utilización','Auslastung'],['resultado simplificado por coche','vereinfachtes Fahrzeugergebnis'],['margen de contribución (definición contable)','Deckungsbeitrag'],['coste de tenencia / de operación','Fleet Holding Costs / Fleet Operating Costs'],['límite de km / km de más','Kilometergrenze / Mehrkilometer'],['ventana de devolución','Rückgabefenster'],['menor valor por estado al devolver','Minderwert'],['cuota de leasing','Leasingrate'],['costes de venta del usado','Remarketingkosten'],['riesgo de contraparte','Gegenparteirisiko'],['capital atado','Kapitalbindung'],['necesidad de financiación','Finanzierungsbedarf'],['coste del coche por día alquilado','Fahrzeugkosten je Vermiettag'],['dependiente del tiempo / del uso','zeitabhängig / nutzungsabhängig'],['tiempo en taller · no disponible · días sin alquilar','Werkstattstandzeit · Nichtverfügbarkeit · nicht vermietete Fahrzeugtage'],['coste total del coche durante la tenencia','Gesamtkosten je Fahrzeug über die Haltedauer (TCO)'],['costes de entrada en flota','Einflottungskosten (infleeting costs)'],['áreas de flota (presentación)','Fleet Einkauf · Instandhaltung · Schadenmanagement · Remarketing · Operations']];
+/* ---------- Tema 5 · Repair & Recovery ---------- */
+const RP=[['mot','Motivo','Auslöser',0,'ins'],['dia','Diagnóstico y presupuesto','Diagnose, Kostenvoranschlag',1,'ins'],['apr','Aprobación','Freigabe',2,'wait'],['par','Esperando piezas','Teilewartezeit',6,'wait'],['rep','Reparación','Reparatur',2,'ins'],['qc','Control y preparación','Qualitätskontrolle, Aufbereitung',1,'ins']];
+const RS={base:['Caso base',{}],parts:['Piezas en stock o pedido anticipado',{par:2}],appr:['Aprobación en 24 h',{apr:1}],both:['Ambas medidas',{par:2,apr:1}]};
+const RCV=[['dmg','Coste de los daños','Schadenkosten',1200],['proof','Sin fotos ni pruebas: no se puede cobrar','fehlender Nachweis',-200],['cov','Cubierto por la reducción de responsabilidad contratada','Haftungsreduzierung (bereits bepreist)',-150],['bad','Cliente no paga: pérdida','Forderungsausfall',-100],['disp','Disputa sin resolver','Streitfall',-50]];
+let RQ={s:'base',dem:1,photo:false,coll:false};
+function rcalc(){const o=RS[RQ.s][1],steps=RP.map(p=>[...p.slice(0,3),o[p[0]]!=null?o[p[0]]:p[3],p[4]]),days=steps.reduce((a,p)=>a+p[3],0),perDay=RQ.dem?47:16,save=(12-days)*perDay;
+ const items=RCV.map(r=>r[0]==='proof'&&RQ.photo?[...r.slice(0,3),-60]:r[0]==='bad'&&RQ.coll?[...r.slice(0,3),-50]:r),rec=items.reduce((a,r)=>a+r[3],0),quote=rec/1200,extra=rec-700;
+ return{steps,days,perDay,save,items,rec,quote,extra}}
+const pc1=v=>(v*100).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';
+const sgn=v=>(v>0?'+':v<0?'−':'±')+Math.abs(Math.round(v)).toLocaleString('de-DE')+' €';
+function rupd(){const c=rcalc();
+ $('rD').textContent=c.days+' días';$('rQ').textContent=pc1(c.quote);const t=c.save+c.extra;$('rE').textContent=sgn(t);$('rE').style.color=t>0?'var(--flow)':'var(--ink)';
+ $('rTl').innerHTML=c.steps.filter(p=>p[3]>0).map(p=>`<i class="${p[4]}" style="flex:${p[3]}" title="${p[1]}: ${p[3]} días"><span>${p[3]}</span></i>`).join('');
+ $('rTl').setAttribute('aria-label','Días en taller por paso: '+c.steps.filter(p=>p[3]>0).map(p=>`${p[1]} ${p[3]}`).join(', ')+`. Total ${c.days} días.`);
+ $('rTlL').innerHTML=c.steps.filter(p=>p[3]>0).map(p=>`${p[1]} <b class="num">${p[3]}</b>`).join(' · ');
+ const w=c.steps.filter(p=>p[4]==='wait').reduce((a,p)=>a+p[3],0);
+ $('rTlx').innerHTML=`<b>${w} de ${c.days} días son espera</b> (aprobación y piezas), no reparación. ${RQ.s==='base'?'La palanca no es «reparar más rápido», sino reducir esas esperas.':`Respecto al caso base: <b>${12-c.days} días menos</b> × ${c.perDay} € = <b>${sgn(c.save)} por coche</b> · ≈ ${sgn(c.save*1000)} por cada 1.000 coches.`}`;
+ document.querySelectorAll('[data-rs]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rs===RQ.s));
+ document.querySelectorAll('[data-rd]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.rd===RQ.dem));
+ const mx=1200;let cur=0;
+ $('rWf').innerHTML=c.items.map((r,i)=>{const a=cur;cur+=r[3];const L=Math.min(a,cur)/mx*100,W=Math.abs(r[3])/mx*100,col=i===0?'var(--ink)':r[0]==='cov'?'var(--quiet)':'var(--leak)';
+  return `<div class="rr"><span>${r[1]} <span class="de" lang="de">(${r[2]})</span></span><span class="bar"><i style="left:${L}%;width:${W}%;background:${col}"></i></span><b class="num">${i===0?fmt(r[3])+' €':sgn(r[3])}</b></div>`}).join('')+
+  `<div class="rr t"><span>Recuperado <span class="de" lang="de">(Recovery-Quote ${pc1(c.quote)})</span></span><span class="bar"><i style="left:0;width:${c.rec/mx*100}%;background:var(--flow)"></i></span><b class="num">${fmt(c.rec)} €</b></div>`;
+ $('rWfx').innerHTML=c.extra>0?`Con las palancas activas se recuperan <b>${sgn(c.extra)} más por coche</b> (≈ ${sgn(c.extra*1000)} por cada 1.000 coches). La reducción de responsabilidad (150 €) no cambia: el cliente ya la pagó al alquilar.`:'Los <b>200 € sin pruebas</b> son la mayor pérdida evitable. Los 150 € de la reducción de responsabilidad no son un fallo: el cliente pagó por esa protección.';
+ $('rPh').setAttribute('aria-pressed',RQ.photo);$('rCo').setAttribute('aria-pressed',RQ.coll);
+ clearTimeout(window.__rt);window.__rt=setTimeout(()=>{const e=$('rst');if(e)e.textContent=`Taller ${c.days} días. Recovery-Quote ${pc1(c.quote)}. Efecto por coche ${sgn(t)}.`},700)}
+function vR(){
+ $('board').innerHTML=`<div class="illu" role="note"><span aria-hidden="true">⚠️</span><span>Ejemplo ilustrativo (coche del tema 1, 10 meses). Pasos, días, importes y efectos son supuestos para aprender, no datos de Europcar.</span></div>
+ <h3 class="q">¿Dónde se pierden días en el taller y dinero en los daños?</h3>
+ <p class="qs">Repair (Instandhaltung) y Recovery (Schadenmanagement): procesos con pasos, y cada paso deja datos.</p>
+ <div class="rbar" aria-label="Resultados"><div><small>Días en taller</small><b id="rD" class="num"></b><span class="de rde" lang="de">Werkstatt&shy;standzeit</span></div><div><small>Recuperado de daños</small><b id="rQ" class="num"></b><span class="de rde" lang="de">Recovery-Quote</span></div><div class="d"><small>Efecto por coche</small><b id="rE" class="num"></b><span class="de rde" lang="de">frente al caso base</span></div></div>
+ <div id="rst" role="status" class="sr"></div>
+ <h3 class="sec" id="rS1">1 · Taller · <span lang="de">Repair</span>: ¿en qué paso se van los días?</h3>
+ <div class="presets" role="group" aria-label="Escenarios de taller">${Object.entries(RS).map(([k,v])=>`<button data-rs="${k}">${v[0]}</button>`).join('')}</div>
+ <div class="tl" id="rTl" role="img"></div>
+ <p class="note" id="rTlL" style="margin:0 0 6px"></p>
+ <div class="callg"><span><i class="c" style="background:light-dark(#6b5fb5,#a99ff0)"></i>trabajo en el coche</span><span><i class="c" style="background:var(--leak)"></i>espera (aprobación, piezas)</span></div>
+ <p class="why" id="rTlx"></p>
+ <div class="seg" role="group" aria-label="Demanda" style="margin-top:6px"><button data-rd="1">Con demanda: 47 € por día parado</button><button data-rd="0">Sin demanda: 16 € por día parado</button></div>
+ <p class="note">47 € = 16 € de tenencia y financiación por día (4.900 € ÷ 304) + 31 € de aporte perdido por día alquilado (45 € − 14 €). En temporada baja solo cuenta la tenencia.</p>
+ <details class="ex" open><summary>Datos que se pueden recoger en cada paso del taller · <span lang="de">Datenpunkte</span></summary>
+  <div class="scroll" tabindex="0" role="region" aria-label="Datos del taller"><table class="dl"><thead><tr><th scope="col">Paso</th><th scope="col" style="text-align:left">Datos</th></tr></thead><tbody>
+  <tr><th scope="row">1 · Motivo <span class="de" lang="de">(Auslöser)</span></th><td style="text-align:left">Tipo de orden (mantenimiento, desgaste, accidente, garantía, llamada a revisión), km al entrar, códigos de error de la telemática, fecha y hora</td></tr>
+  <tr><th scope="row">2 · Diagnóstico <span class="de" lang="de">(Diagnose)</span></th><td style="text-align:left">Coste estimado (piezas y mano de obra), quién paga (<span lang="de">Garantie/Kulanz</span>), fecha y hora</td></tr>
+  <tr><th scope="row">3 · Aprobación <span class="de" lang="de">(Freigabe)</span></th><td style="text-align:left">Tiempo hasta aprobar, quién aprueba (propio o fabricante), presupuestos rechazados</td></tr>
+  <tr><th scope="row">4 · Piezas <span class="de" lang="de">(Teile)</span></th><td style="text-align:left">Fecha de pedido, fecha prevista y real de llegada, motivo del retraso</td></tr>
+  <tr><th scope="row">5 · Reparación <span class="de" lang="de">(Reparatur)</span></th><td style="text-align:left">Coste real frente al estimado, horas, taller propio o externo</td></tr>
+  <tr><th scope="row">6 · Control <span class="de" lang="de">(Qualitätskontrolle)</span></th><td style="text-align:left">Fecha y hora de «listo para alquilar», reparación repetida en 30 días</td></tr></tbody></table></div>
+  <p class="note"><b>Indicadores:</b> Werkstattstandzeit (media y P90) · tiempo por paso · coste por coche y por 1.000 km · parte cubierta por garantía o gesto comercial · reparaciones repetidas · comparación de talleres por coste y tiempo · coches en taller hoy por estación (<span lang="de">Werkstattrückstau</span>).</p></details>
+ <h3 class="sec">2 · Recovery · <span lang="de">Schadenmanagement</span>: ¿por qué no se recupera todo?</h3>
+ <div class="presets" role="group" aria-label="Palancas de recovery"><button id="rPh" data-rl="photo">Fotos con fecha y hora al entregar y devolver</button><button id="rCo" data-rl="coll">Cobro más ágil (tarjeta, plazos, recordatorios)</button></div>
+ <div class="rwf" id="rWf"></div>
+ <p class="why" id="rWfx"></p>
+ <details class="ex" open><summary>Datos que se pueden recoger en cada paso de recovery · <span lang="de">Datenpunkte</span></summary>
+  <div class="scroll" tabindex="0" role="region" aria-label="Datos de recovery"><table class="dl"><thead><tr><th scope="col">Paso</th><th scope="col" style="text-align:left">Datos</th></tr></thead><tbody>
+  <tr><th scope="row">1 · Entrega <span class="de" lang="de">(Übergabe)</span></th><td style="text-align:left"><b>Fotos y registro de daños existentes</b>, fecha y hora, empleado o autoservicio</td></tr>
+  <tr><th scope="row">2 · Devolución <span class="de" lang="de">(Rückgabe)</span></th><td style="text-align:left">Fotos, daños nuevos, daño visto al devolver o días después</td></tr>
+  <tr><th scope="row">3 · Asignación <span class="de" lang="de">(Zuordnung)</span></th><td style="text-align:left">Contrato de alquiler, conductor, km, fechas (dato de Operations)</td></tr>
+  <tr><th scope="row">4 · Valoración <span class="de" lang="de">(Bewertung)</span></th><td style="text-align:left">Tipo de daño y pieza, coste estimado frente al real</td></tr>
+  <tr><th scope="row">5 · Cobro <span class="de" lang="de">(Weiterbelastung)</span></th><td style="text-align:left">A quién (cliente, su seguro, tercero), franquicia, reducción de responsabilidad contratada</td></tr>
+  <tr><th scope="row">6 · Resultado <span class="de" lang="de">(Zahlung, Abschreibung)</span></th><td style="text-align:left">Importe cobrado, días hasta cobrar, disputas, pérdidas</td></tr></tbody></table></div>
+  <p class="note"><b>Indicadores:</b> daños por 100 alquileres (<span lang="de">Schadenquote</span>) · coste medio por daño · Recovery-Quote · daños con responsable identificado (<span lang="de">Zuordnungsquote</span>) · daños con fotos completas (<span lang="de">Dokumentationsquote</span>) · días hasta cobrar · pérdidas (<span lang="de">Abschreibungsquote</span>) · daños vistos tarde.</p></details>
+ <div class="card" style="margin-top:12px"><h4>Recovery también puede ser recuperar el coche · <span lang="de">Fahrzeugrückholung</span></h4><p style="margin:0;font-size:15px">Datos: devoluciones fuera de plazo, posición GPS de la telemática, robos, días hasta recuperar el coche. Cada coche desaparecido es tiempo parado y riesgo de perder su valor. Merece la pena preguntar a qué se refería Stefan con «Recovery».</p></div>
+ <h3 class="sec">Interviewtraining</h3>
+ <p class="note" style="margin-top:0">Intenta responder primero, después abre la solución. No se guarda nada.</p>
+ <div class="reto"><p><b>Pregunta 1:</b> un coche lleva 10 días en el taller. ¿Qué tres datos pides primero para saber si el problema está en el taller, en las piezas o en la aprobación?</p>
+  <details><summary>Respuesta</summary><ol style="margin:6px 0 0;padding-left:20px;font-size:15px;display:grid;gap:4px"><li><b>Fecha y hora de cada paso de la orden</b>: muestra en qué paso se van los días.</li><li><b>Estado actual y motivo de la espera</b>, con la fecha prevista de la pieza.</li><li><b>Tipo de orden y quién paga</b>: en garantía o gesto comercial suele esperarse la aprobación del fabricante.</li></ol>
+  <p style="margin-top:6px">Piezas: muchos días entre pedido y llegada · Aprobación: muchos días entre presupuesto y visto bueno · Taller: piezas y aprobación rápidas, pero la reparación tarda.</p></details></div>
+ <div class="reto"><p><b>Pregunta 2:</b> ¿qué dato evita la mayor parte de los 200 € «sin pruebas»?</p>
+  <details><summary>Respuesta</summary><p><b>Fotos con fecha, hora y ubicación del coche al entregarlo y al devolverlo</b>, ligadas al contrato de alquiler. Demuestran que el daño no estaba al entregar, que sí estaba al devolver, y quién tenía el coche.</p></details></div>
+ ${[['Explica cómo medirías Repair y Recovery.','Bei Repair und Recovery würde ich zuerst die Prozesse mit Zeitstempeln messbar machen: Wo verlieren wir Tage – bei Diagnose, Freigabe oder Teilen? Und wo verlieren wir Geld bei Schäden – weil Fotos fehlen, der Verursacher nicht zugeordnet ist oder Forderungen ausfallen? Ein Tag weniger Werkstattstandzeit und ein paar Prozentpunkte mehr Recovery-Quote wirken direkt auf Kosten und Auslastung.'],
+   ['¿Qué datos son los más importantes?','Die wichtigsten Daten sind Zeitstempel je Werkstattschritt – damit sehen wir, ob die Tage bei Teilen, Freigabe oder in der Werkstatt verloren gehen. Und bei Recovery sind es Fotos mit Zeitstempel bei Übergabe und Rückgabe, verknüpft mit dem Mietvertrag. Ohne diesen Nachweis lässt sich ein Schaden kaum weiterbelasten.'],
+   ['Pregunta para Stefan sobre «Recovery».','Meinen Sie mit Recovery vor allem die Schadenregulierung oder auch die Fahrzeugrückholung?']].map(x=>`<div class="say"><b>Dilo en alemán</b>${x[0]}<details><summary>Ver la frase</summary><p lang="de">«${x[1]}»</p></details></div>`).join('')}
+ <h3 class="sec">Referencia</h3>
+ <details class="ex"><summary>Supuestos y términos</summary><ul>
+  <li>Días en taller del caso base: 12 (diagnóstico 1, aprobación 2, piezas 6, reparación 2, control 1). Escenarios: piezas 6 → 2 días; aprobación 2 → 1 día.</li>
+  <li>Coste por día parado: 47 € con demanda (16 € tenencia y financiación + 31 € de aporte perdido), 16 € sin demanda. Efectos por 1.000 coches = efecto por coche × 1.000; no conocemos el tamaño de la flota alemana.</li>
+  <li>Recovery: daños 1.200 €; sin pruebas −200 € (con fotos −60 €); reducción de responsabilidad −150 € (ya pagada por el cliente); impago −100 € (cobro ágil −50 €); disputa −50 €. Base 700 € = 58,3 %.</li>
+  <li lang="de">Werkstattstandzeit · Durchlaufzeit · Teilewartezeit · Freigabe · Garantie/Kulanz · Wiederholreparatur · Schadenquote · Recovery-Quote · Zuordnungsquote · Dokumentationsquote · Haftungsreduzierung/Selbstbeteiligung · Forderungsausfall/Abschreibung · Fahrzeugrückholung</li></ul></details>`;
+ rupd();const bd=$('board');
+ bd.onclick=e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.rs){RQ.s=t.dataset.rs;rupd();t.focus();return}
+  if(t.dataset.rd){RQ.dem=+t.dataset.rd;rupd();t.focus();return}
+  if(t.dataset.rl){RQ[t.dataset.rl==='photo'?'photo':'coll']=!RQ[t.dataset.rl==='photo'?'photo':'coll'];rupd();t.focus()}}}
+function v3(){const G=[['pérdida de valor (económica)','Wertverlust'],['depreciación contable','Abschreibung'],['beneficio/pérdida contable en la venta','Buchgewinn / Buchverlust'],['valor residual','Restwert'],['precio de recompra (buyback)','Rückkaufpreis'],['contrato de recompra','Rückkaufvertrag (Buyback)'],['riesgo propio de valor residual','eigenes Restwertrisiko (at-risk)'],['tiempo en flota','Haltedauer'],['alta / baja en flota','Einflottung / Entflottung'],['ingresos de alquiler','Mieterlöse'],['costes de operación del coche','laufende Fahrzeugbetriebskosten'],['coste neto de daños','Netto-Schadenkosten'],['descuentos por daños al devolver','Rückgabeschäden / Rückgabeabzüge'],['utilización','Auslastung'],['resultado simplificado por coche','vereinfachtes Fahrzeugergebnis'],['margen de contribución (definición contable)','Deckungsbeitrag'],['coste de tenencia / de operación','Fleet Holding Costs / Fleet Operating Costs'],['límite de km / km de más','Kilometergrenze / Mehrkilometer'],['ventana de devolución','Rückgabefenster'],['menor valor por estado al devolver','Minderwert'],['cuota de leasing','Leasingrate'],['costes de venta del usado','Remarketingkosten'],['riesgo de contraparte','Gegenparteirisiko'],['capital atado','Kapitalbindung'],['necesidad de financiación','Finanzierungsbedarf'],['coste del coche por día alquilado','Fahrzeugkosten je Vermiettag'],['días en taller','Werkstattstandzeit'],['espera de piezas · aprobación','Teilewartezeit · Freigabe'],['garantía · gesto comercial del fabricante','Garantie · Kulanz'],['porcentaje de daños recuperado','Recovery-Quote'],['daños por cada 100 alquileres','Schadenquote'],['reducción de responsabilidad · franquicia','Haftungsreduzierung · Selbstbeteiligung'],['impago · pérdida','Forderungsausfall · Abschreibung'],['recuperar el coche','Fahrzeugrückholung'],['dependiente del tiempo / del uso','zeitabhängig / nutzungsabhängig'],['tiempo en taller · no disponible · días sin alquilar','Werkstattstandzeit · Nichtverfügbarkeit · nicht vermietete Fahrzeugtage'],['coste total del coche durante la tenencia','Gesamtkosten je Fahrzeug über die Haltedauer (TCO)'],['costes de entrada en flota','Einflottungskosten (infleeting costs)'],['áreas de flota (presentación)','Fleet Einkauf · Instandhaltung · Schadenmanagement · Remarketing · Operations']];
  $('board').innerHTML=`<div class="scroll"><table class="gl"><thead><tr><th>Español</th><th>Alemán</th></tr></thead><tbody>${G.map(g=>`<tr><td>${g[0]}</td><td lang="de"><b>${g[1]}</b></td></tr>`).join('')}</tbody></table></div>`}
 $('prev').onclick=()=>go(step-1);$('next').onclick=()=>go(step+1);
 document.addEventListener('keydown',e=>{const t=e.target;if(!(t===document.body||t.closest('#bar,.nav')))return;if(e.key==='ArrowRight')go(step+1);if(e.key==='ArrowLeft')go(step-1)});
