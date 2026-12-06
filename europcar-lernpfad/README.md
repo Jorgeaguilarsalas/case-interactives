@@ -120,6 +120,8 @@ Content follows the chat explanation with external audit 7 (5 Dec 2026) applied.
 
 **v11 (6 Dec 2026, requested by Jorge):** German terms added next to the Spanish labels in topic 3 (muted italic, no layout change): result bar (Kosten je Monat, Kosten je Vermiettag, Fahrzeugergebnis), section titles, legend (Vermiettage, ausgefallene Vermiettage, nicht vermietete Fahrzeugtage), slider (Vermiettage), toggle (Kostenart / Kostenverhalten), group headers (Haltekosten, Betriebskosten, Finanzierung, zeitabhängig, nutzungsabhängig, gemischt, einmalig), each line's description and driver, and the day bars (Kosten je Vermiettag, Tageserlös).
 
+**v12 (6 Dec 2026):** topic 3 Interviewtraining gains a card on citing public figures — two caveats (group, not Germany; the 379.8 € KPI is not a simple division of the P&L cost blocks, ≈ 687 €), German answer, a question for the interviewers, a short version and what not to say.
+
 ## Rules for content
 
 - **Illustrative figures.** All example numbers are invented to explain the mechanism. They are not Europcar, Nexio Fleet or customer data.
