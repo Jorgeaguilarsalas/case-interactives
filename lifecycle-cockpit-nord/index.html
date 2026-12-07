@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lifecycle Cockpit Nord</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+/* VOICE work: an internal fleet decision tool, shown to a managing director
+   IDEA an engineering datasheet for a fleet: every figure traceable to its source column
+   PICTURE schematic region map with stations sized by fleet and coloured by demand coverage, transfer arrows
+   COLOUR white ground, black ink, cobalt #1240e0 title strip, traffic-light green/amber/red only for decisions
+   TYPE Space Grotesk 600 headings + Inter text
+   LAYOUT laptop: title strip, tab bar, finding + figures row, map beside heat table; phone: stacked in that order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0c0f1a,#e8ebf5);--mut:light-dark(#545b6b,#9aa3b8);--line:light-dark(#dfe3ec,#232a3d);--zone:light-dark(#eef2ff,#121831);--co:#1240e0;--co2:light-dark(#1240e0,#7d9bff);--g:light-dark(#1a7f4b,#4cc488);--y:light-dark(#b07800,#f0b429);--r:light-dark(#c0392b,#ff7b6b);--gz:light-dark(#e3f4ea,#12291e);--yz:light-dark(#fbf0d6,#2c2410);--rz:light-dark(#fbe4e1,#33191a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.015em;line-height:1.12;margin:0}
+.pad{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.strip{background:#1240e0;color:#fff;padding-block:18px 14px}
+.strip .row{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between;max-width:1320px;margin:0 auto}
+.strip h1{font-size:clamp(26px,3.4vw,38px);font-weight:700}
+.strip p{margin:4px 0 0;color:#dbe3ff;font-size:15px}
+.strip .meta{font-size:13px;color:#dbe3ff;text-align:right}
+.badge{display:inline-block;background:#fff;color:#1240e0;font-weight:600;font-size:12px;padding:2px 8px;border-radius:3px}
+nav{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+nav .in{max-width:1320px;margin:0 auto;display:flex;gap:2px;overflow-x:auto}
+nav a{flex:none;padding:12px 14px;color:var(--mut);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap;border-bottom:3px solid transparent}
+nav a.on{color:var(--co2);border-bottom-color:var(--co2)}
+main{max-width:1320px;margin:0 auto;padding-block:22px 60px}
+section.view[hidden]{display:none}
+.lead{font-size:clamp(20px,2.2vw,26px);font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 16px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border:1px solid var(--line);border-radius:6px;margin-bottom:18px}
+.figs div{padding:10px 14px;border-right:1px solid var(--line)}
+.figs div:last-child{border-right:0}
+.figs b{display:block;font:600 22px/1.15 "Space Grotesk",Inter,sans-serif;white-space:nowrap}
+.figs span{font-size:13px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1px solid var(--line);border-radius:6px;padding:14px}
+.panel h2{font-size:17px;margin-bottom:4px}
+.panel .cap{font-size:13px;color:var(--mut);margin:0 0 8px}
+.fig{position:relative;min-height:400px}
+#map{min-height:560px}
+@media(max-width:600px){#map{min-height:470px}}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Inter,system-ui,sans-serif}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12.5px;color:var(--mut);font-weight:600;background:var(--zone);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}
+#rectab td:nth-child(-n+3){white-space:nowrap}
+tr.click:hover td{background:var(--zone)}
+.amp{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;white-space:nowrap}
+.amp i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.amp.grün i{background:var(--g)} .amp.gelb i{background:var(--y)} .amp.rot i{background:var(--r)}
+.chip{display:inline-block;font-size:12.5px;padding:1px 7px;border-radius:3px;background:var(--zone);white-space:nowrap}
+.heat td{text-align:center;font-variant-numeric:tabular-nums;font-size:13px;padding:6px 4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:end}
+.filters label{font-size:12.5px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+select,input,textarea,button{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:7px 9px}
+button{cursor:pointer;font-weight:600;min-height:38px}
+button.pri{background:var(--co);border-color:var(--co);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--co2);outline-offset:2px}
+.pager{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--mut)}
+.rec{border-radius:6px;padding:14px 16px;margin-bottom:14px}
+.rec.grün{background:var(--gz)} .rec.gelb{background:var(--yz)} .rec.rot{background:var(--rz)}
+.rec h2{font-size:22px;margin:4px 0}
+.wf{display:grid;grid-template-columns:minmax(120px,220px) 1fr 90px;gap:6px 10px;align-items:center;font-size:14px}
+.wf .bar{height:18px;position:relative;background:var(--zone);border-radius:2px}
+.wf .bar i{position:absolute;top:0;bottom:0;border-radius:2px}
+.wf .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.src{font-size:12.5px;color:var(--mut)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+pre{overflow-x:auto;background:var(--zone);padding:10px;border-radius:5px;font-size:12.5px;line-height:1.45;margin:0}
+.lin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.lin .col h3{font-size:13px;color:var(--mut);font-family:Inter,sans-serif;font-weight:600;margin-bottom:6px}
+.lin .box{overflow-wrap:anywhere;border:1px solid var(--line);border-left:3px solid var(--co2);border-radius:4px;padding:6px 8px;font-size:13px;margin-bottom:6px;background:var(--bg)}
+.lin .box b{display:block;font-size:13.5px}
+@media(max-width:900px){.lin{grid-template-columns:minmax(0,1fr)}.lin .col{grid-column:auto!important}}
+.srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.card h3{font-size:16px}
+.card .kv{overflow-wrap:anywhere;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
+.card .kv span:nth-child(odd){color:var(--mut)}
+.ok{color:var(--g);font-weight:600} .warn{color:var(--r);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.btns button{font-size:13px;min-height:34px;padding:5px 9px}
+.note{font-size:13px;color:var(--mut)}
+.loading{padding:40px 0;font-size:16px}
+.bar2{height:10px;background:var(--zone);border-radius:5px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--co2)}
+.kmbar{position:relative;height:34px;margin:22px 0 26px;background:var(--zone);border-radius:3px}
+.kmbar .f{position:absolute;left:0;top:0;bottom:0;background:var(--co2);opacity:.85;border-radius:3px 0 0 3px}
+.kmbar .p{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,var(--co2) 0 3px,transparent 3px 7px);opacity:.6}
+.kmbar .m{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--r)}
+.kmbar .m span{position:absolute;top:-18px;left:4px;font-size:12px;white-space:nowrap;color:var(--r)}
+.kmbar .lab{position:absolute;bottom:-20px;font-size:12px;color:var(--mut);white-space:nowrap}
+.tl{display:flex;height:22px;border-radius:3px;overflow:hidden;background:var(--zone)}
+.tl i{display:block;height:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+footer{border-top:1px solid var(--line);padding-block:14px 28px;font-size:13px;color:var(--mut)}
+footer .in{max-width:1320px;margin:0 auto}
+@media(max-width:600px){.wf{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto}.kmbar .lab{font-size:11px}table{font-size:13px}th,td{padding:6px 5px}.figs b{font-size:19px}.hide-s{display:none}}
+</style>
+
+<header class="strip pad">
+  <div class="row">
+    <div>
+      <h1>Lifecycle Cockpit Nord</h1>
+      <p>Halten, verlegen oder ausflotten – je Fahrzeug, mit Herkunft jeder Zahl</p>
+    </div>
+    <div class="meta"><span class="badge">Synthetische Demo-Daten</span><br><span id="cutoff">Datenstichtag –</span></div>
+  </div>
+</header>
+<nav class="pad" aria-label="Ansichten">
+  <div class="in" id="tabs">
+    <a href="#uebersicht" data-v="uebersicht">Übersicht</a>
+    <a href="#empfehlungen" data-v="empfehlungen">Empfehlungen</a>
+    <a href="#wochenliste" data-v="wochenliste">Wochenliste</a>
+    <a href="#fahrzeug" data-v="fahrzeug">Fahrzeugakte</a>
+    <a href="#datenquellen" data-v="datenquellen">Datenquellen</a>
+    <a href="#sql" data-v="sql">SQL-Konsole</a>
+    <a href="#methodik" data-v="methodik">Methodik</a>
+  </div>
+</nav>
+
+<main class="pad">
+  <div id="loading" class="loading">Lade Datenquellen und berechne die Empfehlungen … <span id="prog"></span></div>
+
+  <section class="view" id="v-uebersicht" hidden>
+    <p class="lead" id="finding"></p>
+    <p class="sub" id="finding2"></p>
+    <div class="figs" id="kpis"></div>
+    <div class="grid2">
+      <div class="panel">
+        <div style="display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:flex-start"><h2>Nachfrage gegen Kapazität je Station</h2><label class="note">Gruppe <select id="map-gr"></select></label></div>
+        <p class="cap">Kreisgröße = Fahrzeuge · Farbe = Prognose der Fahrzeugtage ÷ vermietbare Kapazität (nächste 30 Tage) · Pfeile = freigegebene Transfers. Schematische Lage, nicht maßstäblich.</p>
+        <div class="fig" id="map"></div>
+      </div>
+      <div class="panel">
+        <h2>Abdeckung je Station und Gruppe</h2>
+        <p class="cap">Prognose ÷ Kapazität. Ab 1,0: es fehlen Fahrzeuge (erzwungene Upgrades, Abweisungen). 0,6–0,99: ausgeglichen. Unter 0,6: Überbestand.</p>
+        <div class="scroll"><table class="heat" id="heat"></table></div>
+        <h2 style="margin-top:16px">Ampel je Gruppe</h2>
+        <div id="ampgroups" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-empfehlungen" hidden>
+    <p class="lead">Empfehlungen je Fahrzeug</p>
+    <p class="sub">Haltewert = erwarteter Deckungsbeitrag − Wertverlust − Werkstatt/Schaden − Kapitalkosten in den nächsten 30 Tagen. Zeile anklicken für die Fahrzeugakte.</p>
+    <div class="filters">
+      <label>Ampel<select id="f-amp"><option value="">Alle</option><option>grün</option><option>gelb</option><option>rot</option></select></label>
+      <label>Aktion<select id="f-act"><option value="">Alle</option></select></label>
+      <label>Station<select id="f-st"><option value="">Alle</option></select></label>
+      <label>Gruppe<select id="f-gr"><option value="">Alle</option></select></label>
+      <label>Vertrag<select id="f-ct"><option value="">Alle</option><option>Buyback</option><option>At-risk</option><option>Leasing</option></select></label>
+      <label>Suche<input id="f-q" placeholder="FZ-1042" size="10"></label>
+    </div>
+    <div class="scroll"><table id="rectab"></table></div>
+    <div class="pager"><button id="pg-prev">‹ Zurück</button><span id="pg-info"></span><button id="pg-next">Weiter ›</button></div>
+  </section>
+
+  <section class="view" id="v-wochenliste" hidden>
+    <p class="lead" id="wl-lead"></p>
+    <p class="sub">Vorschlag für die wöchentliche Aussteuerungsrunde mit Remarketing und Operations. Verkäufe sind auf die Remarketing-Kapazität begrenzt; Rückgaben folgen den Vertragsfristen.</p>
+    <div class="figs" id="wl-kpis"></div>
+    <div class="two">
+      <div class="panel"><h2>Verkauf (At-risk)</h2><p class="cap" id="wl-cap"></p><div class="scroll"><table id="wl-sale"></table></div></div>
+      <div class="panel"><h2>Transfers</h2><p class="cap">Nur so viele Fahrzeuge, wie an der Zielstation Kapazität fehlt.</p><div class="scroll"><table id="wl-tr"></table></div></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h2>Rückgaben (Buyback und Leasing)</h2><p class="cap">Fällig nach Rückgabefenster bzw. Vertragsende; vorgezogene Rückgaben wegen Kilometergrenze.</p><div class="scroll"><table id="wl-ret"></table></div><div class="btns" style="margin-top:8px"><button id="wl-more"></button></div></div>
+    <div class="btns" style="margin-top:12px"><button id="wl-dl">Liste für Remarketing als CSV</button></div>
+    <pre id="wl-csv" hidden></pre>
+  </section>
+
+  <section class="view" id="v-fahrzeug" hidden>
+    <div class="filters"><label>Fahrzeug<input id="fz-id" value="FZ-1042" size="10"></label><button class="pri" id="fz-go">Anzeigen</button><span class="note">Beispiele: FZ-1042 (Transfer), <span id="fz-ex"></span></span></div>
+    <div id="fz-body"></div>
+  </section>
+
+  <section class="view" id="v-datenquellen" hidden>
+    <p class="lead">Datenquellen und Herkunft</p>
+    <p class="sub">Jede Empfehlung entsteht aus Exporten der Quellsysteme. In der Demo sind es CSV-Dateien; sie lassen sich ansehen, herunterladen und durch eigene Dateien mit gleichen Spalten ersetzen – danach wird alles neu berechnet.</p>
+    <div class="lin" id="lineage"></div>
+    <div class="srcs" id="srcs"></div>
+    <div class="panel" id="preview" style="margin-top:14px" hidden></div>
+    <input type="file" id="upl" accept=".csv,text/csv" hidden>
+  </section>
+
+  <section class="view" id="v-sql" hidden>
+    <p class="lead">SQL-Konsole</p>
+    <p class="sub">Die Logik liegt vollständig in SQL-Views über den Quelltabellen (SQLite im Browser). Gleiche Abfragen ließen sich in einem Data Warehouse ausführen.</p>
+    <div class="two">
+      <div class="panel">
+        <div class="filters"><label>Beispielabfrage<select id="sq-ex"></select></label></div>
+        <textarea id="sq" rows="10" style="width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px"></textarea>
+        <div class="btns" style="margin-top:8px"><button class="pri" id="sq-run">Ausführen</button></div>
+        <p class="note" id="sq-msg"></p>
+      </div>
+      <div class="panel"><h2>Views der Pipeline</h2><p class="cap">Reihenfolge der Berechnung; anklicken zeigt das SQL.</p><div id="sq-views"></div></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><div class="scroll"><table id="sq-res"></table></div></div>
+    <div class="panel" style="margin-top:14px" id="sq-def" hidden></div>
+  </section>
+
+  <section class="view" id="v-methodik" hidden>
+    <p class="lead">Methodik und Grenzen</p>
+    <div class="two">
+      <div class="panel">
+        <h2>Haltewert der nächsten 30 Tage</h2>
+        <p><b>Haltewert</b> = erwartete Miettage × (Erlös je Tag − Betriebskosten je Tag) − Wertverlust − erwartete Werkstatt- und Schadenkosten − Kapitalkosten.</p>
+        <ul>
+          <li><b>Erwartete Miettage:</b> Prognose der Fahrzeugtage je Station und Gruppe (Buchungsstand × Vorjahres-Pick-up), anteilig nach vermietbarer Kapazität des Fahrzeugs (ohne Werkstatttage), höchstens 92 % der Tage.</li>
+          <li><b>Wertverlust At-risk:</b> Marktwert heute − Marktwert in 30 Tagen (Restwertkurve × Marktindex aus Verkaufserlösen, Kilometerkorrektur, Kilometerschwelle). Maßgeblich ist der Marktwert, nicht der Buchwert.</li>
+          <li><b>Wertverlust Buyback:</b> Rückkaufpreis abzüglich Mehrkilometer und Verspätungsabzug; vor dem Rückgabefenster meist nahe null.</li>
+          <li><b>Leasing:</b> Rate bis Vertragsende fix und daher nicht entscheidungsrelevant; nur Mehrkilometer zählen.</li>
+          <li><b>Kapitalkosten:</b> Wert × Finanzierungssatz ÷ 12 (nicht bei Leasing).</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2>Regeln und Ampel</h2>
+        <div class="scroll"><table id="rules"></table></div>
+        <p class="note" style="margin-top:8px">Bestätigungsregel: ein Fahrzeug wird erst zum Verkauf vorgeschlagen, wenn es zwei Wochenläufe in Folge rot ist. Berechnung täglich möglich, Entscheidung wöchentlich.</p>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h2>Was die Demo bewusst vereinfacht</h2>
+      <ul>
+        <li>Alle Daten sind synthetisch und fiktiv (Stationen, Modelle, Hersteller, Preise, Verträge). Kein Bezug zu Daten oder Systemen eines Vermieters.</li>
+        <li>Transfers werden je Zielstation auf die fehlende Kapazität begrenzt, Kilometer durch den Transfer sind nicht eingerechnet.</li>
+        <li>Erzwungene Upgrades sind in den Mietverträgen markiert; die Nachfrage wird nach gebuchter Gruppe gemessen.</li>
+        <li>Steuern, Umsatzsteuer und Ersatzbeschaffung sind nicht modelliert; Haltewert ist eine Entscheidungshilfe, keine Buchungsgröße.</li>
+        <li>In Produktion kämen die Tabellen aus einem Data Warehouse (nächtliche Ladeläufe) statt aus CSV-Dateien; die SQL-Logik bliebe gleich.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer class="pad"><div class="in">Prototyp zur Veranschaulichung mit synthetischen Daten. Keine Unternehmensdaten, kein Produkt eines Autovermieters. SQLite im Browser über sql.js (MIT-Lizenz).</div></footer>
+<script src="vendor/sql-wasm.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,11 @@
+station_id,station_name,city,lat,lon,is_airport
+HAM-FLH,Hamburg Flughafen,Hamburg,53.63,9.991,1
+HAM-HBF,Hamburg Hauptbahnhof,Hamburg,53.553,10.006,0
+HAM-ALT,Hamburg-Altona,Hamburg,53.552,9.935,0
+BRE-FLH,Bremen Flughafen,Bremen,53.047,8.787,1
+BRE-HBF,Bremen Hauptbahnhof,Bremen,53.083,8.813,0
+HAJ-FLH,Hannover Flughafen,Hannover,52.461,9.685,1
+HAN-HBF,Hannover Hauptbahnhof,Hannover,52.377,9.741,0
+KIE-HBF,Kiel Hauptbahnhof,Kiel,54.315,10.132,0
+LUB-ZEN,Lübeck Zentrum,Lübeck,53.866,10.687,0
+OSN-HBF,Osnabrück Hauptbahnhof,Osnabrück,52.273,8.062,0

@@ -1,0 +1,14 @@
+model_key,group_code,model_description,manufacturer,list_price_eur
+A1,A,Mini 3-Türer Benzin,Hersteller A,16500
+A2,A,Mini 5-Türer Benzin,Hersteller C,17400
+B1,B,Kompakt 5-Türer Benzin,Hersteller A,25000
+B2,B,Kompakt 5-Türer Benzin,Hersteller B,23800
+C1,C,Kompakt 5-Türer Automatik,Hersteller A,28200
+C2,C,Kompakt Limousine Automatik,Hersteller C,27600
+D1,D,Mittelklasse Kombi Automatik,Hersteller B,38500
+D2,D,Mittelklasse Limousine Automatik,Hersteller A,39900
+E1,E,SUV Hybrid Automatik,Hersteller C,44500
+E2,E,Kombi Hybrid Automatik,Hersteller B,46200
+F1,F,Van 9-Sitzer Diesel,Hersteller B,47800
+G1,G,Elektro Kompakt 58 kWh,Hersteller C,36900
+G2,G,Elektro Kompakt 77 kWh,Hersteller A,41200

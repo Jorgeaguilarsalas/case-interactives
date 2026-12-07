@@ -1,0 +1,8 @@
+group_code,group_name,gearbox,fuel,avg_revenue_per_day_eur,usage_cost_per_day_eur,avg_km_per_rental_day,upgrade_to
+A,Mini,Schaltung,Benzin,32,11,65,B
+B,Kompakt,Schaltung,Benzin,45,14,80,C
+C,Kompakt Automatik,Automatik,Benzin,52,15,85,D
+D,Mittelklasse,Automatik,Diesel,68,18,105,E
+E,SUV / Kombi,Automatik,Hybrid,78,20,110,
+F,Van 9-Sitzer,Schaltung,Diesel,95,24,120,
+G,Elektro Kompakt,Automatik,Elektro,55,12,75,C

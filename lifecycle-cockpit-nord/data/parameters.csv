@@ -1,0 +1,11 @@
+parameter,value,unit,owner,description
+data_cutoff_date,2026-12-07,Datum,Data Engineering,Datenstichtag der Exporte
+financing_rate_pa,0.03,Anteil p. a.,Fleet Controlling,Zinssatz Flottenfinanzierung
+horizon_days,30,Tage,Fleet Planning,Betrachtungshorizont Haltewert
+max_availability,0.92,Anteil,Fleet Planning,"Maximal vermietbare Tage je Fahrzeug (Reinigung, Übergabe)"
+remarketing_capacity_week,15,Fahrzeuge,Remarketing,Verkaufskapazität je Woche ohne Preisdruck
+red_threshold_eur,-50,EUR,Fleet Planning,Haltewert unter diesem Wert = rot
+green_threshold_eur,50,EUR,Fleet Planning,Haltewert über diesem Wert = grün
+transfer_min_gain_eur,100,EUR,Fleet Planning,Mindestvorteil für eine Transferempfehlung
+buyback_return_alert_days,21,Tage,Fleet Planning,Vorlauf Rückgabe vor Ende Rückgabefenster
+confirm_weeks,2,Wochen,Fleet Planning,"Rot in Folge, bevor ausgesteuert wird (Bestätigungsregel)"
