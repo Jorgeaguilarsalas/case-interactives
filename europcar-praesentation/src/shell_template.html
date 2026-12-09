@@ -115,7 +115,7 @@ kbd{font-family:"JetBrains Mono",monospace;font-size:.7rem;border:1px solid var(
     <button data-v="4"><span class="n">04</span><span class="t">BI</span></button>
     <button data-v="5"><span class="n">05</span><span class="t">Europcar</span></button>
   </nav>
-  <div class="gnav" id="gnav"><button class="tbtn" id="gPrev" aria-label="Vorheriger Schritt"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4L6 8l4 4"/></svg></button><span id="gN">– / 26</span><button class="tbtn" id="gNext" aria-label="Nächster Schritt"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"/></svg></button></div>
+  <div class="gnav" id="gnav"><button class="tbtn" id="gPrev" aria-label="Vorheriger Schritt"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4L6 8l4 4"/></svg></button><span id="gN">– / 12</span><button class="tbtn" id="gNext" aria-label="Nächster Schritt"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"/></svg></button></div>
   <button class="tbtn" id="nb" aria-label="Referentenansicht öffnen" title="Referentenansicht (N)"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5 14h6M4.5 6h4M4.5 8.5h7"/></svg></button>
   <button class="tbtn" id="fsb" aria-label="Vollbild" title="Vollbild"></button>
 </header>
@@ -235,7 +235,7 @@ var NAMES=['Start','Werdegang','People Management','Datenplattform','Business In
 var STEPN={1:['Wolt','Bolt','Bliq','Nexio Fleet','Roter Faden'],2:['Erfahrung bei Bliq','Meine Arbeitsweise','Ansatz bei Europcar'],
   3:['Überblick','Die Herausforderung','Datenquellen','Strukturieren & prüfen','Gemeinsame Kennzahlen','Mein Beitrag','Entscheidungen'],
   4:['Die Fragen','TCO je Fahrzeug','Flotten-P&L','Standzeit & Auslastung','Szenarien','Mein Beitrag','Brücke zu Europcar'],
-  5:['Mein Verständnis der Rolle','Wie ich vorgehe','Forecasting & Flottenplanung','Zusammengefasst']};
+  5:['Mein Verständnis der Rolle','Wie ich vorgehe','Zusammengefasst']};
 var SHORT={1:'Werdegang',2:'People',3:'Daten',4:'BI',5:'Europcar'};
 var FULL=[];[1,2,3,4,5].forEach(function(v){STEPN[v].forEach(function(t,k){FULL.push([v,k,SHORT[v]+' · '+t])})});
 var gi=-1,pend={};
