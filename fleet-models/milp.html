@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MILP-Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf8;--panel:#ffffff;--ink:#1a1a1a;--quiet:#6b6b6b;--line:#e3e0da;--soft:#f3f1ec;--flow:#13804f;--leak:#b8650f;--gate:#3f46b0;--ec:#1d4e89;--ec-bg:#e8eff7;--es:#fff8e6;--esl:#d9a400}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.who{display:flex;align-items:center;gap:12px}
+.av{width:38px;height:38px;border-radius:10px;background:#1a1a1a;color:#cfcfcf;display:grid;place-items:center;font-weight:700;font-size:.85rem;flex:none}
+.who b{display:block;font-size:1rem;line-height:1.2}.who span{font-size:.8rem;color:var(--quiet)}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;font-weight:600;background:var(--panel)}
+.pill b{background:#1a1a1a;color:#fff;border-radius:999px;padding:3px 10px;margin-left:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:-1px;padding:0 14px;position:relative;z-index:1}
+.bar button{padding:8px 16px;font:inherit;font-size:.79rem;font-weight:600;background:var(--soft);color:var(--quiet);border:1px solid var(--line);border-radius:10px 10px 0 0;cursor:pointer}
+.bar button.on{background:var(--panel);color:var(--ink);border-bottom-color:var(--panel);padding-top:10px}
+.bar .no{font-family:"JetBrains Mono",monospace;font-size:.72rem;opacity:.6;margin-right:5px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.cap{padding:14px 18px 12px;border-bottom:1px solid var(--line)}
+.ct{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--quiet)}
+.ch{font-size:1.15rem;font-weight:700;margin:2px 0 0;letter-spacing:-.01em}
+.body{padding:16px 18px}
+.note{display:inline-flex;align-items:center;gap:7px;font-size:.72rem;font-weight:600;color:var(--ec);background:var(--ec-bg);border:1px dashed #9db4d3;padding:4px 10px;border-radius:999px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel)}
+.box>b.t{display:block;font-size:.95rem;margin-bottom:8px}
+.h{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--quiet);margin:10px 0 4px}
+.in{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;font-size:.82rem;margin:6px 0}
+.in output{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:.8rem}
+.in input{grid-column:1/-1;width:100%;accent-color:var(--ec)}
+.scen{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+button.b{font:inherit;font-size:.82rem;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.b.pri{background:var(--ec);border-color:var(--ec);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ec);outline-offset:2px}
+.stations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.stations{grid-template-columns:minmax(0,1fr)}}
+.st{border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-top:3px solid var(--ec)}
+.st b{font-size:.95rem}
+.stbar{position:relative;height:26px;background:var(--soft);border-radius:6px;margin:8px 0 4px;overflow:hidden}
+.stbar i{position:absolute;top:0;bottom:0;left:0;transition:width .25s}
+.stbar .dem{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);transition:left .25s}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.74rem;color:var(--quiet);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.stl{display:flex;justify-content:space-between;font-size:.78rem;color:var(--quiet);gap:8px;flex-wrap:wrap}
+.stl strong{color:var(--ink)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 10px}
+.ctrl label{font-size:.78rem;color:var(--quiet);display:flex;align-items:center;gap:6px}
+.heatwrap{overflow-x:auto}
+svg text{font-family:Inter,sans-serif}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.kpi span{display:block;font-size:.72rem;color:var(--quiet)}
+.kpi b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);font-size:.85rem}
+.row span:last-child{font-variant-numeric:tabular-nums;text-align:right}
+.row.tot{font-weight:700;border-bottom:none}
+.row3{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;padding:5px 0;border-bottom:1px solid var(--line);font-size:.84rem;align-items:baseline}
+.row3 span:not(:first-child){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row3.tot{font-weight:700;border-bottom:none}
+.principle{margin:16px 0 0;padding:12px 16px;border-left:3px solid var(--ec);background:var(--ec-bg);border-radius:0 12px 12px 0;font-size:.9rem}
+.formula{font-family:"JetBrains Mono",monospace;font-size:.78rem;background:var(--soft);border-radius:8px;padding:10px 12px;line-height:1.6;overflow-x:auto;white-space:pre}
+.foot{font-size:.74rem;color:var(--quiet);margin-top:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+.st{overflow-x:auto}
+.eqbig{overflow-wrap:anywhere}
+#eq td:last-child{white-space:normal;text-align:left}
+.bar{overflow-x:auto;flex-wrap:nowrap}.bar button{flex:none}
+table{border-collapse:collapse;width:100%;font-size:.8rem}
+th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-size:.64rem;color:var(--quiet);font-weight:700;text-transform:uppercase;letter-spacing:.03em;background:var(--soft)}
+td:first-child,th:first-child{text-align:left}
+.eqbig{font-family:"JetBrains Mono",monospace;font-size:.86rem;background:var(--ec-bg);border-radius:8px;padding:10px 12px;margin:4px 0 10px;line-height:1.7}
+.fi{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:.82rem;margin:8px 0}
+.fi input[type=number]{width:80px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+.fi label{display:flex;gap:5px;align-items:center}
+.sum td{font-size:.82rem}.sum tr.tot td{font-weight:700;border-bottom:none;font-size:.95rem;color:var(--ec)}
+</style>
+</head>
+<body>
+<header>
+  <div class="who"><div class="av">JA</div><div><b>Jorge Aguilar</b><span>Head of Fleet Planning &amp; Lifecycle Management</span></div></div>
+  <div class="pill">Beispiel <b>MILP</b></div>
+</header>
+<div class="wrap">
+  <div class="bar"><button class="on" data-tab="fc"><span class="no">1</span>Prognose</button><button data-tab="sim"><span class="no">2</span>Optimierung</button><button data-tab="model"><span class="no">3</span>Das Modell</button></div>
+  <div class="card">
+    <div class="cap"><div class="ct" id="capT">Schritt 1 · Prognose</div><div class="ch" id="capH">Aus historischen Daten lernt die Regression eine Gleichung für die Nachfrage.</div></div>
+    <div class="body">
+      <div class="note"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.2"/><path d="M8 7v4M8 5h0"/></svg>Methodisches Beispiel – illustrative Zahlen, keine Europcar-Daten</div>
+
+      <section id="tab-fc">
+      <div class="grid2">
+        <div class="box"><b class="t">Historische Daten · 16 Wochen</b><div class="scroll" id="hist"></div>
+          <div class="foot" style="margin-top:6px">Buchungen = Buchungsstand, also bestätigte Buchungen 28 Tage vor der Woche. Ist = tatsächliche Mieten. Modell = Wert der Gleichung. Sommer, Event, Flughafen: 1 = ja, 0 = nein.</div></div>
+        <div class="box"><b class="t">Gelernte Gleichung (multiple lineare Regression)</b><div id="eq"></div></div>
+      </div>
+      <div class="box" style="margin-top:16px"><b class="t">Prognose für die Planungswoche</b><div class="stations" id="fcst"></div>
+        <div class="ctrl" style="margin-bottom:0"><button class="b pri" id="toOpt">Prognose an die Optimierung übergeben →</button><span class="foot" style="margin:0" id="toOptInfo"></span></div></div>
+      <div class="box" style="margin-top:16px"><b class="t">Vom Prognosewert zum Flottenbedarf</b>
+        <div class="fi"><label>Sicherheitsreserve <input type="range" id="fr" min="0" max="10" step="1" value="3"> <b class="mono" id="o-fr"></b></label><label>Fahrzeugverfügbarkeit <input type="range" id="fv" min="80" max="100" step="1" value="95"> <b class="mono" id="o-fv"></b></label></div>
+        <div class="scroll" id="need"></div>
+        <div class="foot" style="margin-top:6px">Sicherheitsreserve = Puffer für den Prognosefehler. Verfügbarkeit = Anteil der Flotte, der nicht in Werkstatt, Aufbereitung oder Transfer ist. Flottenbedarf = Prognose × (1 + Reserve) ÷ Verfügbarkeit, aufgerundet. Die Optimierung in Schritt 2 rechnet vereinfacht mit voller Verfügbarkeit und ohne Reserve.</div></div>
+      <div class="principle"><b>Prognosemodell:</b> Die Regression beantwortet nur eine Frage – wie viele Kunden erwartet werden. Was mit den Fahrzeugen geschieht, entscheidet im nächsten Schritt das Optimierungsmodell.</div>
+      </section>
+      <section id="tab-sim" hidden>
+      <div class="grid">
+        <div class="box">
+          <b class="t">Annahmen</b><div class="foot" id="fromFc" style="margin:-4px 0 8px"></div>
+          <div class="scen"><button class="b" data-s="130">Szenario A · 130</button><button class="b" data-s="115">Szenario B · 115</button></div>
+          <div class="h">Nachfrage (aus der Prognose, Woche)</div>
+          <div class="in"><span>Hamburg Flughafen</span><output id="o-dA"></output><input type="range" id="dA" min="80" max="170" step="1" value="130"></div>
+          <div class="in"><span>Hamburg City</span><output id="o-dC"></output><input type="range" id="dC" min="40" max="120" step="1" value="80"></div>
+          <div class="h">Bestand</div>
+          <div class="in"><span>Hamburg Flughafen</span><output id="o-bA"></output><input type="range" id="bA" min="60" max="140" step="5" value="100"></div>
+          <div class="in"><span>Hamburg City</span><output id="o-bC"></output><input type="range" id="bC" min="40" max="130" step="5" value="90"></div>
+          <div class="h">Wirtschaftlichkeit</div>
+          <div class="in"><span>Deckungsbeitrag je Miete</span><output id="o-m"></output><input type="range" id="m" min="100" max="300" step="10" value="200"></div>
+          <div class="in"><span>Transferkosten je Fahrzeug</span><output id="o-tc"></output><input type="range" id="tc" min="0" max="120" step="5" value="20"></div>
+          <div class="in"><span>Leasing je Fahrzeug (Paket = 10)</span><output id="o-lc"></output><input type="range" id="lc" min="50" max="300" step="10" value="150"></div>
+          <div class="in"><span>Fixkosten je Bestellung</span><output id="o-fc"></output><input type="range" id="fc" min="0" max="1500" step="50" value="300"></div>
+        </div>
+
+        <div>
+          <div class="stations" id="stations"></div>
+          <div class="legend"><span><i style="background:var(--ec)"></i>eigener Bestand</span><span><i style="background:var(--flow)"></i>verlagert</span><span><i style="background:var(--leak)"></i>Leasing</span><span><i style="background:var(--ink);width:3px"></i>Nachfrage</span></div>
+
+          <div class="ctrl">
+            <button class="b pri" id="run">▶ Alle Kombinationen prüfen</button>
+            <button class="b" id="step">Einzelschritt</button>
+            <button class="b" id="instant">Sofort lösen</button>
+            <button class="b" id="reset">Zurücksetzen</button>
+            <label>Tempo <input type="range" id="speed" min="1" max="40" value="12"></label>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi"><span>Geprüfte Kombinationen</span><b id="k-n">0</b></div>
+            <div class="kpi"><span>Aktuell geprüft</span><b id="k-cur">–</b></div>
+            <div class="kpi"><span>Bisher beste Lösung</span><b id="k-best">–</b></div>
+          </div>
+
+          <div class="box heatwrap"><b class="t">Suchraum · jede Zelle = eine Kombination</b><div id="heat"></div>
+            <div class="legend"><span><i style="background:#c7d6ea"></i>schlechter als ohne Maßnahme</span><span><i style="background:#1d4e89"></i>höherer Deckungsbeitrag</span><span>★ beste Lösung</span><span>○ ohne Maßnahme</span></div></div>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:16px">
+        <div class="box"><b class="t" id="resT">Ergebnis</b><div id="res"></div></div>
+        <div class="box"><b class="t">Was das Modell entschieden hat</b><div id="why"></div></div>
+      </div>
+      <div class="principle"><b>Merksatz:</b> Die Prognose sagt, wie viele Kunden kommen. Das MILP entscheidet, was sich wirtschaftlich lohnt – auch, bewusst nicht jeden Kunden zu bedienen.</div>
+      <div class="foot">Zur Veranschaulichung werden hier alle Kombinationen geprüft. Ein MILP-Solver (z. B. PuLP oder Google OR-Tools) findet dasselbe Optimum mit Branch-and-Bound, ohne alle Kombinationen durchzurechnen – deshalb skaliert das Verfahren auf viele Stationen und Fahrzeugklassen.</div>
+      </section>
+
+      <section id="tab-model" hidden>
+        <div class="grid">
+          <div class="box"><b class="t">Entscheidungsvariablen</b>
+            <div class="row"><span><b>t</b> · verlagerte Fahrzeuge City → Flughafen</span><span>ganzzahlig</span></div>
+            <div class="row"><span><b>k</b> · Leasing-Pakete à 10 Fahrzeuge</span><span>ganzzahlig</span></div>
+            <div class="row tot"><span><b>y</b> · Bestellung ja/nein</span><span>binär (0/1)</span></div>
+            <div class="foot">Ganzzahlige und binäre Entscheidungen machen das Modell zu einem MILP (Mixed Integer Linear Programming). Ein reines LP könnte 3,5 Fahrzeuge oder 1,7 Pakete vorschlagen.</div>
+          </div>
+          <div class="box"><b class="t">Zielfunktion und Nebenbedingungen</b>
+<div class="formula">max  DB × (Mieten Flughafen + Mieten City)
+     − Transferkosten × t
+     − Leasing × 10 × k
+     − Fixkosten × y
+
+Mieten Flughafen ≤ Nachfrage Flughafen
+Mieten Flughafen ≤ Bestand Flughafen + t + 10 × k
+Mieten City      ≤ Nachfrage City
+Mieten City      ≤ Bestand City − t
+k ≤ M × y          (Leasing nur mit Bestellung)
+t, k ≥ 0 ganzzahlig;  y ∈ {0, 1}</div>
+            <div class="foot">Die Nachfrage aus der Prognose (Schritt 1) ist die Obergrenze der Mieten je Station.</div>
+          </div>
+        </div>
+        <div class="principle"><b>Zusammenspiel:</b> Regression = Prognosemodell (wie viel Nachfrage?) · MILP = Entscheidungsmodell (welche Flotte, wo, wann?). Umsetzung in Python mit PuLP oder Google OR-Tools.</div>
+      </section>
+      <div class="foot">Vereinfachung: eine Woche, eine Fahrzeugklasse, Transferzeit vernachlässigt. Alle Werte sind Annahmen.</div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+if(window.self!==window.top){var hd=document.querySelector('header');if(hd)hd.style.display='none'}
+var $=function(id){return document.getElementById(id)};
+var eur=function(v){return (v<0?'−':'')+new Intl.NumberFormat('de-DE').format(Math.abs(Math.round(v)))+' €'};
+var sgn=function(v){return (v>0?'+':'')+eur(v)};
+var P=10, KMAX=6, IDS=['dA','dC','bA','bC','m','tc','lc','fc'];
+var p={}, combos=[], idx=0, timer=null, best=null, cur=null;
+function read(){IDS.forEach(function(k){p[k]=+$(k).value;$('o-'+k).textContent=(k.length>2||k==='m'||k==='tc'||k==='lc'||k==='fc')?eur(p[k]):p[k]});
+  ['dA','dC','bA','bC'].forEach(function(k){$('o-'+k).textContent=p[k]})}
+function evalC(t,k){var y=k>0?1:0;var sA=Math.min(p.dA,p.bA+t+P*k),sC=Math.min(p.dC,p.bC-t);
+  var db=p.m*(sA+sC),tr=p.tc*t,le=p.lc*P*k,fx=p.fc*y;return{t:t,k:k,y:y,sA:sA,sC:sC,db:db,tr:tr,le:le,fx:fx,v:db-tr-le-fx}}
+function build(){combos=[];var TM=Math.min(p.bC,40);for(var k=0;k<=KMAX;k++)for(var t=0;t<=TM;t++)combos.push(evalC(t,k));
+  combos.TM=TM;idx=0;best=null;cur=null;stop();drawHeat();drawStations(evalC(0,0));upd();res()}
+var base=function(){return evalC(0,0)};
+function better(a,b){return !b||a.v>b.v+1e-9||(Math.abs(a.v-b.v)<1e-9&&(a.k<b.k||(a.k===b.k&&a.t<b.t)))}
+function stepOne(){if(idx>=combos.length){stop();return false}var c=combos[idx++];c.done=true;cur=c;if(better(c,best))best=c;return true}
+function frame(){var n=Math.max(1,Math.round(+$('speed').value/6));for(var i=0;i<n;i++)if(!stepOne())break;render();if(idx>=combos.length)stop()}
+function stop(){if(timer){clearInterval(timer);timer=null}$('run').textContent=idx>=combos.length&&combos.length?'▶ Erneut prüfen':'▶ Alle Kombinationen prüfen'}
+function run(){if(timer){stop();return}if(idx>=combos.length)resetDone();$('run').textContent='❚❚ Pause';timer=setInterval(frame,Math.max(15,260-+$('speed').value*6))}
+function resetDone(){combos.forEach(function(c){c.done=false});idx=0;best=null;cur=null}
+function render(){drawHeat();drawStations(idx>=combos.length&&best?best:(cur||base()));upd();res()}
+function upd(){$('k-n').textContent=idx+' / '+combos.length;$('k-cur').textContent=cur?('t='+cur.t+', k='+cur.k+' → '+eur(cur.v)):'–';$('k-best').textContent=best?('t='+best.t+', k='+best.k+' → '+eur(best.v)):'–'}
+function drawStations(c){var mx=Math.max(p.dA,p.dC,p.bA+c.t+P*c.k,p.bC)*1.08;
+  var st=function(name,own,mv,ls,dem,served,sub){var w=function(x){return (x/mx*100).toFixed(2)+'%'};
+   return'<div class="st"><b>'+name+'</b><div class="stbar"><i style="width:'+w(own)+';background:var(--ec)"></i><i style="left:'+w(own)+';width:'+w(Math.max(mv,0))+';background:var(--flow)"></i><i style="left:'+w(own+Math.max(mv,0))+';width:'+w(ls)+';background:var(--leak)"></i><span class="dem" style="left:'+w(dem)+'"></span></div>'+
+   '<div class="stl"><span>Fahrzeuge <strong>'+(own+Math.max(mv,0)+ls)+'</strong>'+sub+'</span><span>Nachfrage <strong>'+dem+'</strong></span><span>bedient <strong>'+served+'</strong></span></div></div>'};
+  $('stations').innerHTML=st('Hamburg Flughafen',p.bA,c.t,P*c.k,p.dA,c.sA,(c.t||c.k)?' <span style="color:var(--quiet)">('+p.bA+(c.t?' + '+c.t+' verlagert':'')+(c.k?' + '+P*c.k+' Leasing':'')+')</span>':'')+
+   st('Hamburg City',p.bC-c.t,0,0,p.dC,c.sC,c.t?' <span style="color:var(--quiet)">('+p.bC+' − '+c.t+' verlagert)</span>':'')}
+function drawHeat(){var TM=combos.TM,cw=Math.max(12,Math.min(22,Math.floor(760/(TM+1)))),ch=34,L=96,T=24,W=L+cw*(TM+1)+8,H=T+ch*(KMAX+1)+34;
+  var b0=base().v,vals=combos.map(function(c){return c.v}),vmax=Math.max.apply(null,vals),s='';
+  for(var t=0;t<=TM;t+=(TM>20?5:2))s+='<text x="'+(L+t*cw+cw/2)+'" y="16" font-size="11" fill="#6b6b6b" text-anchor="middle">'+t+'</text>';
+  s+='<text x="'+(L+(TM+1)*cw/2)+'" y="'+(H-6)+'" font-size="11.5" fill="#6b6b6b" text-anchor="middle">t · verlagerte Fahrzeuge City → Flughafen</text>';
+  for(var k=0;k<=KMAX;k++)s+='<text x="'+(L-8)+'" y="'+(T+k*ch+ch/2+4)+'" font-size="11.5" fill="#6b6b6b" text-anchor="end">'+k+' Paket'+(k===1?'':'e')+' ('+k*P+')</text>';
+  combos.forEach(function(c){var x=L+c.t*cw,y=T+c.k*ch,fill='#f3f1ec';
+   if(c.done){if(c.v<=b0)fill='#dde6f1';else{var r=vmax>b0?(c.v-b0)/(vmax-b0):1;var a=.18+.82*r;fill='rgba(29,78,137,'+a.toFixed(3)+')'}}
+   s+='<rect x="'+(x+1)+'" y="'+(y+1)+'" width="'+(cw-2)+'" height="'+(ch-2)+'" rx="3" fill="'+fill+'"><title>t='+c.t+', k='+c.k+': '+eur(c.v)+'</title></rect>'});
+  s+='<circle cx="'+(L+cw/2)+'" cy="'+(T+ch/2)+'" r="'+Math.min(6,cw/3)+'" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>';
+  if(cur)s+='<rect x="'+(L+cur.t*cw)+'" y="'+(T+cur.k*ch)+'" width="'+cw+'" height="'+ch+'" rx="3" fill="none" stroke="#b8650f" stroke-width="2.5"/>';
+  if(best)s+='<text x="'+(L+best.t*cw+cw/2)+'" y="'+(T+best.k*ch+ch/2+5)+'" font-size="15" text-anchor="middle" fill="#fff" stroke="#1a1a1a" stroke-width=".6">★</text>';
+  $('heat').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" style="max-width:100%;height:auto;display:block" role="img" aria-label="Suchraum aller Kombinationen">'+s+'</svg>'}
+function res(){var b=base(),o=(idx>=combos.length&&best)?best:null;
+  if(!o){$('resT').textContent='Ergebnis';$('res').innerHTML='<p style="margin:0;color:var(--quiet);font-size:.86rem">Nach der Suche erscheint hier die beste Kombination. Ohne Maßnahme: '+eur(b.v)+' Deckungsbeitrag, '+(b.sA+b.sC)+' von '+(p.dA+p.dC)+' Kunden bedient.</p>';$('why').innerHTML='<p style="margin:0;color:var(--quiet);font-size:.86rem">Erscheint nach der Suche.</p>';return}
+  $('resT').textContent='Optimale Lösung · '+o.t+' verlagern, '+(o.k*P)+' leasen';
+  var r=function(l,a,c,tot){return'<div class="row3'+(tot?' tot':'')+'"><span>'+l+'</span><span>'+a+'</span><span>'+c+'</span></div>'};
+  $('res').innerHTML='<div class="row3" style="font-size:.72rem;color:var(--quiet)"><span></span><span>ohne Maßnahme</span><span>optimal</span></div>'+
+   r('Bediente Kunden',(b.sA+b.sC)+' / '+(p.dA+p.dC),(o.sA+o.sC)+' / '+(p.dA+p.dC))+r('Deckungsbeitrag Mieten',eur(b.db),eur(o.db))+r('Transferkosten','0 €',eur(-o.tr))+r('Leasingkosten','0 €',eur(-o.le))+r('Bestellfixkosten','0 €',eur(-o.fx))+r('Ergebnis',eur(b.v),eur(o.v),1)+
+   '<div class="row3 tot" style="color:var(--flow)"><span>Verbesserung</span><span></span><span>'+sgn(o.v-b.v)+'</span></div>';
+  var L=[],gap=Math.max(0,p.dA-p.bA),sur=Math.max(0,p.bC-p.dC);
+  if(gap===0)L.push('Am Flughafen fehlen keine Fahrzeuge – es gibt nichts zu verbessern.');
+  else{L.push('Am Flughafen fehlen <b>'+gap+'</b> Fahrzeuge, in der City sind <b>'+sur+'</b> übrig.');
+   if(o.t>0)L.push('<b>'+o.t+' verlagern</b>: je Fahrzeug '+eur(p.m)+' Deckungsbeitrag gegen '+eur(p.tc)+' Transferkosten.'+(o.t===sur?' Mehr verlagern würde Kunden in der City kosten.':''));
+   else if(sur>0)L.push('<b>Nicht verlagern</b>: '+eur(p.tc)+' Transferkosten sind höher als '+eur(p.m)+' Deckungsbeitrag.');
+   var rest=Math.max(0,p.dA-p.bA-o.t);
+   if(o.k>0)L.push('<b>'+o.k+' Paket'+(o.k>1?'e':'')+' leasen</b> ('+o.k*P+' Fahrzeuge): '+eur(p.m*(o.sA-p.bA-o.t))+' zusätzlicher Deckungsbeitrag gegen '+eur(o.le+o.fx)+' Kosten.');
+   var un=p.dA-o.sA; if(un>0)L.push('<b>'+un+' Kunden bewusst nicht bedienen</b>: ein (weiteres) Leasing-Paket würde mehr kosten, als es einbringt.');}
+  $('why').innerHTML=L.map(function(x){return'<p style="margin:0 0 6px;font-size:.88rem">'+x+'</p>'}).join('')}
+IDS.forEach(function(k){$(k).addEventListener('input',function(){read();build()})});
+document.querySelectorAll('[data-s]').forEach(function(b){b.addEventListener('click',function(){$('dA').value=b.dataset.s;$('dC').value=80;$('bA').value=100;$('bC').value=90;$('m').value=200;$('tc').value=20;$('lc').value=150;$('fc').value=300;read();build()})});
+$('run').addEventListener('click',run);
+$('step').addEventListener('click',function(){stop();if(idx>=combos.length)resetDone();stepOne();render()});
+$('instant').addEventListener('click',function(){stop();if(idx>=combos.length)resetDone();while(stepOne());render();stop()});
+$('reset').addEventListener('click',function(){read();build()});
+var CAP={fc:['Schritt 1 · Prognose','Aus historischen Daten lernt die Regression eine Gleichung für die Nachfrage.'],sim:['Schritt 2 · Optimierung','Das Modell prüft alle Kombinationen und wählt die mit dem höchsten Deckungsbeitrag.'],model:['Schritt 3 · Das Modell','Variablen, Zielfunktion und Nebenbedingungen – dieselbe Logik, die ein Solver nutzt.']};
+function tab(n){document.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('on',x.dataset.tab===n)});['fc','sim','model'].forEach(function(k){$('tab-'+k).hidden=k!==n});$('capT').textContent=CAP[n][0];$('capH').textContent=CAP[n][1];window.scrollTo(0,0)}
+document.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){tab(b.dataset.tab)})});
+/* ---------- Prognose: echte OLS-Schätzung im Browser ---------- */
+var H=[['Flughafen',14,97,0,0,90],['Flughafen',15,105,0,0,90],['Flughafen',16,73,0,1,86],['Flughafen',17,122,0,0,99],['Flughafen',27,129,1,0,124],['Flughafen',28,80,1,0,103],['Flughafen',29,95,1,1,122],['Flughafen',30,86,1,0,100],
+       ['City',14,88,0,0,67],['City',15,77,0,0,58],['City',16,75,0,1,68],['City',17,51,0,0,44],['City',27,83,1,0,84],['City',28,83,1,0,80],['City',29,76,1,1,84],['City',30,89,1,0,86]];
+function ols(X,Y){var n=X[0].length,A=[],i,j,k;for(i=0;i<n;i++){A.push([]);for(j=0;j<=n;j++){var v=0;for(k=0;k<X.length;k++)v+=X[k][i]*(j<n?X[k][j]:Y[k]);A[i].push(v)}}
+  for(i=0;i<n;i++){var mx=i;for(k=i+1;k<n;k++)if(Math.abs(A[k][i])>Math.abs(A[mx][i]))mx=k;var t=A[i];A[i]=A[mx];A[mx]=t;
+   for(k=0;k<n;k++)if(k!==i){var f=A[k][i]/A[i][i];for(j=i;j<=n;j++)A[k][j]-=f*A[i][j]}}
+  return A.map(function(r,i){return r[n]/r[i]})}
+var Xh=H.map(function(r){return[1,r[2],r[3],r[4],r[0]==='Flughafen'?1:0]}),Yh=H.map(function(r){return r[5]}),C=ols(Xh,Yh);
+var fit=Xh.map(function(x){return x.reduce(function(a,v,i){return a+v*C[i]},0)}),ym=Yh.reduce(function(a,b){return a+b},0)/Yh.length;
+var mae=fit.reduce(function(a,f,i){return a+Math.abs(Yh[i]-f)},0)/fit.length,r2=1-fit.reduce(function(a,f,i){return a+Math.pow(Yh[i]-f,2)},0)/Yh.reduce(function(a,y){return a+Math.pow(y-ym,2)},0);
+var d1=function(v,k){return new Intl.NumberFormat('de-DE',{minimumFractionDigits:k,maximumFractionDigits:k}).format(v)};
+$('hist').innerHTML='<table><tr><th>Station</th><th>KW</th><th>Buchungen</th><th>Sommer</th><th>Event</th><th>Flughafen</th><th>Ist</th><th>Modell</th></tr>'+H.map(function(r,i){return'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+(r[0]==='Flughafen'?1:0)+'</td><td><b>'+r[5]+'</b></td><td style="color:var(--quiet)">'+d1(fit[i],1)+'</td></tr>'}).join('')+'</table>';
+var NM=['Basis','Buchungsstand','Sommer','Event','Flughafen'],TX=['Grundnachfrage','je bestätigter Buchung','in Sommerwochen','in Wochen mit Event','an Flughafenstationen'];
+$('eq').innerHTML='<div class="eqbig">Nachfrage = '+d1(C[0],1)+' + '+d1(C[1],3)+' × Buchungsstand + '+d1(C[2],1)+' × Sommer + '+d1(C[3],1)+' × Event + '+d1(C[4],1)+' × Flughafen</div>'+
+ '<div class="scroll"><table><tr><th>Einflussgröße</th><th>Koeffizient</th><th>Bedeutung</th></tr>'+C.map(function(c,i){return'<tr><td>'+NM[i]+'</td><td>'+(i===1?d1(c,3):d1(c,1))+'</td><td style="text-align:left">'+(i===0?'':'+')+(i===1?d1(c,3):d1(c,1))+' Mieten '+TX[i]+'</td></tr>'}).join('')+'</table></div>'+
+ '<div class="kpis"><div class="kpi"><span>Bestimmtheitsmaß R²</span><b>'+d1(r2,2)+'</b></div><div class="kpi"><span>Mittlere Abweichung</span><b>± '+d1(mae,1)+' Mieten</b></div></div>'+
+ '<div class="foot" style="margin-top:4px">Die Koeffizienten werden hier im Browser aus den 16 Wochen geschätzt (Methode der kleinsten Quadrate). Gerundet: Nachfrage ≈ 20 + 0,5 × Buchungsstand + 20 × Sommer + 10 × Event + 20 × Flughafen. Illustrative Daten.</div>';
+var FS={A:{n:'Hamburg Flughafen',b:120,s:1,e:1,f:1},C:{n:'Hamburg City',b:80,s:1,e:0,f:0}},PRED={};
+function fcst(){var out='';['A','C'].forEach(function(k){var z=FS[k],x=[1,z.b,z.s,z.e,z.f],acc=0,rows='';
+  x.forEach(function(v,i){var c=C[i]*v;acc+=c;rows+='<tr><td>'+NM[i]+(i===0?'':' ('+v+')')+'</td><td>'+(i===0?'':(i===1?d1(C[i],3):d1(C[i],1))+' × '+v+' = ')+(i?'+ ':'')+d1(c,1)+'</td><td>'+d1(acc,1)+'</td></tr>'});
+  PRED[k]=Math.round(acc);
+  out+='<div class="st"><b>'+z.n+'</b><div class="fi"><label>Buchungsstand <input type="number" min="0" max="250" value="'+z.b+'" data-k="'+k+'" data-f="b"></label><label><input type="checkbox" '+(z.s?'checked':'')+' data-k="'+k+'" data-f="s"> Sommer</label><label><input type="checkbox" '+(z.e?'checked':'')+' data-k="'+k+'" data-f="e"> Event</label><span style="color:var(--quiet)">Flughafen = '+z.f+'</span></div>'+
+   '<table class="sum"><tr><th>Schritt</th><th>Rechnung</th><th>Summe</th></tr>'+rows+'<tr class="tot"><td>Prognose</td><td>gerundet</td><td>'+PRED[k]+'</td></tr></table></div>'});
+ $('fcst').innerHTML=out;$('toOptInfo').textContent='Flughafen '+PRED.A+' · City '+PRED.C+' Mieten';
+ $('fcst').querySelectorAll('input').forEach(function(el){el.addEventListener('change',function(){var z=FS[el.dataset.k];z[el.dataset.f]=el.type==='checkbox'?(el.checked?1:0):Math.max(0,Math.min(250,+el.value||0));fcst()})})}
+function need(){var r=+$('fr').value/100,v=+$('fv').value/100;$('o-fr').textContent=Math.round(r*100)+' %';$('o-fv').textContent=Math.round(v*100)+' %';
+ var B={A:+$('bA').value,C:+$('bC').value},rows=['A','C'].map(function(k){var f=PRED[k],a=f*(1+r),n=Math.ceil(a/v-1e-9),av=Math.round(n*v);
+  return'<tr><td>'+FS[k].n+'</td><td>'+f+'</td><td>'+d1(a,1)+'</td><td>'+d1(a/v,1)+'</td><td><b>'+n+'</b></td><td>'+(n-av)+'</td><td>'+(av-f)+'</td><td>'+B[k]+'</td><td>'+(B[k]-n>0?'+':'')+String(B[k]-n).replace('-','−')+'</td></tr>'});
+ $('need').innerHTML='<table><tr><th>Station</th><th>Prognose</th><th>+ Reserve</th><th>÷ Verfügbarkeit</th><th>Flottenbedarf</th><th>davon nicht verfügbar</th><th>davon Reserve</th><th>Bestand</th><th>Bestand − Bedarf</th></tr>'+rows.join('')+'</table>'}
+['fr','fv'].forEach(function(id){$(id).addEventListener('input',need)});
+var _fc=fcst;fcst=function(){_fc();need()};fcst();
+$('toOpt').addEventListener('click',function(){$('dA').value=PRED.A;$('dC').value=PRED.C;read();build();$('fromFc').textContent='Nachfrage aus der Prognose übernommen: Flughafen '+PRED.A+', City '+PRED.C+'.';tab('sim')});
+read();build();
+})();
+</script>
+</body>
+</html>

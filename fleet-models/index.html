@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flottenmodelle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf8;--panel:#ffffff;--ink:#1a1a1a;--quiet:#6b6b6b;--line:#e3e0da;--soft:#f3f1ec;--flow:#13804f;--leak:#b8650f;--gate:#3f46b0;--ec:#1d4e89;--ec-bg:#e8eff7;--es:#fff8e6;--esl:#d9a400}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.who{display:flex;align-items:center;gap:12px}
+.av{width:38px;height:38px;border-radius:10px;background:#1a1a1a;color:#cfcfcf;display:grid;place-items:center;font-weight:700;font-size:.85rem;flex:none}
+.who b{display:block;font-size:1rem;line-height:1.2}.who span{font-size:.8rem;color:var(--quiet)}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;font-weight:600;background:var(--panel)}
+.pill b{background:#1a1a1a;color:#fff;border-radius:999px;padding:3px 10px;margin-left:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:-1px;padding:0 14px;position:relative;z-index:1}
+.bar button{padding:8px 16px;font:inherit;font-size:.79rem;font-weight:600;background:var(--soft);color:var(--quiet);border:1px solid var(--line);border-radius:10px 10px 0 0;cursor:pointer}
+.bar button.on{background:var(--panel);color:var(--ink);border-bottom-color:var(--panel);padding-top:10px}
+.bar .no{font-family:"JetBrains Mono",monospace;font-size:.72rem;opacity:.6;margin-right:5px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.cap{padding:14px 18px 12px;border-bottom:1px solid var(--line)}
+.ct{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--quiet)}
+.ch{font-size:1.15rem;font-weight:700;margin:2px 0 0;letter-spacing:-.01em}
+.body{padding:16px 18px}
+.note{display:inline-flex;align-items:center;gap:7px;font-size:.72rem;font-weight:600;color:var(--ec);background:var(--ec-bg);border:1px dashed #9db4d3;padding:4px 10px;border-radius:999px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel)}
+.box>b.t{display:block;font-size:.95rem;margin-bottom:8px}
+.h{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--quiet);margin:10px 0 4px}
+.in{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;font-size:.82rem;margin:6px 0}
+.in output{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:.8rem}
+.in input{grid-column:1/-1;width:100%;accent-color:var(--ec)}
+.scen{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+button.b{font:inherit;font-size:.82rem;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.b.pri{background:var(--ec);border-color:var(--ec);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ec);outline-offset:2px}
+.stations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.stations{grid-template-columns:minmax(0,1fr)}}
+.st{border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-top:3px solid var(--ec)}
+.st b{font-size:.95rem}
+.stbar{position:relative;height:26px;background:var(--soft);border-radius:6px;margin:8px 0 4px;overflow:hidden}
+.stbar i{position:absolute;top:0;bottom:0;left:0;transition:width .25s}
+.stbar .dem{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);transition:left .25s}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.74rem;color:var(--quiet);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.stl{display:flex;justify-content:space-between;font-size:.78rem;color:var(--quiet);gap:8px;flex-wrap:wrap}
+.stl strong{color:var(--ink)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 10px}
+.ctrl label{font-size:.78rem;color:var(--quiet);display:flex;align-items:center;gap:6px}
+.heatwrap{overflow-x:auto}
+svg text{font-family:Inter,sans-serif}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.kpi span{display:block;font-size:.72rem;color:var(--quiet)}
+.kpi b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);font-size:.85rem}
+.row span:last-child{font-variant-numeric:tabular-nums;text-align:right}
+.row.tot{font-weight:700;border-bottom:none}
+.row3{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;padding:5px 0;border-bottom:1px solid var(--line);font-size:.84rem;align-items:baseline}
+.row3 span:not(:first-child){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row3.tot{font-weight:700;border-bottom:none}
+.principle{margin:16px 0 0;padding:12px 16px;border-left:3px solid var(--ec);background:var(--ec-bg);border-radius:0 12px 12px 0;font-size:.9rem}
+.formula{font-family:"JetBrains Mono",monospace;font-size:.78rem;background:var(--soft);border-radius:8px;padding:10px 12px;line-height:1.6;overflow-x:auto;white-space:pre}
+.foot{font-size:.74rem;color:var(--quiet);margin-top:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+.st{overflow-x:auto}
+.eqbig{overflow-wrap:anywhere}
+#eq td:last-child{white-space:normal;text-align:left}
+.bar{overflow-x:auto;flex-wrap:nowrap}.bar button{flex:none}
+table{border-collapse:collapse;width:100%;font-size:.8rem}
+th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-size:.64rem;color:var(--quiet);font-weight:700;text-transform:uppercase;letter-spacing:.03em;background:var(--soft)}
+td:first-child,th:first-child{text-align:left}
+.eqbig{font-family:"JetBrains Mono",monospace;font-size:.86rem;background:var(--ec-bg);border-radius:8px;padding:10px 12px;margin:4px 0 10px;line-height:1.7}
+.fi{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:.82rem;margin:8px 0}
+.fi input[type=number]{width:80px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+.fi label{display:flex;gap:5px;align-items:center}
+.sum td{font-size:.82rem}.sum tr.tot td{font-weight:700;border-bottom:none;font-size:.95rem;color:var(--ec)}
+
+html,body{height:100%}
+body{display:flex;flex-direction:column}
+.top{display:flex;gap:6px;flex-wrap:wrap}
+.top button{font:inherit;font-size:.85rem;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--quiet);cursor:pointer}
+.top button.on{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.top .no{font-family:"JetBrains Mono",monospace;font-size:.72rem;opacity:.7;margin-right:6px}
+iframe{flex:1;width:100%;border:0;display:block;background:var(--bg)}
+</style>
+</head>
+<body>
+<header>
+  <div class="who"><div class="av">JA</div><div><b>Jorge Aguilar</b><span>Head of Fleet Planning &amp; Lifecycle Management</span></div></div>
+  <nav class="top" aria-label="Modelle"><button class="on" data-f="milp.html"><span class="no">A</span>Prognose &amp; Flottenplanung (MILP)</button><button data-f="tco.html"><span class="no">B</span>TCO &amp; Lifecycle</button></nav>
+</header>
+<iframe id="v" src="milp.html" title="Modell"></iframe>
+<script>
+document.querySelectorAll('[data-f]').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('[data-f]').forEach(function(x){x.classList.toggle('on',x===b)});document.getElementById('v').src=b.dataset.f;try{history.replaceState(null,'','#'+(b.dataset.f==='tco.html'?'tco':'milp'))}catch(e){}})});
+if(location.hash==='#tco')document.querySelector('[data-f="tco.html"]').click();
+</script>
+</body>
+</html>

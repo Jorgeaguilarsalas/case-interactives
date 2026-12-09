@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCO und Lifecycle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf8;--panel:#ffffff;--ink:#1a1a1a;--quiet:#6b6b6b;--line:#e3e0da;--soft:#f3f1ec;--flow:#13804f;--leak:#b8650f;--gate:#3f46b0;--ec:#1d4e89;--ec-bg:#e8eff7;--es:#fff8e6;--esl:#d9a400}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.who{display:flex;align-items:center;gap:12px}
+.av{width:38px;height:38px;border-radius:10px;background:#1a1a1a;color:#cfcfcf;display:grid;place-items:center;font-weight:700;font-size:.85rem;flex:none}
+.who b{display:block;font-size:1rem;line-height:1.2}.who span{font-size:.8rem;color:var(--quiet)}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;font-weight:600;background:var(--panel)}
+.pill b{background:#1a1a1a;color:#fff;border-radius:999px;padding:3px 10px;margin-left:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:-1px;padding:0 14px;position:relative;z-index:1}
+.bar button{padding:8px 16px;font:inherit;font-size:.79rem;font-weight:600;background:var(--soft);color:var(--quiet);border:1px solid var(--line);border-radius:10px 10px 0 0;cursor:pointer}
+.bar button.on{background:var(--panel);color:var(--ink);border-bottom-color:var(--panel);padding-top:10px}
+.bar .no{font-family:"JetBrains Mono",monospace;font-size:.72rem;opacity:.6;margin-right:5px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.cap{padding:14px 18px 12px;border-bottom:1px solid var(--line)}
+.ct{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--quiet)}
+.ch{font-size:1.15rem;font-weight:700;margin:2px 0 0;letter-spacing:-.01em}
+.body{padding:16px 18px}
+.note{display:inline-flex;align-items:center;gap:7px;font-size:.72rem;font-weight:600;color:var(--ec);background:var(--ec-bg);border:1px dashed #9db4d3;padding:4px 10px;border-radius:999px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel)}
+.box>b.t{display:block;font-size:.95rem;margin-bottom:8px}
+.h{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--quiet);margin:10px 0 4px}
+.in{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;font-size:.82rem;margin:6px 0}
+.in output{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:.8rem}
+.in input{grid-column:1/-1;width:100%;accent-color:var(--ec)}
+.scen{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+button.b{font:inherit;font-size:.82rem;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.b.pri{background:var(--ec);border-color:var(--ec);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ec);outline-offset:2px}
+.stations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.stations{grid-template-columns:minmax(0,1fr)}}
+.st{border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-top:3px solid var(--ec)}
+.st b{font-size:.95rem}
+.stbar{position:relative;height:26px;background:var(--soft);border-radius:6px;margin:8px 0 4px;overflow:hidden}
+.stbar i{position:absolute;top:0;bottom:0;left:0;transition:width .25s}
+.stbar .dem{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);transition:left .25s}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.74rem;color:var(--quiet);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.stl{display:flex;justify-content:space-between;font-size:.78rem;color:var(--quiet);gap:8px;flex-wrap:wrap}
+.stl strong{color:var(--ink)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 10px}
+.ctrl label{font-size:.78rem;color:var(--quiet);display:flex;align-items:center;gap:6px}
+.heatwrap{overflow-x:auto}
+svg text{font-family:Inter,sans-serif}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.kpi span{display:block;font-size:.72rem;color:var(--quiet)}
+.kpi b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);font-size:.85rem}
+.row span:last-child{font-variant-numeric:tabular-nums;text-align:right}
+.row.tot{font-weight:700;border-bottom:none}
+.row3{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;padding:5px 0;border-bottom:1px solid var(--line);font-size:.84rem;align-items:baseline}
+.row3 span:not(:first-child){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row3.tot{font-weight:700;border-bottom:none}
+.principle{margin:16px 0 0;padding:12px 16px;border-left:3px solid var(--ec);background:var(--ec-bg);border-radius:0 12px 12px 0;font-size:.9rem}
+.formula{font-family:"JetBrains Mono",monospace;font-size:.78rem;background:var(--soft);border-radius:8px;padding:10px 12px;line-height:1.6;overflow-x:auto;white-space:pre}
+.foot{font-size:.74rem;color:var(--quiet);margin-top:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+.st{overflow-x:auto}
+.eqbig{overflow-wrap:anywhere}
+#eq td:last-child{white-space:normal;text-align:left}
+.bar{overflow-x:auto;flex-wrap:nowrap}.bar button{flex:none}
+table{border-collapse:collapse;width:100%;font-size:.8rem}
+th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-size:.64rem;color:var(--quiet);font-weight:700;text-transform:uppercase;letter-spacing:.03em;background:var(--soft)}
+td:first-child,th:first-child{text-align:left}
+.eqbig{font-family:"JetBrains Mono",monospace;font-size:.86rem;background:var(--ec-bg);border-radius:8px;padding:10px 12px;margin:4px 0 10px;line-height:1.7}
+.fi{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:.82rem;margin:8px 0}
+.fi input[type=number]{width:80px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+.fi label{display:flex;gap:5px;align-items:center}
+.sum td{font-size:.82rem}.sum tr.tot td{font-weight:700;border-bottom:none;font-size:.95rem;color:var(--ec)}
+</style>
+</head>
+<body>
+<header>
+  <div class="who"><div class="av">JA</div><div><b>Jorge Aguilar</b><span>Head of Fleet Planning &amp; Lifecycle Management</span></div></div>
+  <div class="pill">Beispiel <b>TCO &amp; Lifecycle</b></div>
+</header>
+<div class="wrap">
+  <div class="bar"><button class="on" data-tab="tco"><span class="no">1</span>TCO je Fahrzeug</button><button data-tab="life"><span class="no">2</span>Optimale Haltedauer</button><button data-tab="ov"><span class="no">3</span>Überblick</button></div>
+  <div class="card">
+    <div class="cap"><div class="ct" id="capT"></div><div class="ch" id="capH"></div></div>
+    <div class="body">
+      <div class="note"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.2"/><path d="M8 7v4M8 5h0"/></svg>Methodischer Vorschlag – synthetisches Beispiel, keine Europcar-Daten</div>
+
+      <div class="grid">
+        <div class="box" id="inputs">
+          <b class="t">Annahmen · ein Fahrzeug</b>
+          <div class="h">Beschaffungsform</div>
+          <div class="scen" id="ctype"><button class="b pri" data-c="risk">At-Risk</button><button class="b" data-c="bb">Buyback</button><button class="b" data-c="lea">Leasing</button></div>
+          <div class="foot" id="cdef" style="margin:2px 0 6px"></div>
+          <div id="c-bb" hidden>
+            <div class="in"><span>Vereinbarter Wertverlust je Monat</span><output id="o-BR"></output><input type="range" id="BR" min="1" max="4" step="0.1" value="2.5"></div>
+            <div class="in"><span>Rückgabefenster ab Monat</span><output id="o-BW0"></output><input type="range" id="BW0" min="3" max="12" step="1" value="6"></div>
+            <div class="in"><span>Rückgabefenster bis Monat</span><output id="o-BW1"></output><input type="range" id="BW1" min="6" max="24" step="1" value="12"></div>
+          </div>
+          <div id="c-lea" hidden>
+            <div class="in"><span>Leasingrate je Monat</span><output id="o-LR"></output><input type="range" id="LR" min="250" max="800" step="10" value="420"></div>
+            <div class="in"><span>Laufzeit</span><output id="o-LT"></output><input type="range" id="LT" min="12" max="48" step="6" value="24"></div>
+          </div>
+          <div id="c-km" hidden>
+            <div class="in"><span>Kilometerlimit im Vertrag</span><output id="o-KL"></output><input type="range" id="KL" min="20000" max="100000" step="5000" value="60000"></div>
+            <div class="in"><span>Mehrkilometer-Gebühr</span><output id="o-KP"></output><input type="range" id="KP" min="0.05" max="0.3" step="0.01" value="0.1"></div>
+          </div>
+          <div class="h">Anschaffung und Restwert</div>
+          <div class="in"><span>Anschaffungskosten</span><output id="o-A"></output><input type="range" id="A" min="15000" max="45000" step="1000" value="25000"></div>
+          <div class="in"><span>Wertverlust bei Zulassung</span><output id="o-W0"></output><input type="range" id="W0" min="5" max="25" step="1" value="15"></div>
+          <div class="in"><span>Wertverlust je Monat</span><output id="o-W"></output><input type="range" id="W" min="0.5" max="3" step="0.1" value="1.5"></div>
+          <div class="h">Ertrag und Verschleiß</div>
+          <div class="in"><span>Rohertrag je Monat (Miete − Betriebskosten)</span><output id="o-G"></output><input type="range" id="G" min="500" max="1500" step="50" value="900"></div>
+          <div class="in"><span>Anstieg Reparatur &amp; Wartung je Monat</span><output id="o-RP"></output><input type="range" id="RP" min="2" max="30" step="1" value="12"></div>
+          <div class="in"><span>Anstieg Standzeit je Monat</span><output id="o-SP"></output><input type="range" id="SP" min="0" max="3" step="0.1" value="1"></div>
+          <div class="in"><span>Kilometer je Monat</span><output id="o-KM"></output><input type="range" id="KM" min="1000" max="6000" step="250" value="3000"></div>
+          <div class="h">Haltedauer</div>
+          <div class="in"><span>Betrachtete Haltedauer</span><output id="o-H"></output><input type="range" id="H" min="3" max="48" step="1" value="24"></div>
+        </div>
+
+        <div>
+          <section id="tab-tco">
+            <div class="kpis" id="tcoK"></div>
+            <div class="box"><b class="t">TCO-Bestandteile über die Haltedauer</b><div id="tcoBar"></div><div id="tcoTab"></div></div>
+            <div class="box" style="margin-top:14px"><b class="t">Modelle hinter den Annahmen</b>
+              <div class="row"><span><b>Restwertprognose</b> · Wert bei Verkauf nach Alter und Kilometerstand</span><span id="m-rw"></span></div>
+              <div class="row"><span><b>Regressionsanalyse</b> · Reparaturkosten steigen mit Alter und Kilometern</span><span id="m-rep"></span></div>
+              <div class="row"><span><b>Survival Analysis</b> · Ausfallwahrscheinlichkeit steigt mit Verschleiß</span><span id="m-st"></span></div>
+              <div class="row tot"><span><b>TCO-Modell</b> · führt alles je Fahrzeug zusammen</span><span id="m-tco"></span></div>
+            </div>
+          </section>
+
+          <section id="tab-life" hidden>
+            <div class="kpis" id="lifeK"></div>
+            <div class="box"><b class="t">Ergebnis je Monat nach Haltedauer</b><div id="chart"></div>
+              <div class="legend"><span><i style="background:var(--ec)"></i>Ø Ergebnis je Monat bei Verkauf in Monat X</span><span><i style="background:var(--leak)"></i>Ergebnis des einzelnen Monats X</span><span><i style="background:var(--flow);width:3px"></i>optimale Haltedauer</span></div></div>
+            <div class="box" style="margin-top:14px"><b class="t">Vergleich der Beschaffungsformen und Haltedauern</b><div class="scroll" id="lifeTab"></div></div>
+            <div class="principle"><b>Entscheidungsregel:</b> Ein Fahrzeug bleibt in der Flotte, solange der nächste Monat mehr beiträgt als der bisherige Durchschnitt. Fällt der Monatsbeitrag darunter, ist Verkauf oder Ersatz wirtschaftlich besser.</div>
+          </section>
+
+          <section id="tab-ov" hidden>
+            <div class="box"><b class="t">Vier Bausteine · ein durchgängiger Prozess</b><div class="scroll"><table>
+              <tr><th>Aufgabe</th><th>Hauptmodell</th><th style="text-align:left">Leitfrage</th></tr>
+              <tr><td>Forecasting</td><td>Multiple lineare Regression</td><td style="text-align:left;white-space:normal">Wie viel Nachfrage erwarten wir?</td></tr>
+              <tr><td>Flottenplanung</td><td>MILP</td><td style="text-align:left;white-space:normal">Wie viele Fahrzeuge brauchen wir – wo und in welcher Klasse?</td></tr>
+              <tr><td>TCO</td><td>TCO-Modell + Regressionsanalyse</td><td style="text-align:left;white-space:normal">Was kostet jedes Fahrzeug – und warum?</td></tr>
+              <tr><td>Flottenstrategie</td><td>Lifecycle-Optimierung + Szenarien</td><td style="text-align:left;white-space:normal">Welche Haltedauer und Beschaffungsform maximieren den Deckungsbeitrag?</td></tr>
+            </table></div></div>
+            <div class="grid2" style="margin-top:14px">
+              <div class="box"><b class="t">TCO-Variablen</b>
+                <div class="row"><span>Anschaffungskosten</span><span>Kauf- bzw. Einstandspreis</span></div>
+                <div class="row"><span>Abschreibung</span><span>Anschaffung − Restwert</span></div>
+                <div class="row"><span>Reparatur- und Wartungskosten</span><span>steigen mit Alter und km</span></div>
+                <div class="row"><span>Standzeiten</span><span>entgangener Ertrag</span></div>
+                <div class="row"><span>Kilometerstand</span><span>Treiber für Restwert und Reparatur</span></div>
+                <div class="row"><span>Haltedauer</span><span>Monate in der Flotte</span></div>
+                <div class="row tot"><span>Restwert</span><span>Erlös bei Verkauf oder Rückgabe</span></div>
+              </div>
+              <div class="box"><b class="t">Beschaffungsform · wer trägt das Restwertrisiko?</b>
+                <div class="row"><span><b>Buyback</b> · Rücknahme zu vereinbartem Preis</span><span>Hersteller</span></div>
+                <div class="row"><span><b>At-Risk</b> · eigener Verkauf am Gebrauchtwagenmarkt</span><span>Vermieter</span></div>
+                <div class="row tot"><span><b>Leasing</b> · feste Rate, Rückgabe am Laufzeitende</span><span>Leasinggeber</span></div>
+                <div class="foot" style="margin-top:8px">Buyback und Leasing begrenzen das Risiko, legen aber Haltedauer und Kilometer vertraglich fest. At-Risk lässt die Haltedauer frei wählen – mit Restwertrisiko.</div>
+              </div>
+            </div>
+            <div class="principle"><b>Ziel:</b> erkennen, welche Fahrzeuge die höchsten Kosten verursachen, warum – und ab wann sie wirtschaftlich nicht mehr attraktiv sind.</div>
+          </section>
+        </div>
+      </div>
+      <div class="foot">Synthetisches Beispiel. Die tatsächliche optimale Haltedauer erfordert den Vergleich der Zahlungsströme von Halten, Verkaufen und Ersetzen – einschließlich vertraglicher Restriktionen (Buyback-Fristen, Kilometerlimits).</div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+if(window.self!==window.top){var hd=document.querySelector('header');if(hd)hd.style.display='none'}
+var $=function(i){return document.getElementById(i)};
+var eur=function(v){return (v<0?'−':'')+new Intl.NumberFormat('de-DE').format(Math.abs(Math.round(v)))+' €'};
+var nf=function(v,d){return new Intl.NumberFormat('de-DE',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}).format(v)};
+var IDS=['A','W0','W','G','RP','SP','KM','H','BR','BW0','BW1','LR','LT','KL','KP'],p={},CT='risk';
+var CDEF={risk:'At-Risk: eigener Verkauf am Gebrauchtwagenmarkt. Haltedauer frei wählbar, Restwertrisiko beim Vermieter.',bb:'Buyback: Rücknahme durch den Hersteller zum vereinbarten Preis – nur im Rückgabefenster und bis zum Kilometerlimit. Wird das Fenster verpasst, entfällt die Rücknahmegarantie und das Fahrzeug wird zum At-Risk-Fahrzeug (hier nicht dargestellt).',lea:'Leasing: feste Monatsrate statt Abschreibung, Rückgabe am Laufzeitende. Bei vorzeitiger Rückgabe sind die restlichen Raten fällig, längeres Halten ist nicht möglich.'};
+var CAP={tco:['Schritt 1 · Gesamtkosten (TCO)','Was kostet ein Fahrzeug über seine Zeit in der Flotte – und was bringt es ein?'],
+         life:['Schritt 2 · Flottenstrategie','Wann sollte ein Fahrzeug verkauft oder ersetzt werden?'],
+         ov:['Schritt 3 · Überblick','Vom Forecast bis zur Flottenstrategie: welches Modell welche Frage beantwortet.']};
+function read(){IDS.forEach(function(k){p[k]=+$(k).value});
+  $('o-A').textContent=eur(p.A);$('o-W0').textContent=p.W0+' %';$('o-W').textContent=nf(p.W,1)+' %';$('o-G').textContent=eur(p.G);
+  $('o-RP').textContent='+'+eur(p.RP);$('o-SP').textContent='+'+nf(p.SP,1)+' %-Pkt.';$('o-KM').textContent=nf(p.KM)+' km';$('o-H').textContent=p.H+' Monate';
+  $('o-BR').textContent=new Intl.NumberFormat('de-DE',{minimumFractionDigits:1}).format(p.BR)+' %';$('o-BW0').textContent=p.BW0+'. Monat';$('o-BW1').textContent=Math.max(p.BW0,p.BW1)+'. Monat';$('o-LR').textContent=eur(p.LR);$('o-LT').textContent=p.LT+' Monate';$('o-KL').textContent=nf(p.KL)+' km';$('o-KP').textContent=new Intl.NumberFormat('de-DE',{minimumFractionDigits:2}).format(p.KP)+' €/km';
+  $('cdef').textContent=CDEF[CT];$('c-bb').hidden=CT!=='bb';$('c-lea').hidden=CT!=='lea';$('c-km').hidden=CT==='risk'}
+function rw(h){return h<=0?p.A:p.A*(1-p.W0/100)*Math.pow(1-p.W/100,h)}
+function rep(m){return 40+p.RP*m}
+function st(m){return Math.min(.9,.03+p.SP/100*m)}
+function capCost(h,ct){ct=ct||CT;var km=h*p.KM,over=Math.max(0,km-p.KL)*p.KP;
+  if(ct==='bb'){var w1=Math.max(p.BW0,p.BW1);if(h<p.BW0)return null;if(h<=w1)return{dep:p.A*p.BR/100*h,pen:over,rest:p.A*(1-p.BR/100*h)-over,lab:'Rückkaufpreis'};return null}
+  if(ct==='lea'){if(h>p.LT)return null;var fee=(p.LT-h)*p.LR;return{dep:p.LR*h+fee,pen:over,rest:0,lab:'Rückgabe, keine Restwertchance',fee:fee}}
+  return{dep:p.A-rw(h),pen:0,rest:rw(h),lab:'Marktwert'}}
+function life(H,ct){var c=capCost(H,ct);if(!c)return null;var g=0,r=0,s=0;for(var m=1;m<=H;m++){g+=p.G;s+=p.G*st(m);r+=rep(m)}var dep=c.dep+c.pen;
+  var prev=H>1?capCost(H-1,ct):null,margDep=prev?dep-(prev.dep+prev.pen):dep;
+  return{H:H,gross:g,stand:s,rep:r,dep:dep,pen:c.pen,rest:c.rest,lab:c.lab,tco:dep+r,res:g-s-r-dep,avg:(g-s-r-dep)/H,marg:p.G*(1-st(H))-rep(H)-margDep,km:H*p.KM}}
+function all(ct){var L=[];for(var h=1;h<=48;h++){var x=life(h,ct);if(x)L.push(x)}var b=L.reduce(function(a,x){return x.avg>a.avg?x:a},L[0]);return{L:L,best:b}}
+function kpi(l,v){return'<div class="kpi"><span>'+l+'</span><b>'+v+'</b></div>'}
+function tco(){var x=life(p.H);if(!x){$('tcoK').innerHTML='<div class="kpi" style="grid-column:1/-1"><span>Hinweis</span><b style="font-size:.95rem">'+(CT==='bb'?'Rückgabe im Buyback-Vertrag nur zwischen Monat '+p.BW0+' und '+Math.max(p.BW0,p.BW1)+' vorgesehen.':'Halten über die Laufzeit von '+p.LT+' Monaten hinaus nicht möglich.')+'</b></div>';$('tcoBar').innerHTML='';$('tcoTab').innerHTML='';return}
+  $('tcoK').innerHTML=kpi('TCO nach '+p.H+' Monaten',eur(x.tco))+kpi('TCO je Monat',eur(x.tco/p.H))+kpi(x.lab,eur(x.rest))+kpi('Ergebnis je Monat',eur(x.avg));
+  var parts=[[CT==='lea'?'Leasingraten'+(p.H<p.LT?' + Ablösegebühr':''):'Abschreibung (Anschaffung − '+(CT==='bb'&&p.H<=Math.max(p.BW0,p.BW1)?'Rückkaufpreis':'Restwert')+')',x.dep-x.pen,'var(--ec)'],['Mehrkilometer-Gebühr',x.pen,'#a07068'],['Reparatur & Wartung',x.rep,'var(--leak)'],['Entgangener Ertrag durch Standzeiten',x.stand,'#8a8a8a']],tot=parts.reduce(function(a,q){return a+q[1]},0);
+  $('tcoBar').innerHTML='<div style="display:flex;height:26px;border-radius:6px;overflow:hidden;margin:4px 0 8px">'+parts.map(function(q){return'<i title="'+q[0]+'" style="width:'+(q[1]/tot*100)+'%;background:'+q[2]+'"></i>'}).join('')+'</div>';
+  $('tcoTab').innerHTML=parts.map(function(q){return'<div class="row"><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+q[2]+';margin-right:6px"></i>'+q[0]+'</span><span>'+eur(q[1])+' · '+nf(q[1]/tot*100)+' %</span></div>'}).join('')+
+   '<div class="row"><span>Rohertrag aus Vermietung</span><span>'+eur(x.gross)+'</span></div><div class="row tot"><span>Ergebnis nach Flottenkosten</span><span>'+eur(x.res)+'</span></div>';
+  $('m-rw').textContent=eur(x.rest)+' nach '+p.H+' Mon. · '+nf(x.km)+' km';$('m-rep').textContent=eur(rep(p.H))+' im Monat '+p.H;$('m-st').textContent=nf(st(p.H)*100,1)+' % Standzeit im Monat '+p.H;$('m-tco').textContent=eur(x.tco)}
+function chart(A){var W=760,H=300,L=58,Rm=12,T=14,B=34,L1=A.L.filter(function(x){return CT!=='risk'||x.H>=3}),xs=L1.map(function(x){return x.H}),ys=L1.map(function(x){return x.avg}).concat(L1.map(function(x){return x.marg}));
+  var y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);y0=Math.max(y0,-600);var X=function(h){return L+(h-3)/(48-3)*(W-L-Rm)},Y=function(v){return T+(1-(Math.max(v,y0)-y0)/(y1-y0))*(H-T-B)},s='';
+  for(var k=0;k<=4;k++){var v=y0+(y1-y0)*k/4;s+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#e3e0da"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" font-size="11" text-anchor="end" fill="#6b6b6b">'+eur(v)+'</text>'}
+  s+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#6b6b6b"/>';
+  for(var h=6;h<=48;h+=6)s+='<text x="'+X(h)+'" y="'+(H-14)+'" font-size="11" text-anchor="middle" fill="#6b6b6b">'+h+'</text>';
+  s+='<text x="'+((L+W)/2)+'" y="'+(H-1)+'" font-size="11" text-anchor="middle" fill="#6b6b6b">Haltedauer in Monaten</text>';
+  var line=function(key,col,w){return'<polyline fill="none" stroke="'+col+'" stroke-width="'+w+'" points="'+L1.map(function(x){return X(x.H)+','+Y(x[key])}).join(' ')+'"/>'};
+  s+=line('marg','#b8650f',2)+line('avg','#1d4e89',3);
+  var b=A.best;s+='<line x1="'+X(b.H)+'" x2="'+X(b.H)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#13804f" stroke-width="2" stroke-dasharray="5 4"/><circle cx="'+X(b.H)+'" cy="'+Y(b.avg)+'" r="5" fill="#13804f"/><text x="'+(X(b.H)+8)+'" y="'+(T+12)+'" font-size="12" font-weight="700" fill="#13804f">Optimum: '+b.H+' Monate</text>';
+  var cur=life(p.H);if(cur)s+='<circle cx="'+X(p.H)+'" cy="'+Y(cur.avg)+'" r="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>';
+  $('chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="Ergebnis je Monat nach Haltedauer">'+s+'</svg>'}
+function lifeV(){var A=all(),b=A.best;var NMS={risk:'At-Risk',bb:'Buyback',lea:'Leasing'};
+  $('lifeK').innerHTML=kpi('Optimale Haltedauer',b.H+' Monate')+kpi('Ø Ergebnis je Monat im Optimum',eur(b.avg))+kpi('Kilometer bei Verkauf',nf(b.km)+' km')+kpi(b.lab,eur(b.rest));
+  chart(A);
+  var sel=[6,12,18,24,30,36,b.H].filter(function(v,i,a){return a.indexOf(v)===i&&life(v)}).sort(function(a,c){return a-c});
+  var cmp='<table style="margin-bottom:12px"><tr><th>Beschaffungsform</th><th>Optimale Haltedauer</th><th>Ø Ergebnis/Monat</th><th>Restwertrisiko</th></tr>'+['risk','bb','lea'].map(function(c){var q=all(c).best;return'<tr'+(c===CT?' style="font-weight:700;background:var(--ec-bg)"':'')+'><td>'+NMS[c]+'</td><td>'+q.H+' Monate</td><td>'+eur(q.avg)+'</td><td>'+({risk:'Vermieter',bb:'Hersteller (im Fenster)',lea:'Leasinggeber'})[c]+'</td></tr>'}).join('')+'</table>';
+  $('lifeTab').innerHTML=cmp+'<table><tr><th>Haltedauer</th><th>Restwert</th><th>Abschreibung</th><th>Reparatur</th><th>Standzeit-Verlust</th><th>Ø Ergebnis/Monat</th><th>Monat X allein</th></tr>'+sel.map(function(h){var x=life(h);return'<tr'+(h===b.H?' style="background:var(--ec-bg);font-weight:700"':'')+'><td>'+h+' Monate'+(h===b.H?' ★':'')+'</td><td>'+eur(x.rest)+'</td><td>'+eur(x.dep)+'</td><td>'+eur(x.rep)+'</td><td>'+eur(x.stand)+'</td><td>'+eur(x.avg)+'</td><td>'+eur(x.marg)+'</td></tr>'}).join('')+'</table>'}
+function upd(){read();tco();lifeV()}
+function tab(n){document.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('on',x.dataset.tab===n)});['tco','life','ov'].forEach(function(k){$('tab-'+k).hidden=k!==n});
+  $('capT').textContent=CAP[n][0];$('capH').textContent=CAP[n][1];$('inputs').style.display=n==='ov'?'none':'';document.querySelector('.grid').style.gridTemplateColumns=n==='ov'?'minmax(0,1fr)':''}
+document.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){tab(b.dataset.tab)})});
+IDS.forEach(function(k){$(k).addEventListener('input',upd)});
+document.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){CT=b.dataset.c;document.querySelectorAll('[data-c]').forEach(function(x){x.classList.toggle('pri',x===b)});read();$('H').value=all().best.H;upd()})});
+tab('tco');upd();
+})();
+</script>
+</body>
+</html>
