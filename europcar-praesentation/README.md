@@ -43,13 +43,13 @@ Version 2 implements the reviewer feedback: People Management gets its own view,
 
 **Role of this page.** The Google Slides deck *Europcar — HR Interview — Presentation v1.2* (9 slides, 2 chapter dividers, no appendix) stays the primary presentation; the spoken text is script **DE-v1.3** (du-form, plural *ihr/euch*, current for rehearsal, pending oral approval) in the script register. This page is supporting material: either shown in guided mode, or opened in free mode to answer questions.
 
-### 0.1 One stepper through all 26 steps
+### 0.1 One stepper through all 27 steps
 
-The top bar has one stepper (back arrow, counter `n / 26`, forward arrow) and a thin indigo progress bar under the bar. Arrow keys, space bar and the stepper walk through every step of every view in order (5 + 3 + 7 + 7 + 4 = 26) and pass from the last step of one view to the first step of the next. The views no longer show their own arrows and counter (§3.2).
+The top bar has one stepper (back arrow, counter `n / 27`, forward arrow) and a thin indigo progress bar under the bar. Arrow keys, space bar and the stepper walk through every step of every view in order (5 + 3 + 7 + 7 + 5 = 27) and pass from the last step of one view to the first step of the next. The views no longer show their own arrows and counter (§3.2).
 
 There is no guided mode any more (removed 12 Nov 2026, together with the switch *Geführt | Frei* and the key `G`). Everything stays freely selectable: tabs in the top bar, start-page cards, the step tabs inside each view and clicks in the graphics. Choosing a step inside a view moves the top-bar counter to that step; the next arrow press continues from there.
 
-**Core steps for speaking.** The 12 steps that carry the script are still the ones below. The column *Stepper* gives their position in the 26-step route, so you can skip the others when time is short.
+**Core steps for speaking.** The 12 steps that carry the script are still the ones below. The column *Stepper* gives their position in the 27-step route, so you can skip the others when time is short.
 
 | # | Stepper | View | Step inside the view (0-based index) | What is said |
 |---|---|---|---|---|
@@ -65,9 +65,10 @@ There is no guided mode any more (removed 12 Nov 2026, together with the switch 
 | 10 | 20 | 04 BI | 03 · Szenarien (4) | Mindestlohn 2027 scenario and counter-measures (card 03 *Szenarien & Modelle*) |
 | 11 | 23 | 05 Europcar | Mein Verständnis der Rolle (0) | Analytics Hub, three tasks (deck slide 9) |
 | — | 25 | 05 Europcar | Forecasting & Flottenplanung (2) | Additional three-step method, optional for the original script |
-| 12 | 26 | 05 Europcar | Zusammengefasst (3) | Three pillars, closing sentence, "Vielen Dank" |
+| — | 26 | 05 Europcar | Flottenoptimierung (3) | Additional optimisation step (MILP, illustrative transfer example), optional |
+| 12 | 27 | 05 Europcar | Zusammengefasst (4) | Three pillars, closing sentence, "Vielen Dank" |
 
-The list of all 26 steps is `FULL` in `shell_template.html`, built from the step titles in `STEPN`. If a view gets or loses a step, update `STEPN` too.
+The list of all 27 steps is `FULL` in `shell_template.html`, built from the step titles in `STEPN`. If a view gets or loses a step, update `STEPN` too.
 
 **Presenter view (second screen).** The notes button in the top bar (or key `N`) opens a separate window, like PowerPoint's presenter view. It shows the counter, the current step, its caption, the next step, a timer (click to reset) and the full detail card of the current step. Arrows and the window's own buttons move the presentation; the window follows clicks inside the views too. While it is open, the detail cards are hidden on the main screen, so the audience sees only the graphics. In Google Meet, share *a tab* (Chrome) or *a window* with the presentation only; the presenter window is a separate window and is not shared. The browser must allow pop-ups for the page. Implementation: `openNotes` / `pushNotes` in `shell_template.html`; the window copies the current view's styles and the `#detail` content, and its own elements use the `ra-` id prefix so the view styles cannot hide them.
 
@@ -137,6 +138,9 @@ Every step that describes Europcar carries the dashed blue label **"Mein Verstä
 - **Step 3 "Forecasting & Flottenplanung"** (added 9 Dec 2026; additional candidate approach, not a description of Europcar’s internal systems)
   - Three cards: measure forecast quality (WAPE and Bias by station, vehicle class and horizon), optimise and validate (relevant point-in-time variables and temporal backtesting), derive fleet needs and assess utilisation, costs and contribution.
   - Presenter detail: observed and captured unserved demand, SQL/Python comparison model, availability and contract constraints, coordination with Fleet Controlling. A better forecast does not automatically reduce costs.
+- **Step 4 "Flottenoptimierung"** (added 9 Dec 2026; methodological proposal, illustrative figures, no Europcar data)
+  - Main view: three cards (MILP; data blocks; objective = Umsatz − Haltekosten − Betriebskosten − Transferkosten with constraints), worked example: Hamburg stock 50 / demand 60, Berlin stock 50 / demand 40, transfer 10 vehicles; assumptions €35 contribution per extra rental day and €15 transfer cost per vehicle → +€350 − €150 = +€200, served demand 90 % → 100 %.
+  - Drawer *Methodik*: forecast vs optimisation, start simple then scenarios, tools (SQL, Pandas, PuLP/OR-Tools, notebooks). Example simplified (one day, one class, transfer time ignored).
 - **Step 4 "Zusammengefasst"**
   - Pillars: Flottenbetrieb · Datenintegration · Teamführung.
   - On screen below the pillars: "Vielen Dank. Ich freue mich auf eure Fragen." The sentence "Genau diese Kombination möchte ich bei Europcar einbringen und weiterentwickeln." is only spoken; it stays in the detail card (presenter view).
@@ -260,7 +264,7 @@ Views 01, 03 and 04 also work on their own (open the file directly in a browser)
 - **Top bar (fixed, 56 px), left to right:**
   - monogram "JA", name, and the line *Head of Fleet Planning & Lifecycle Management* (click: welcome page);
   - tabs *Start · 01 Werdegang · 02 People · 03 Datenplattform · 04 BI · 05 Europcar*;
-  - back arrow, counter `n / 26`, forward arrow;
+  - back arrow, counter `n / 27`, forward arrow;
   - the presenter-view button (key `N`, §0.1);
   - a full-screen button for the whole presentation.
   - A 3 px indigo progress bar sits under the top bar.
@@ -273,7 +277,7 @@ Views 01, 03 and 04 also work on their own (open the file directly in a browser)
 
 | Input | Effect |
 |---|---|
-| `→`, `Space`, `PageDown`, forward arrow in top bar | Next of all 26 steps, across views (from the welcome page: step 1). After step 26: toast "Ende der Präsentation". |
+| `→`, `Space`, `PageDown`, forward arrow in top bar | Next of all 27 steps, across views (from the welcome page: step 1). After step 27: toast "Ende der Präsentation". |
 | `←`, `PageUp`, back arrow in top bar | Previous step; before step 1: welcome page. |
 | Card, tab, `1`–`5` | First step of that view. |
 | `0`, monogram | Welcome page. |
