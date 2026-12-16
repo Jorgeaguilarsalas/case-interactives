@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>People Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbfaf8;--panel:#ffffff;--ink:#1a1a1a;--quiet:#6b6b6b;--line:#e3e0da;--soft:#f3f1ec;
+  --flow:#13804f;--leak:#b8650f;--gate:#3f46b0;--gate-bg:#eef0fb;--dim:#b9b5ad;--teal:#4f8a8c;--ec:#17674f;--ec-bg:#e7f1ec;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1160px;margin:0 auto;padding:16px 16px 16px}
+.bar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:-1px;padding:0 14px;align-items:flex-end;position:relative;z-index:1}
+.bar button{padding:8px 16px;font:inherit;font-size:.79rem;font-weight:600;background:#f3f1ec;color:var(--quiet);border:1px solid var(--line);border-radius:10px 10px 0 0;cursor:pointer;transition:background .2s,color .2s}
+.bar button:hover{color:var(--ink);background:#ece9e3}
+.bar button.on{background:var(--panel);color:var(--ink);border-bottom-color:var(--panel);padding-top:10px}
+.bar button .no{font-family:"JetBrains Mono",monospace;font-size:.72rem;opacity:.6;margin-right:5px}
+#stage{background:var(--bg)}
+.caption{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;border:1px solid var(--line);border-bottom:none;border-radius:14px 14px 0 0;background:var(--panel);padding:14px 18px 10px}
+.caption .ct{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--quiet)}
+.caption .ch{font-size:1.12rem;font-weight:700;margin:2px 0 0;letter-spacing:-.01em}
+.caption .nav{display:flex;gap:6px;align-items:center;flex:none}
+.caption .nav button{width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.caption .nav button:hover{border-color:var(--ink)}
+.caption .nav button svg{width:15px;height:15px;display:block}
+.caption .nav .sep{width:1px;height:20px;background:var(--line);margin:0 6px}
+.caption .nav span#capN{font-family:"JetBrains Mono",monospace;font-size:.8rem;color:var(--quiet);min-width:38px;text-align:center}
+.board{border:1px solid var(--line);border-radius:0 0 14px 14px;background:var(--panel);padding:22px 24px;min-height:500px;position:relative;overflow:hidden}
+#stage:fullscreen{padding:22px 28px;overflow:auto}
+.kick{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--quiet)}
+.lead{font-size:.95rem;color:var(--quiet);margin:4px 0 18px;max-width:72ch}
+.lead b{color:var(--ink)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:3px 9px;border-radius:999px}
+.tag.ec{background:var(--ec-bg);color:var(--ec)}
+.tag.me{background:var(--gate-bg);color:var(--gate)}
+.fade{animation:fade .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pop{animation:pop .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fade,.pop{animation:none}}
+.key{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 0;font-size:.75rem;color:var(--quiet)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.drawer{margin:14px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.dh{width:100%;display:flex;align-items:center;gap:12px;padding:10px 18px;background:transparent;border:0;color:var(--ink);font:inherit;cursor:pointer;text-align:left;border-radius:14px}
+.drawer.open .dh{border-radius:14px 14px 0 0}
+.dh:hover .dchev{border-color:var(--ink)}
+.dh .dt{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--quiet);border:1px solid var(--line);border-radius:5px;padding:2px 7px;white-space:nowrap}
+.dh .dn{font-size:.86rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dh .dhint{margin-left:auto;font-size:.74rem;color:var(--quiet);white-space:nowrap}
+.dh .dchev{flex:none;width:28px;height:28px;border-radius:999px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center}
+.dh .dchev svg{width:14px;height:14px;transition:transform .2s;transform:rotate(180deg)}
+.drawer.open .dchev svg{transform:none}
+#detail{display:none;padding:14px 18px 18px;border-top:1px solid var(--line);font-size:.88rem}
+.drawer.open #detail{display:block}
+#detail ul{margin:6px 0 0;padding-left:18px}#detail li{margin-bottom:3px}
+#detail .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+#detail .cell{background:var(--soft);border-radius:12px;padding:12px 14px}
+#detail .cell b.h{display:block;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--quiet);margin-bottom:4px}
+@media (max-width:760px){.dh .dhint{display:none}.board{padding:18px 16px}}
+
+.pm{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center}
+@media (max-width:860px){.pm{grid-template-columns:1fr}}
+.org{position:relative;height:330px}
+.org svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.9rem;border:2px solid var(--line);background:var(--panel)}
+.av.me{width:84px;height:84px;background:var(--gate);color:#fff;border-color:var(--gate);font-size:1.05rem;box-shadow:0 0 0 8px var(--gate-bg)}
+.node small{font-size:.72rem;color:var(--quiet);font-weight:600;line-height:1.25}
+.resp{display:flex;flex-direction:column;gap:9px}
+.resp .r{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.resp .r i{flex:none;width:30px;height:30px;border-radius:9px;background:var(--gate-bg);color:var(--gate);display:grid;place-items:center;font-style:normal;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:.78rem}
+.resp .r b{font-size:.92rem}
+.learn{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.84rem;color:var(--quiet)}
+.learn span.p{font-weight:700;color:var(--ink);padding:6px 12px;border-radius:999px;background:var(--soft)}
+.oneone{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:6px 0 20px}
+@media (max-width:860px){.oneone{grid-template-columns:1fr 1fr}}
+.oneone div{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);position:relative}
+.oneone div .n{font-family:"JetBrains Mono",monospace;font-size:.7rem;color:var(--gate);font-weight:700}
+.oneone div b{display:block;font-size:.88rem;margin:3px 0 4px}
+.oneone div q{font-size:.78rem;color:var(--quiet);quotes:"„" "“"}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:860px){.modes{grid-template-columns:1fr 1fr}}
+.mode{border-radius:12px;padding:14px;background:var(--soft)}
+.mode.def{background:var(--gate-bg);outline:1.5px solid var(--gate)}
+.mode b{display:block;font-size:.95rem}
+.mode span{font-size:.7rem;font-weight:700;color:var(--gate);text-transform:uppercase;letter-spacing:.06em}
+.mode q{display:block;margin-top:6px;font-size:.82rem;color:var(--quiet);quotes:"„" "“"}
+.principle{margin-top:18px;padding:12px 16px;border-left:3px solid var(--gate);background:var(--gate-bg);border-radius:0 12px 12px 0;font-size:.92rem}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;position:relative;margin:8px 0 22px}
+@media (max-width:860px){.road{grid-template-columns:1fr}}
+.ph{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel);position:relative}
+.ph .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gate);color:#fff;font-weight:800;font-size:.85rem;margin-bottom:8px}
+.ph b{display:block;font-size:.98rem;margin-bottom:4px}
+.ph p{margin:0;font-size:.82rem;color:var(--quiet)}
+.ph:not(:last-child)::after{content:"";position:absolute;right:-12px;top:30px;width:12px;height:2px;background:var(--gate)}
+@media (max-width:860px){.ph:not(:last-child)::after{display:none}}
+.goal{display:flex;gap:18px;align-items:center;padding:16px 18px;border-radius:14px;background:var(--soft);flex-wrap:wrap}
+.five{display:flex;gap:6px}
+.five i{width:34px;height:34px;border-radius:50%;background:var(--panel);border:2px solid var(--gate);display:block}
+.goal p{margin:0;flex:1;min-width:240px;font-size:.95rem}
+.goal p b{color:var(--gate)}
+</style>
+<style>
+/* Mobile layer for all views. Only active below 640px; the desktop layout is untouched. */
+@media (max-width:640px){
+  body{font-size:14.5px}
+  .wrap{padding:10px 10px 18px}
+  /* step tabs: one scrollable row instead of several wrapped rows */
+  .bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .bar::-webkit-scrollbar{display:none}
+  .bar button{flex:none;padding:7px 12px;font-size:.76rem}
+  .bar button.on{padding-top:9px}
+  /* caption: navigation row on top, headline uses full width */
+  .caption{flex-wrap:wrap;gap:8px;padding:10px 12px 10px}
+  .caption>div:first-child{order:2;flex:1 1 100%;min-width:0}
+  .caption .nav{order:1;width:100%;justify-content:space-between}
+  .caption .nav .sep,.caption .nav #fsb{display:none}
+  .caption .nav button{width:42px;height:42px}
+  .caption .ch{font-size:1.04rem;line-height:1.3}
+  .board{padding:16px 12px;min-height:0}
+  .lead{font-size:.9rem;margin-bottom:14px}
+  /* customer types: long German words */
+  .ty{padding:11px 11px}
+  .ty b{font-size:.86rem;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+  .ty .t{position:static;display:inline-block;margin:0 0 4px}
+  /* funnel: keep labels readable on narrow screens */
+  .fun .st{min-width:200px;padding:0 10px;font-size:.78rem;height:36px}
+  /* experience -> task pairs: keep the pairing visible */
+  .flowm{gap:0}
+  .flowm .h{display:none}
+  .flowm .a{margin-top:12px}
+  .flowm .a::before,.flowm .b::before{display:block;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--quiet);margin-bottom:2px}
+  .flowm .a::before{content:"Meine Erfahrung"}
+  .flowm .b::before{content:"Applied"}
+  .flowm .ar{display:block!important;text-align:center;line-height:1;padding:3px 0;transform:rotate(90deg)}
+  /* org chart: only the manager keeps its label */
+  .org{height:250px}
+  .org .node:not(:first-of-type) small{display:none}
+  /* detail drawer */
+  .dh{padding:10px 12px}
+  #detail{padding:12px 12px 16px}
+  .key{gap:8px 12px}
+  /* big figures and grids */
+  .kpi{padding:12px 12px}
+  .kpi b{font-size:1.4rem}
+  .split{gap:10px}
+  .split .s{padding:12px 12px}
+  .split .s b{font-size:1.12rem;overflow-wrap:anywhere}
+  .hub5{grid-template-columns:1fr}
+  .core{border-radius:16px;padding:10px 16px;flex-wrap:wrap;justify-self:stretch}
+  .ty .t{margin-left:6px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="bar" id="bar"></div>
+<div id="stage">
+  <div class="caption">
+    <div><div class="ct" id="capT"></div><div class="ch" id="capH"></div></div>
+    <div class="nav"><button id="prev" aria-label="Back">&larr;</button><span id="capN"></span><button id="next" aria-label="Next">&rarr;</button><i class="sep" aria-hidden="true"></i><button id="fsb" aria-label="Fullscreen"></button></div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="drawer" id="drawer">
+    <button class="dh" id="dh" aria-expanded="false" aria-controls="detail"><span class="dt" id="dTag">Details</span><span class="dn" id="dName"></span><span class="dhint" id="dHint">Show details</span><span class="dchev"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l4-4 4 4"/></svg></span></button>
+    <div id="detail" aria-live="polite"></div>
+  </div>
+</div>
+</div>
+<script>
+window.VIEW={steps:[
+ {t:'Experience at Bliq',h:'Four direct reports: clear goals, KPIs and regular feedback.',
+  render:function(el){
+   var R=['Assigned tasks and projects','Tracked KPIs','Ran weekly 1:1s','Coached and developed','Hiring and performance reviews'];
+   el.innerHTML='<div class="kick">People management · Bliq · Supply Operations · Jul 2024 – Jul 2025</div>'+
+   '<p class="lead">At Bliq, <b>four people reported directly to me</b>, within a 6-person supply ops team I co-led.</p>'+
+   '<div class="pm"><div class="org" id="org"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g stroke="#cfcbe9" stroke-width="2" fill="none" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"><line x1="50" y1="53" x2="18" y2="66" vector-effect="non-scaling-stroke"/><line x1="50" y1="53" x2="39" y2="72" vector-effect="non-scaling-stroke"/><line x1="50" y1="53" x2="61" y2="72" vector-effect="non-scaling-stroke"/><line x1="50" y1="53" x2="82" y2="66" vector-effect="non-scaling-stroke"/></g></svg>'+
+   '<div class="node pop" style="left:50%;top:32%"><div class="av me">JA</div><small>Supply Operations<br>Manager</small></div>'+
+   [['18%','76%'],['39%','82%'],['61%','82%'],['82%','76%']].map(function(p,i){return'<div class="node pop" style="left:'+p[0]+';top:'+p[1]+';animation-delay:'+(.15+i*.1)+'s"><div class="av">'+(i+1)+'</div><small>Direct report</small></div>'}).join('')+
+   '</div><div><div class="resp">'+R.map(function(r,i){return'<div class="r fade" style="animation-delay:'+(.2+i*.12)+'s"><i>0'+(i+1)+'</i><b>'+r+'</b></div>'}).join('')+'</div>'+
+   '<div class="learn fade" style="animation-delay:.9s">Learned: <span class="p">Clear goals</span><span class="p">Ownership</span><span class="p">Regular feedback</span></div></div></div>'},
+  detail:{tag:'Bliq',name:'Supply Operations Manager · Jul 2024 – Jul 2025',
+   html:'<div class="cols"><div class="cell"><b class="h">Responsibility</b><ul><li>Four direct reports, within a co-led 6-person team</li><li>Tasks and projects assigned, KPIs tracked</li><li>Weekly 1:1s and coaching</li><li>Hiring and performance reviews</li><li>Also: supply budgets, driver incentives and partner programmes</li></ul></div></div>'}},
+ {t:'How I work',h:'A 1:1 is not a status meeting: the goal is judgement and independence.',
+  render:function(el){
+   var P=[['Arrive','How are you really doing?'],['Your topics first','What is on your mind most this week?'],['My points','Feedback, decisions, context'],['Looking ahead','Commitments and development'],['Close','What will you bring next time?']];
+   var M=[['Direction','Is it clear what a good result looks like?',0],['Support','What is in your way?',1],['Accountability','We agreed X by Y – where are we?',0],['Development','Which decision do you want to own next quarter?',0]];
+   el.innerHTML='<div class="kick">My practice · 1:1s</div><p class="lead">A 1:1 in five parts, 30 minutes weekly with direct reports.</p>'+
+   '<div class="oneone">'+P.map(function(p,i){return'<div class="fade" style="animation-delay:'+(i*.08)+'s"><span class="n">0'+(i+1)+'</span><b>'+p[0]+'</b><q>'+p[1]+'</q></div>'}).join('')+'</div>'+
+   '<div class="kick" style="margin-bottom:8px">Four modes, depending on person and situation</div><div class="modes">'+M.map(function(m,i){return'<div class="mode fade'+(m[2]?' def':'')+'" style="animation-delay:'+(.4+i*.08)+'s">'+(m[2]?'<span>Default</span>':'<span>&nbsp;</span>')+'<b>'+m[0]+'</b><q>'+m[1]+'</q></div>'}).join('')+'</div>'+
+   '<div class="principle fade" style="animation-delay:.8s">“A 1:1 is not a status meeting – I see the status in the dashboard.”</div>'},
+  detail:{tag:'My practice',name:'Rhythm and rules',
+   html:'<div class="cols"><div class="cell"><b class="h">Rhythm</b><ul><li>Weekly 30 min with direct reports</li><li>Every two weeks 45 min with senior people</li><li>Monthly 60 min on development, separate from operations</li></ul></div>'+
+   '<div class="cell"><b class="h">Rules</b><ul><li>No task checking in the 1:1 (stand-up or async for that)</li><li>No surprises in performance reviews</li><li>1:1s are not cancelled</li><li>With problems, first ask: skill, will or system?</li></ul></div>'+
+   '<div class="cell"><b class="h">Coaching</b>Understand → ask → challenge → agree → review. Measure: after six months, does the person make more decisions on their own?</div></div>'}},
+ {t:'Enabling teams',h:'Without formal authority: listen, co-design, make adoption easy.',
+  render:function(el){
+   var S=[['Get to know','The German Sales, Success and Support leads: their goals, their week and where they lose time.'],['Co-design','Build fixes with the people who use them, not for them. Small pilots first.'],['Hands-on adoption','Training, office hours and sitting next to people until the new way is the easy way.'],['Clear ownership','Who owns which process, tool and KPI, visible for everyone, documented.']];
+   el.innerHTML='<div class="kick">My approach · business teams</div><p class="lead" style="max-width:none">The teams do not report to this role. So I would <b>listen first, co-design, and make adoption easy</b>.</p>'+
+   '<div class="road">'+S.map(function(s,i){return'<div class="ph fade" style="animation-delay:'+(i*.14)+'s"><span class="n">'+(i+1)+'</span><b>'+s[0]+'</b><p>'+s[1]+'</p></div>'}).join('')+'</div>'+
+   '<div class="goal fade" style="animation-delay:.65s"><div class="five" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p><b>Goal:</b> teams that spend their time on customers and firms, with tools and processes they actually use.</p></div>'},
+  detail:{tag:'Pennylane',name:'Enabling the German business teams',
+   html:'<p style="margin:0;max-width:85ch">At Wolt I redesigned courier support and made sure the teams used it; at Nexio I documented processes and playbooks so a COO could take over. At Pennylane I would start with the team leads, co-design two or three fixes, and support adoption hands-on until it is routine.</p>'}}
+]};
+</script>
+<script>
+/* Shared step engine for the simple views (People Management, Europcar).
+   Each page defines window.VIEW = {steps:[{t,h,render(el), detail:{tag,name,html}}]} before loading this file. */
+(function(){
+var V=window.VIEW,step=0,bar=document.getElementById('bar'),board=document.getElementById('board');
+var IC={full:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>',
+ exit:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg>'};
+var fsB=document.getElementById('fsb');
+function updIcons(){var f=!!document.fullscreenElement;fsB.innerHTML=f?IC.exit:IC.full;fsB.title=f?'Exit fullscreen (F)':'Fullscreen (F)'}
+function fs(){var st=document.getElementById('stage');if(!document.fullscreenElement&&st.requestFullscreen)st.requestFullscreen();else if(document.exitFullscreen)document.exitFullscreen()}
+fsB.onclick=fs;document.addEventListener('fullscreenchange',updIcons);updIcons();
+var drawer=document.getElementById('drawer'),dh=document.getElementById('dh');
+function setDrawer(o){drawer.classList.toggle('open',o);dh.setAttribute('aria-expanded',o);document.getElementById('dHint').textContent=o?'Hide':'Show details';
+  if(o)setTimeout(function(){try{drawer.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}},40)}
+dh.onclick=function(){setDrawer(!drawer.classList.contains('open'))};
+function build(){bar.innerHTML='';V.steps.forEach(function(s,i){var b=document.createElement('button');b.innerHTML='<span class="no">'+(i+1)+'</span>'+s.t;if(i===step)b.className='on';b.onclick=function(){setStep(i)};bar.appendChild(b)})}
+function setStep(i){step=Math.max(0,Math.min(V.steps.length-1,i));var s=V.steps[step];
+  document.getElementById('capT').textContent='Step '+(step+1)+' · '+s.t;document.getElementById('capH').textContent=s.h;
+  document.getElementById('capN').textContent=(step+1)+' / '+V.steps.length;
+  board.innerHTML='';s.render(board);
+  var d=s.detail||{};document.getElementById('dTag').textContent=d.tag||'Details';document.getElementById('dName').textContent=d.name||'';
+  document.getElementById('detail').innerHTML=d.html||'';build()}
+window.__goto=setStep;
+document.getElementById('prev').onclick=function(){setStep(step-1)};document.getElementById('next').onclick=function(){setStep(step+1)};
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();setStep(step+1)}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();setStep(step-1)}
+  else if(e.key==='f'||e.key==='F')fs();else if(e.key==='Escape')setDrawer(false);else if(e.key==='i'||e.key==='I')setDrawer(!drawer.classList.contains('open'))});
+setStep(0);
+})();
+</script>
+<script>
+/* Mobile: keep the active step tab visible in the horizontally scrolling tab row. */
+(function(){var bar=document.getElementById('bar');if(!bar)return;
+ function show(){if(window.innerWidth>640)return;var on=bar.querySelector('button.on');if(!on)return;
+  var l=on.offsetLeft-12,r=on.offsetLeft+on.offsetWidth+12;
+  if(l<bar.scrollLeft||r>bar.scrollLeft+bar.clientWidth){var t=Math.max(0,on.offsetLeft-(bar.clientWidth-on.offsetWidth)/2);try{bar.scrollTo({left:t,behavior:'smooth'})}catch(e){bar.scrollLeft=t}}}
+ new MutationObserver(function(){setTimeout(show,30)}).observe(bar,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ setTimeout(show,200)})();
+</script>
+</body>
+</html>
