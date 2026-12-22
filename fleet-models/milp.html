@@ -85,6 +85,14 @@ td:first-child,th:first-child{text-align:left}
 .fi input[type=number]{width:80px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
 .fi label{display:flex;gap:5px;align-items:center}
 .sum td{font-size:.82rem}.sum tr.tot td{font-weight:700;border-bottom:none;font-size:.95rem;color:var(--ec)}
+.proto-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:8px 0}
+.proto-in label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--quiet)}
+.proto-in input,.proto-in select,.proto-in textarea{font:inherit;font-size:.85rem;color:var(--ink);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+#proto{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:12px;background:#fff}
+#proto h4{margin:0 0 2px;font-size:1rem}#proto .sec{margin-top:12px}#proto .sec>b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--quiet);margin-bottom:4px}
+.flag{padding:6px 10px;border-radius:8px;font-size:.82rem;margin:4px 0}.flag.ok{background:#e8f5ee;color:#13804f}.flag.warn{background:#fdf1e4;color:#8a4a07}
+.sign{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-top:22px}.sign div{border-top:1px solid var(--ink);padding-top:4px;font-size:.76rem;color:var(--quiet)}
+@media print{body *{visibility:hidden!important}#proto,#proto *{visibility:visible!important}#proto{position:absolute;left:0;top:0;width:100%;border:0}header{display:none}}
 </style>
 </head>
 <body>
@@ -158,6 +166,18 @@ td:first-child,th:first-child{text-align:left}
       <div class="grid" style="margin-top:16px">
         <div class="box"><b class="t" id="resT">Ergebnis</b><div id="res"></div></div>
         <div class="box"><b class="t">Was das Modell entschieden hat</b><div id="why"></div></div>
+      </div>
+      <div class="box" style="margin-top:16px"><b class="t">Entscheidungsprotokoll · nachvollziehbar und auditierbar</b>
+        <div class="proto-in">
+          <label>Planwert Nachfrage Flughafen<input type="number" id="ovA" min="0" max="300"></label>
+          <label>Planwert Nachfrage City<input type="number" id="ovC" min="0" max="300"></label>
+          <label>Grund für manuelle Korrektur<select id="ovR"><option value="">– keine Korrektur –</option><option>Event abgesagt oder verschoben</option><option>Neues Event, im Modell nicht enthalten</option><option>Sondernachfrage (Großkunde, Messe)</option><option>Kapazitätsengpass Station</option><option>Sonstiges</option></select></label>
+          <label>Erläuterung<input type="text" id="ovT" placeholder="z. B. Messe am Flughafen um eine Woche verschoben"></label>
+          <label>Erstellt von<input type="text" id="prBy" placeholder="Name, Rolle"></label>
+          <label>Freigegeben von<input type="text" id="prOk" placeholder="Name, Rolle"></label>
+        </div>
+        <div class="ctrl" style="margin:6px 0 0"><button class="b pri" id="prMake">Protokoll erstellen</button><button class="b" id="prJson" disabled>Als JSON herunterladen</button><button class="b" id="prPrint" disabled>Drucken / als PDF speichern</button><span class="foot" style="margin:0" id="prMsg"></span></div>
+        <div id="proto" hidden></div>
       </div>
       <div class="principle"><b>Merksatz:</b> Die Prognose sagt, wie viele Kunden kommen. Das MILP entscheidet, was sich wirtschaftlich lohnt – auch, bewusst nicht jeden Kunden zu bedienen.</div>
       <div class="foot">Zur Veranschaulichung werden hier alle Kombinationen geprüft. Ein MILP-Solver (z. B. PuLP oder Google OR-Tools) findet dasselbe Optimum mit Branch-and-Bound, ohne alle Kombinationen durchzurechnen – deshalb skaliert das Verfahren auf viele Stationen und Fahrzeugklassen.</div>
@@ -276,6 +296,7 @@ $('eq').innerHTML='<div class="eqbig">Nachfrage = '+d1(C[0],1)+' + '+d1(C[1],3)+
  '<div class="scroll"><table><tr><th>Einflussgröße</th><th>Koeffizient</th><th>Bedeutung</th></tr>'+C.map(function(c,i){return'<tr><td>'+NM[i]+'</td><td>'+(i===1?d1(c,3):d1(c,1))+'</td><td style="text-align:left">'+(i===0?'':'+')+(i===1?d1(c,3):d1(c,1))+' Mieten '+TX[i]+'</td></tr>'}).join('')+'</table></div>'+
  '<div class="kpis"><div class="kpi"><span>Bestimmtheitsmaß R²</span><b>'+d1(r2,2)+'</b></div><div class="kpi"><span>Mittlere Abweichung</span><b>± '+d1(mae,1)+' Mieten</b></div></div>'+
  '<div class="foot" style="margin-top:4px">Die Koeffizienten werden hier im Browser aus den 16 Wochen geschätzt (Methode der kleinsten Quadrate). Gerundet: Nachfrage ≈ 20 + 0,5 × Buchungsstand + 20 × Sommer + 10 × Event + 20 × Flughafen. Illustrative Daten.</div>';
+var PERF={};
 /* ---------- Modellgüte: im Browser berechnet ---------- */
 (function(){
  var n=Xh.length,p=Xh[0].length;
@@ -306,7 +327,7 @@ $('eq').innerHTML='<div class="eqbig">Nachfrage = '+d1(C[0],1)+' + '+d1(C[1],3)+
    return'<tr><td>'+NM[i]+'</td><td>'+(i===1?d1(c,3):d1(c,1))+'</td><td>'+(i===1?d1(SE[i],3):d1(SE[i],1))+'</td><td>'+(i===1?d1(lo,2)+' – '+d1(hi,2):d1(lo,1)+' – '+d1(hi,1))+'</td><td style="min-width:160px"><div style="position:relative;height:12px;background:var(--soft);border-radius:3px"><i style="position:absolute;top:4px;height:4px;left:'+sc(lo)+'%;width:'+(sc(hi)-sc(lo))+'%;background:var(--ec);border-radius:2px"></i><i style="position:absolute;top:1px;width:10px;height:10px;border-radius:50%;background:var(--ec);left:calc('+sc(c)+'% - 5px)"></i></div></td></tr>'}).join('')+'</table></div>'+
   '<div class="foot" style="margin-top:6px">Skala 0–30 Mieten; Buchungsstand je Buchung. Kein Intervall schließt 0 ein. Korrelation Buchungsstand–Flughafen: '+d1((function(){var a=Xh.map(function(x){return x[1]}),b=Xh.map(function(x){return x[4]}),ma=a.reduce(function(s,v){return s+v},0)/n,mb2=b.reduce(function(s,v){return s+v},0)/n,c=0,va=0,vb=0;a.forEach(function(v,i){c+=(v-ma)*(b[i]-mb2);va+=Math.pow(v-ma,2);vb+=Math.pow(b[i]-mb2,2)});return c/Math.sqrt(va*vb)})(),2)+'.</div>'+
   '<div class="foot">Trainingsdaten = Fehler auf denselben Wochen, mit denen das Modell geschätzt wurde (optimistisch). LOOCV = jede Woche wird einmal weggelassen und mit den übrigen 15 vorhergesagt. Neue Wochen = Schätzung bis KW 28, Prognose für KW 29–30 (nur 4 Werte). Baseline = Durchschnitt der Station. Illustrative Daten; in der Praxis rollierendes Backtesting je Station und Klasse.</div>';
- $('perf').innerHTML=html;
+ $('perf').innerHTML=html;PERF={loo:ml.wape,base:mb.wape,r2:r2};
 })();
 var FS={A:{n:'Hamburg Flughafen',b:120,s:1,e:1,f:1},C:{n:'Hamburg City',b:80,s:1,e:0,f:0}},PRED={};
 function fcst(){var out='';['A','C'].forEach(function(k){var z=FS[k],x=[1,z.b,z.s,z.e,z.f],acc=0,rows='';
@@ -322,7 +343,50 @@ function need(){var r=+$('fr').value/100,v=+$('fv').value/100;$('o-fr').textCont
  $('need').innerHTML='<table><tr><th>Station</th><th>Prognose</th><th>+ Reserve</th><th>÷ Verfügbarkeit</th><th>Flottenbedarf</th><th>davon nicht verfügbar</th><th>davon Reserve</th><th>Bestand</th><th>Bestand − Bedarf</th></tr>'+rows.join('')+'</table>'}
 ['fr','fv'].forEach(function(id){$(id).addEventListener('input',need)});
 var _fc=fcst;fcst=function(){_fc();need()};fcst();
-$('toOpt').addEventListener('click',function(){$('dA').value=PRED.A;$('dC').value=PRED.C;read();build();$('fromFc').textContent='Nachfrage aus der Prognose übernommen: Flughafen '+PRED.A+', City '+PRED.C+'.';tab('sim')});
+$('toOpt').addEventListener('click',function(){$('dA').value=PRED.A;$('dC').value=PRED.C;$('ovA').value=PRED.A;$('ovC').value=PRED.C;read();build();$('fromFc').textContent='Nachfrage aus der Prognose übernommen: Flughafen '+PRED.A+', City '+PRED.C+'.';tab('sim')});
+
+/* ---------- Entscheidungsprotokoll ---------- */
+function fnv(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return('0000000'+(h>>>0).toString(16)).slice(-8)}
+var DATAV='D-'+fnv(JSON.stringify(H)),MODELV='M-'+fnv(C.map(function(c){return c.toFixed(6)}).join('|'));
+function solveAll(){var b=null,TM=Math.min(p.bC,40),n=0;for(var k=0;k<=KMAX;k++)for(var t=0;t<=TM;t++){var c=evalC(t,k);n++;if(better(c,b))b=c}return{best:b,n:n}}
+$('ovA').value=PRED.A;$('ovC').value=PRED.C;
+var LAST=null;
+function makeProto(){
+ var oa=+$('ovA').value,oc=+$('ovC').value,changed=(oa!==PRED.A||oc!==PRED.C),reason=$('ovR').value,txt=$('ovT').value.trim(),by=$('prBy').value.trim(),ok=$('prOk').value.trim();
+ if(changed&&!reason){$('prMsg').textContent='Manuelle Korrektur ohne Grund ist nicht zulässig – bitte Grund auswählen.';return}
+ if(!by||!ok){$('prMsg').textContent='Bitte „Erstellt von“ und „Freigegeben von“ ausfüllen (Vier-Augen-Prinzip).';return}
+ if(by.toLowerCase()===ok.toLowerCase()){$('prMsg').textContent='Ersteller und Freigeber müssen verschiedene Personen sein (Vier-Augen-Prinzip).';return}
+ $('dA').value=oa;$('dC').value=oc;read();build();
+ var S=solveAll(),b=S.best,b0=evalC(0,0),now=new Date(),id='EP-'+now.toISOString().slice(0,10).replace(/-/g,'')+'-'+fnv(now.toISOString()+oa+oc).slice(0,4).toUpperCase();
+ var flags=[];
+ ['A','C'].forEach(function(k){var z=FS[k],sim=H.filter(function(r){return (r[0]==='Flughafen')===(k==='A')&&r[3]===z.s}),avg=sim.reduce(function(a,r){return a+r[5]},0)/sim.length,d=(PRED[k]-avg)/avg;
+  if(Math.abs(d)>0.15)flags.push(['warn',z.n+': Prognose '+PRED[k]+' weicht '+(d>0?'+':'−')+Math.abs(Math.round(d*100))+' % vom Durchschnitt vergleichbarer Wochen ('+Math.round(avg)+') ab – fachlich prüfen.']);
+  if(z.e)flags.push(['warn',z.n+': Event-Effekt (+'+d1(C[3],1)+' Mieten) enthalten – Termin im Eventkalender bestätigen.'])});
+ if(changed)flags.push(['warn','Manuelle Korrektur gegenüber Modell: Flughafen '+PRED.A+' → '+oa+', City '+PRED.C+' → '+oc+'. Grund: '+reason+(txt?' – '+txt:'')+'.']);
+ if(!flags.length)flags.push(['ok','Keine Auffälligkeiten.']);
+ var dec=function(k){var z=FS[k],x=[1,z.b,z.s,z.e,z.f];return x.map(function(v,i){return NM[i]+(i?' ('+v+')':'')+': '+(i===0?'':'')+d1(C[i]*v,1)}).join(' · ')};
+ LAST={protokoll_id:id,erstellt_am:now.toISOString(),erstellt_von:by,freigegeben_von:ok,status:'Empfehlung – freigegeben zur Umsetzung',
+  datenversion:DATAV,modellversion:MODELV,modell:{typ:'Multiple lineare Regression (OLS)',koeffizienten:{basis:+C[0].toFixed(3),buchungsstand:+C[1].toFixed(4),sommer:+C[2].toFixed(3),event:+C[3].toFixed(3),flughafen:+C[4].toFixed(3)},wape_loocv:+(PERF.loo*100).toFixed(2),wape_baseline:+(PERF.base*100).toFixed(2),r2:+PERF.r2.toFixed(3)},
+  prognose:{flughafen:PRED.A,city:PRED.C,zerlegung_flughafen:dec('A'),zerlegung_city:dec('C')},
+  planwerte:{flughafen:oa,city:oc,manuelle_korrektur:changed,grund:changed?reason:null,erlaeuterung:changed?txt:null},
+  annahmen:{bestand_flughafen:p.bA,bestand_city:p.bC,db_je_miete:p.m,transferkosten:p.tc,leasing_je_fahrzeug:p.lc,paketgroesse:P,bestellfixkosten:p.fc},
+  optimierung:{verfahren:'MILP, vollständige Enumeration ('+S.n+' Kombinationen)',transfer_city_flughafen:b.t,leasing_pakete:b.k,leasing_fahrzeuge:b.k*P,bediente_kunden:b.sA+b.sC,nachfrage:p.dA+p.dC,ergebnis:Math.round(b.v),ohne_massnahme:Math.round(b0.v),verbesserung:Math.round(b.v-b0.v)},
+  plausibilitaet:flags.map(function(f){return f[1]})};
+ var row=function(l,v){return'<div class="row"><span>'+l+'</span><span>'+v+'</span></div>'};
+ $('proto').innerHTML='<h4>Entscheidungsprotokoll '+id+'</h4><div class="foot" style="margin:0">Flottenverteilung Hamburg · eine Woche · Fahrzeugklasse illustrativ · erstellt '+now.toLocaleString('de-DE')+'</div>'+
+  '<div class="sec"><b>1 · Versionen</b>'+row('Datenversion',DATAV+' (16 Wochen)')+row('Modellversion',MODELV+' · multiple lineare Regression')+row('Modellgüte','WAPE '+d1(PERF.loo*100,1)+' % (Kreuzvalidierung) · Baseline '+d1(PERF.base*100,1)+' %')+'</div>'+
+  '<div class="sec"><b>2 · Prognose und Begründung</b>'+row('Hamburg Flughafen','<b>'+PRED.A+'</b> = '+dec('A'))+row('Hamburg City','<b>'+PRED.C+'</b> = '+dec('C'))+'</div>'+
+  '<div class="sec"><b>3 · Planwerte</b>'+row('Verwendete Nachfrage','Flughafen '+oa+' · City '+oc)+row('Manuelle Korrektur',changed?'ja – '+reason+(txt?' ('+txt+')':''):'nein')+'</div>'+
+  '<div class="sec"><b>4 · Plausibilitätsprüfung</b>'+flags.map(function(f){return'<div class="flag '+f[0]+'">'+f[1]+'</div>'}).join('')+'</div>'+
+  '<div class="sec"><b>5 · Entscheidung (Optimierung)</b>'+row('Transfer City → Flughafen','<b>'+b.t+' Fahrzeuge</b>')+row('Kurzzeitleasing','<b>'+b.k+' Paket'+(b.k===1?'':'e')+' ('+b.k*P+' Fahrzeuge)</b>')+row('Bediente Kunden',(b.sA+b.sC)+' von '+(p.dA+p.dC))+row('Deckungsbeitrag nach Kosten',eur(b.v)+' (ohne Maßnahme '+eur(b0.v)+')')+row('Verbesserung','<b>'+(b.v-b0.v>=0?'+':'')+eur(b.v-b0.v)+'</b>')+row('Annahmen','DB '+eur(p.m)+' je Miete · Transfer '+eur(p.tc)+' · Leasing '+eur(p.lc)+' je Fzg. · Fixkosten '+eur(p.fc)+' je Bestellung')+'</div>'+
+  '<div class="sign"><div>Erstellt: '+by.replace(/</g,'&lt;')+'</div><div>Freigegeben: '+ok.replace(/</g,'&lt;')+'</div><div>Datum: '+now.toLocaleDateString('de-DE')+'</div></div>'+
+  '<div class="foot">Illustratives Beispiel mit synthetischen Daten. Aggregierte Daten je Station und Woche, keine personenbezogenen Daten.</div>';
+ $('proto').hidden=false;$('prJson').disabled=false;$('prPrint').disabled=false;$('prMsg').textContent='Protokoll '+id+' erstellt.';
+ drawStations(b);
+}
+$('prMake').addEventListener('click',makeProto);
+$('prJson').addEventListener('click',function(){if(!LAST)return;var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(LAST,null,2)],{type:'application/json'}));a.download=LAST.protokoll_id+'.json';document.body.appendChild(a);a.click();a.remove()});
+$('prPrint').addEventListener('click',function(){window.print()});
 read();build();
 })();
 </script>
